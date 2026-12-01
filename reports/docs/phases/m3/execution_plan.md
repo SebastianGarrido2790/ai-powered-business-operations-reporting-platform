@@ -244,7 +244,7 @@ None beyond the feature's boundary fixtures; in particular a zero denominator mu
 
 ---
 
-### Stage 3 — Analytics Read Models, Refresh & BI Role (`003`)
+### Stage 3 — Analytics Read Models, Refresh & BI Role (`003`) ✅ **PASSED**
 
 **Goal**
 
@@ -512,7 +512,7 @@ None. Reconciliation and sign-off stage.
 | 0 | Pre-Implementation Verification & Dependency Check | Verified baseline and D06.1 outcome | — | Baseline and approvals verified | **Passed** |
 | 1 | Curated Input Enrichment & SLA Registry | `0005`, validation mappings, `SlaCatalog`, `RULESET_VERSION 1.1.0` | 003 | Reversible migration, M2 green, health-only degradation | **Passed** |
 | 2 | KPI & SLA Engine with OD-03 Review | Pure `kpi/` package, catalog `1.0.0`, OD-03 record | 002, 009, 010 | Closed deterministic catalog and approved review | **Passed** |
-| 3 | Analytics Read Models, Refresh & BI Role | `0006`, refresh handler, `bopf_bi_reader`, qualification | 003, 005, 010 | Isolation, determinism, D04.1 budget pass | Not started |
+| 3 | Analytics Read Models, Refresh & BI Role | `0006`, refresh handler, `bopf_bi_reader`, qualification | 003, 005, 010 | Isolation, determinism, D04.1 budget pass | **Passed** |
 | 4 | Reporting Foundation & Report Generation | `core/reporting/`, `0007`, four report types, lifecycle | 002, 003, 005 | Immutability, idempotency, revisions | Not started |
 | 5 | BI & Reporting API with RBAC | Nine routes, manifest `0.4.0`, draft isolation | 002, 005, 007 | RBAC matrix and route contract | Not started |
 | 6 | Power BI Semantic Model & Contract Tests | `.pbip`/TMDL/PBIR, `contract.yaml`, contract tests | 002, 010, 012 | Contract pass, drift detection, D06.1 recorded | Not started |
