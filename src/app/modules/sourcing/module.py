@@ -382,6 +382,21 @@ class SourcingModuleContract(BusinessModuleContract):
 
         dispatcher.register("sourcing.ingestion", handler, owner=self.manifest.id)
 
+        from app.modules.sourcing.analytics import AnalyticsRefreshHandler, PostgresAnalyticsStore
+        from app.modules.sourcing.analytics.inputs import read_curated_inputs
+
+        analytics_handler = AnalyticsRefreshHandler(
+            store=PostgresAnalyticsStore(runtime.engine),
+            sla_catalog=self.sla_catalog,
+            read_inputs=lambda: read_curated_inputs(runtime.engine),
+            budget_seconds=settings.analytics_refresh_budget_seconds,
+        )
+        dispatcher.register(
+            "sourcing.analytics_refresh",
+            analytics_handler,
+            owner=self.manifest.id,
+        )
+
 
 def create_sourcing_module() -> SourcingModuleContract:
     """Create a Sourcing module instance using its committed manifest."""

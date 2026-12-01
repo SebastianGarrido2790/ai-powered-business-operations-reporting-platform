@@ -27,7 +27,7 @@ from .facts import (
     lead_time_days,
     quote_response_days,
 )
-from .inputs import DeliveryRow, KpiInputsSnapshot, PurchaseOrderRow
+from .inputs import DeliveryRow, KpiInputsSnapshot, PurchaseOrderRow, QuoteRow
 from .risk import assemble_risk_summary
 from .sla import evaluate_sla_cases
 from .types import (
@@ -721,6 +721,14 @@ def _po_spend(inputs: KpiInputsSnapshot, period: Period) -> list[KpiResult]:
 
 def _quote_to_po_variance(inputs: KpiInputsSnapshot, period: Period) -> list[KpiResult]:
     requisitions = {req.id: req for req in inputs.requisitions}
+    # Index quotes by their link key once per evaluation. Both sides of the
+    # match share these curated fields, so the index is an exact partition of
+    # the predicate scan below and changes no result or ordering.
+    quotes_by_link: dict[tuple[str | None, str | None, str | None], list[QuoteRow]] = {}
+    for quote in inputs.quotes:
+        quotes_by_link.setdefault(
+            (quote.requisition_id, quote.supplier_id, quote.currency), []
+        ).append(quote)
     grouped: dict[tuple[str, str | None], _VarianceAccumulator] = {}
 
     for po in inputs.purchase_orders:
@@ -753,11 +761,8 @@ def _quote_to_po_variance(inputs: KpiInputsSnapshot, period: Period) -> list[Kpi
             continue
         matches = [
             quote
-            for quote in inputs.quotes
-            if quote.requisition_id == po.requisition_id
-            and quote.supplier_id == po.supplier_id
-            and quote.currency == po.currency
-            and quote.amount is not None
+            for quote in quotes_by_link.get((po.requisition_id, po.supplier_id, po.currency), ())
+            if quote.amount is not None
             and quote.reconciliation_status is ReconciliationStatus.CONFIRMED
             and is_eligible(quote.validation_status)
         ]

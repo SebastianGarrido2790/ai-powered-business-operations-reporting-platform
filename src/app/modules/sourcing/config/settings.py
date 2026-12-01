@@ -93,6 +93,15 @@ class SourcingSettings(BaseSettings):
         le=5000,
         description="Number of records validated and persisted per batch",
     )
+    analytics_refresh_budget_seconds: int = Field(
+        default=240,
+        ge=30,
+        le=290,
+        description=(
+            "Wall-clock deadline in seconds for an analytics refresh; must be <= 290 "
+            "to leave a 60-second safety margin below the 300-second worker lease"
+        ),
+    )
 
     @field_validator("landing_dir")
     @classmethod
