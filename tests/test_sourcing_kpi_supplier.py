@@ -1,6 +1,7 @@
 """Supplier-family KPI tests for SDD 002 Stage 2."""
 
 from decimal import Decimal
+from time import perf_counter
 from typing import Any
 
 from support.kpi_cases import (
@@ -103,6 +104,39 @@ def test_cancelled_pos_are_excluded_from_spend_and_variance() -> None:
     bundle = _bundle(purchase_orders=[purchase_order(status="CANCELLED")])
     assert [r for r in bundle.results if r.kpi_code == "PO_SPEND_BY_CURRENCY"] == []
     assert [r for r in bundle.results if r.kpi_code == "QUOTE_TO_PO_PRICE_VARIANCE"] == []
+
+
+def test_price_variance_ignores_quotes_for_another_supplier() -> None:
+    bundle = _bundle(
+        requisitions=[requisition()],
+        quotes=[quote(supplier_id="s2")],
+        purchase_orders=[purchase_order()],
+    )
+    result = find(bundle, "QUOTE_TO_PO_PRICE_VARIANCE", supplier_id="s1", currency="EUR")
+    assert result.value is None
+    assert result.excluded_unmeasurable_count == 1
+
+
+def test_price_variance_match_is_indexed_by_link_key() -> None:
+    """A large snapshot must not scan every quote for every purchase order."""
+    count = 15_000
+    requisitions = [requisition(id=f"r{index}") for index in range(count)]
+    quotes = [quote(id=f"q{index}", requisition_id=f"r{index}") for index in range(count)]
+    purchase_orders = [
+        purchase_order(id=f"p{index}", requisition_id=f"r{index}") for index in range(count)
+    ]
+
+    started = perf_counter()
+    bundle = _bundle(
+        requisitions=requisitions,
+        quotes=quotes,
+        purchase_orders=purchase_orders,
+    )
+    elapsed = perf_counter() - started
+
+    result = find(bundle, "QUOTE_TO_PO_PRICE_VARIANCE", supplier_id="s1", currency="EUR")
+    assert result.eligible_count == count
+    assert elapsed < 10
 
 
 def test_unresolved_requisition_link_is_counted_unlinked() -> None:

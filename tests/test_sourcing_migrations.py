@@ -12,7 +12,8 @@ from sqlalchemy import Engine, create_engine, text
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0005_sourcing_analytics_attributes"
+REVISION_HEAD = "0006_analytics_sourcing_schema"
+REVISION_0005 = "0005_sourcing_analytics_attributes"
 REVISION_0004 = "0004_sourcing_curated_entities"
 REVISION_0002 = "0002_platform_jobs_and_metadata"
 
@@ -437,7 +438,7 @@ def test_foreign_keys_restrict_deletion(engine: Engine) -> None:
 
 
 def test_migrations_do_not_change_platform_or_analytics(engine: Engine) -> None:
-    """Verify only the approved platform tables exist and analytics is absent."""
+    """Verify platform tables stay unchanged and the analytics schema is added."""
     platform_tables = _query(
         engine,
         "SELECT table_name FROM information_schema.tables WHERE table_schema = 'platform'",
@@ -449,7 +450,7 @@ def test_migrations_do_not_change_platform_or_analytics(engine: Engine) -> None:
     )
 
     assert {str(row[0]) for row in platform_tables} == PLATFORM_TABLES
-    assert analytics == []
+    assert analytics == [("analytics_sourcing",)]
 
 
 def test_0005_downgrade_removes_only_the_analytics_columns(engine: Engine) -> None:
@@ -520,3 +521,9 @@ def test_downgrade_to_platform_head_removes_the_sourcing_schema(engine: Engine) 
     command.upgrade(config, "head")
     revision = _query(engine, "SELECT version_num FROM public.alembic_version")[0][0]
     assert revision == REVISION_HEAD
+    analytics_schema = _query(
+        engine,
+        "SELECT schema_name FROM information_schema.schemata "
+        "WHERE schema_name = 'analytics_sourcing'",
+    )
+    assert analytics_schema == [("analytics_sourcing",)]

@@ -12,12 +12,24 @@ from sqlalchemy import Engine, create_engine, text
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0005_sourcing_analytics_attributes"
+REVISION_HEAD = "0006_analytics_sourcing_schema"
 EXPECTED_TABLES = {
     "idempotency_keys",
     "job_attempts",
     "jobs",
     "module_registrations",
+}
+EXPECTED_ANALYTICS_TABLES = {
+    "agg_operational_kpis",
+    "agg_operational_risks",
+    "agg_sla_compliance",
+    "agg_supplier_performance",
+    "dim_suppliers",
+    "fact_deliveries",
+    "fact_purchase_orders",
+    "fact_quotes",
+    "fact_requisitions",
+    "refresh_runs",
 }
 
 requires_database = pytest.mark.skipif(
@@ -72,16 +84,16 @@ def test_platform_tables_are_created_by_the_migration(engine: Engine) -> None:
 
 
 def test_alembic_revision_and_schema_ownership(engine: Engine) -> None:
-    """Verify the head revision and that no analytical schema was created."""
+    """Verify the head revision and that `0006` owns the analytics schema."""
     revision = _query(engine, "SELECT version_num FROM public.alembic_version")[0][0]
     analytical_tables = _query(
         engine,
-        "SELECT table_schema, table_name FROM information_schema.tables "
-        "WHERE table_schema = 'analytics_sourcing'",
+        "SELECT table_name FROM information_schema.tables "
+        "WHERE table_schema = 'analytics_sourcing' AND table_type = 'BASE TABLE'",
     )
 
     assert revision == REVISION_HEAD
-    assert analytical_tables == []
+    assert {str(row[0]) for row in analytical_tables} == EXPECTED_ANALYTICS_TABLES
 
 
 def test_job_table_columns_and_nulls(engine: Engine) -> None:
