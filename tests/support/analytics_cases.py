@@ -15,6 +15,7 @@ from app.modules.sourcing.analytics import (
     DocumentNumbers,
     PostgresAnalyticsStore,
 )
+from app.modules.sourcing.analytics.inputs import QuarantinedRecord
 from app.modules.sourcing.config.slas import SlaCatalog
 from app.modules.sourcing.kpi import (
     DeliveryRow,
@@ -42,6 +43,7 @@ ANALYTICS_TABLES: tuple[str, ...] = (
     "agg_supplier_performance",
     "agg_operational_kpis",
     "fact_deliveries",
+    "fact_quarantined_records",
     "fact_purchase_orders",
     "fact_quotes",
     "fact_requisitions",
@@ -142,7 +144,13 @@ def inputs(snapshot_override: KpiInputsSnapshot | None = None) -> CuratedInputs:
                 ("delivery", DELIVERY_ID): ORIGIN_SOURCE_ID,
             },
         ),
-        quarantined_records=[],
+        quarantined_records=[
+            QuarantinedRecord(
+                id="66666666-6666-6666-6666-666666666666",
+                entity_type="supplier",
+                received_at=datetime(2026, 1, 10, 12, tzinfo=UTC),
+            )
+        ],
         warning_by_entity={},
         unresolved_by_entity={},
         ambiguous_by_entity={},

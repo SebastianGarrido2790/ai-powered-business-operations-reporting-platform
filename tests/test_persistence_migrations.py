@@ -12,7 +12,7 @@ from sqlalchemy import Engine, create_engine, text
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0006_analytics_sourcing_schema"
+REVISION_HEAD = "0007_sourcing_reports"
 EXPECTED_TABLES = {
     "idempotency_keys",
     "job_attempts",
@@ -29,6 +29,8 @@ EXPECTED_ANALYTICS_TABLES = {
     "fact_purchase_orders",
     "fact_quotes",
     "fact_requisitions",
+    "fact_quarantined_records",
+    "report_runs",
     "refresh_runs",
 }
 

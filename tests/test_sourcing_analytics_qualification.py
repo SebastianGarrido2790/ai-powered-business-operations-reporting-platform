@@ -83,7 +83,7 @@ def clean_analytics_tables(sourcing_engine: Engine) -> None:
     with sourcing_engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE TABLE "
+                "TRUNCATE TABLE analytics_sourcing.report_runs, "
                 + ", ".join(f"analytics_sourcing.{table}" for table in ENTITY_TABLES)
             )
         )

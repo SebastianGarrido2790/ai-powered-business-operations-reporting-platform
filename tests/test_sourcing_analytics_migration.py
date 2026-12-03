@@ -1,4 +1,4 @@
-"""PostgreSQL schema tests for migration `0006_analytics_sourcing_schema` (SDD 003)."""
+"""PostgreSQL schema tests for the analytics migrations `0006` and `0007`."""
 
 import os
 from collections.abc import Iterator
@@ -12,7 +12,7 @@ from sqlalchemy import Engine, create_engine, text
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0006_analytics_sourcing_schema"
+REVISION_HEAD = "0007_sourcing_reports"
 REVISION_0005 = "0005_sourcing_analytics_attributes"
 
 requires_database = pytest.mark.skipif(
@@ -31,6 +31,8 @@ EXPECTED_TABLES = {
     "fact_purchase_orders",
     "fact_quotes",
     "fact_requisitions",
+    "fact_quarantined_records",
+    "report_runs",
     "refresh_runs",
 }
 
@@ -45,6 +47,7 @@ EXPECTED_VIEWS = {
     "v_operational_risks",
     "v_sla_compliance",
     "v_supplier_performance",
+    "v_report_runs",
 }
 
 
@@ -99,6 +102,9 @@ def test_columns_carry_the_approved_types(engine: Engine) -> None:
     assert column("agg_operational_kpis", "evidence_entity_ids")[3] == "_uuid"
     assert column("fact_deliveries", "is_on_time")[0] == "boolean"
     assert column("dim_suppliers", "sla_coverage")[3] == "_text"
+    assert column("fact_quotes", "validation_status")[0] == "character varying"
+    assert column("dim_suppliers", "reconciliation_status")[0] == "character varying"
+    assert column("refresh_runs", "reporting_inputs_complete")[0] == "boolean"
 
 
 def test_named_constraints_and_expression_indexes_exist(engine: Engine) -> None:
@@ -118,6 +124,11 @@ def test_named_constraints_and_expression_indexes_exist(engine: Engine) -> None:
         "ck_agg_operational_kpis_period_kind",
         "ck_agg_sla_compliance_sla_status",
         "ck_fact_deliveries_sla_status",
+        "ck_fact_deliveries_validation_status",
+        "ck_dim_suppliers_reconciliation_status",
+        "ck_report_runs_type",
+        "ck_report_runs_period",
+        "ck_fact_quarantined_records_entity_type",
     } <= constraints
 
     definitions = {
@@ -172,6 +183,13 @@ def test_bi_role_is_nologin_and_reads_only_the_views(engine: Engine) -> None:
             f"SELECT has_table_privilege('bopf_bi_reader', 'analytics_sourcing.{table}', 'SELECT')",
         )[0][0]
         assert allowed is False, f"{table} leaked a base-table grant"
+
+    quarantine_access = _query(
+        engine,
+        "SELECT has_table_privilege('bopf_bi_reader', "
+        "'analytics_sourcing.fact_quarantined_records', 'SELECT')",
+    )[0][0]
+    assert quarantine_access is False
 
     for relation in ("sourcing.suppliers", "platform.jobs"):
         allowed = _query(

@@ -1,4 +1,4 @@
-"""Module wiring tests for the SDD 003 analytics refresh handler."""
+"""Module wiring tests for the SDD 003 and 004 worker handlers."""
 
 from collections.abc import Callable
 from pathlib import Path
@@ -12,6 +12,7 @@ from app.core.persistence.job_store import JobClaim
 from app.modules.sourcing import SourcingModuleContract, create_sourcing_module
 from app.modules.sourcing.analytics import AnalyticsRefreshHandler
 from app.modules.sourcing.config.settings import SourcingSettings
+from app.modules.sourcing.reporting import ReportGenerationHandler
 from app.workers.dispatcher import JobDispatcher, WorkerRuntime
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -47,6 +48,7 @@ def test_module_registers_the_analytics_refresh_job_type(
 
     assert dispatcher.has_handler("sourcing.ingestion")
     assert dispatcher.has_handler("sourcing.analytics_refresh")
+    assert dispatcher.has_handler("sourcing.report_generation")
 
 
 def test_registered_handler_is_the_analytics_refresh_handler(
@@ -74,6 +76,11 @@ def test_registered_handler_is_the_analytics_refresh_handler(
     _, handler, owner = analytics[0]
     assert owner == "sourcing"
     assert isinstance(handler, AnalyticsRefreshHandler)
+    report = [entry for entry in registered if entry[0] == "sourcing.report_generation"]
+    assert len(report) == 1
+    _, report_handler, report_owner = report[0]
+    assert report_owner == "sourcing"
+    assert isinstance(report_handler, ReportGenerationHandler)
 
 
 def test_analytics_budget_setting_defaults_and_bounds() -> None:
@@ -92,6 +99,18 @@ def test_analytics_budget_setting_defaults_and_bounds() -> None:
     with pytest.raises(ValidationError):
         SourcingSettings(analytics_refresh_budget_seconds=291)
 
+    assert SourcingSettings().sourcing_report_generation_budget_seconds == 120
+    assert (
+        SourcingSettings(
+            sourcing_report_generation_budget_seconds=30
+        ).sourcing_report_generation_budget_seconds
+        == 30
+    )
+    with pytest.raises(ValidationError):
+        SourcingSettings(sourcing_report_generation_budget_seconds=29)
+    with pytest.raises(ValidationError):
+        SourcingSettings(sourcing_report_generation_budget_seconds=291)
+
 
 def test_analytics_budget_setting_is_read_from_the_environment(
     monkeypatch: pytest.MonkeyPatch,
@@ -100,3 +119,11 @@ def test_analytics_budget_setting_is_read_from_the_environment(
     monkeypatch.setenv("SOURCING_ANALYTICS_REFRESH_BUDGET_SECONDS", "120")
 
     assert SourcingSettings().analytics_refresh_budget_seconds == 120
+
+
+def test_report_generation_budget_setting_is_read_from_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SOURCING_REPORT_GENERATION_BUDGET_SECONDS", "150")
+
+    assert SourcingSettings().sourcing_report_generation_budget_seconds == 150

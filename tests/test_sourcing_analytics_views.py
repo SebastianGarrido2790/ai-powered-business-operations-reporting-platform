@@ -31,6 +31,8 @@ EXPECTED_COLUMNS: dict[str, tuple[str, ...]] = {
         "origin_source_id",
         "origin_external_record_id",
         "sla_coverage",
+        "validation_status",
+        "reconciliation_status",
     ),
     "v_fact_requisitions": (
         "id",
@@ -44,6 +46,7 @@ EXPECTED_COLUMNS: dict[str, tuple[str, ...]] = {
         "status",
         "origin_source_id",
         "reconciliation_status",
+        "validation_status",
     ),
     "v_fact_quotes": (
         "id",
@@ -60,6 +63,7 @@ EXPECTED_COLUMNS: dict[str, tuple[str, ...]] = {
         "quote_response_days",
         "origin_source_id",
         "reconciliation_status",
+        "validation_status",
     ),
     "v_fact_purchase_orders": (
         "id",
@@ -78,6 +82,7 @@ EXPECTED_COLUMNS: dict[str, tuple[str, ...]] = {
         "is_overdue",
         "origin_source_id",
         "reconciliation_status",
+        "validation_status",
     ),
     "v_fact_deliveries": (
         "id",
@@ -93,6 +98,7 @@ EXPECTED_COLUMNS: dict[str, tuple[str, ...]] = {
         "sla_status",
         "origin_source_id",
         "reconciliation_status",
+        "validation_status",
     ),
     "v_operational_kpis": (
         "refresh_run_id",
@@ -223,7 +229,7 @@ def clean_analytics_tables(sourcing_engine: Engine) -> None:
     with sourcing_engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE TABLE "
+                "TRUNCATE TABLE analytics_sourcing.report_runs, "
                 + ", ".join(
                     f"analytics_sourcing.{table}" for table in analytics_cases.ANALYTICS_TABLES
                 )

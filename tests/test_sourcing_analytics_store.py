@@ -32,6 +32,7 @@ _ANALYTICS_TABLES = (
     "agg_supplier_performance",
     "agg_operational_kpis",
     "fact_deliveries",
+    "fact_quarantined_records",
     "fact_purchase_orders",
     "fact_quotes",
     "fact_requisitions",
@@ -57,11 +58,13 @@ def engine() -> Iterator[Engine]:
 
 @pytest.fixture(autouse=True)
 def clean_analytics_tables(engine: Engine) -> None:
-    statement = text(
-        "TRUNCATE TABLE " + ", ".join(f"analytics_sourcing.{t}" for t in _ANALYTICS_TABLES)
-    )
     with engine.begin() as connection:
-        connection.execute(statement)
+        connection.execute(
+            text(
+                "TRUNCATE TABLE analytics_sourcing.report_runs, "
+                + ", ".join(f"analytics_sourcing.{t}" for t in _ANALYTICS_TABLES)
+            )
+        )
 
 
 def _store(engine: Engine) -> PostgresAnalyticsStore:

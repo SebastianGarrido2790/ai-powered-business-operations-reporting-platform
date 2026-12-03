@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.modules.sourcing.analytics.inputs import DocumentNumbers
+from app.modules.sourcing.analytics.inputs import DocumentNumbers, QuarantinedRecord
 from app.modules.sourcing.analytics.rows import build_snapshot_rows
 from app.modules.sourcing.config.slas import (
     SlaCatalog,
@@ -37,6 +37,8 @@ QUOTE_ID = "33333333-3333-3333-3333-333333333333"
 PO_ID = "44444444-4444-4444-4444-444444444444"
 DELIVERY_ON_TIME_ID = "55555555-5555-5555-5555-555555555555"
 DELIVERY_LATE_ID = "66666666-6666-6666-6666-666666666666"
+DELIVERY_DECEMBER_ID = "77777777-7777-7777-7777-777777777777"
+PO_DECEMBER_ID = "88888888-8888-8888-8888-888888888888"
 
 CUTOFF = datetime(2026, 11, 29, 12, 0, tzinfo=UTC)
 PERIOD = Period(start=date(2026, 11, 1), end=date(2026, 11, 29), cutoff=CUTOFF)
@@ -199,6 +201,13 @@ def _build(
     return build_snapshot_rows(
         snapshot=snapshot or _snapshot(),
         numbers=_numbers(),
+        quarantined_records=(
+            QuarantinedRecord(
+                id="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                entity_type="supplier",
+                received_at=datetime(2026, 11, 12, 9, tzinfo=UTC),
+            ),
+        ),
         catalog=_catalog(),
         refresh_run_id=RUN_ID,
         cutoff=CUTOFF,
@@ -216,6 +225,22 @@ def test_dimension_resolves_sla_coverage_at_the_cutoff() -> None:
     assert row["refresh_run_id"] == RUN_ID
     assert row["data_cutoff_at"] == CUTOFF
     assert row["sla_coverage"] == ["MAX_LEAD_TIME_DAYS", "OTD_RATE"]
+    assert row["validation_status"] == "VALID"
+    assert row["reconciliation_status"] == "CONFIRMED"
+
+
+def test_quarantined_source_records_are_snapshotted_with_lineage() -> None:
+    rows = _build()["fact_quarantined_records"]
+
+    assert rows == [
+        {
+            "source_record_id": uuid.UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+            "refresh_run_id": RUN_ID,
+            "data_cutoff_at": CUTOFF,
+            "entity_type": "supplier",
+            "received_at": datetime(2026, 11, 12, 9, tzinfo=UTC),
+        }
+    ]
 
 
 def test_facts_copy_every_derived_field_and_document_number() -> None:
@@ -282,6 +307,83 @@ def test_supplier_performance_rolls_up_stored_and_sdd_002_values() -> None:
     assert monthly["sla_compliant_case_count"] == 1
     assert monthly["sla_breach_case_count"] == 1
     assert monthly["sla_not_applicable_case_count"] == 1
+
+
+def test_supplier_delivery_rollups_are_scoped_to_each_month() -> None:
+    base = _snapshot()
+    december_po = PurchaseOrderRow(
+        id=PO_DECEMBER_ID,
+        supplier_id=SUPPLIER_ID,
+        requisition_id=REQUISITION_ID,
+        ordered_on=date(2026, 12, 1),
+        committed_delivery_date=date(2026, 12, 5),
+        status="CLOSED",
+        total_amount=Decimal("50.0000"),
+        currency="USD",
+        validation_status=ValidationStatus.VALID,
+        reconciliation_status=ReconciliationStatus.CONFIRMED,
+    )
+    december_delivery = DeliveryRow(
+        id=DELIVERY_DECEMBER_ID,
+        purchase_order_id=PO_DECEMBER_ID,
+        delivered_on=date(2026, 12, 10),
+        validation_status=ValidationStatus.VALID,
+        reconciliation_status=ReconciliationStatus.CONFIRMED,
+    )
+    snapshot = replace(
+        base,
+        purchase_orders=[*base.purchase_orders, december_po],
+        deliveries=[*base.deliveries, december_delivery],
+    )
+    catalog = _catalog()
+    cutoff = datetime(2026, 12, 31, 23, 59, tzinfo=UTC)
+    quality = QualitySnapshot({}, {}, {}, {})
+    november = evaluate(
+        snapshot,
+        period=Period(date(2026, 11, 1), date(2026, 11, 30), cutoff),
+        sla_catalog=catalog,
+        quality=quality,
+    )
+    december = evaluate(
+        snapshot,
+        period=Period(date(2026, 12, 1), date(2026, 12, 31), cutoff),
+        sla_catalog=catalog,
+        quality=quality,
+    )
+    cumulative = evaluate(
+        snapshot,
+        period=Period(date(2026, 11, 1), date(2026, 12, 31), cutoff),
+        sla_catalog=catalog,
+        quality=quality,
+    )
+    numbers = _numbers()
+    numbers = replace(
+        numbers,
+        purchase_orders={**numbers.purchase_orders, PO_DECEMBER_ID: "PO-DEC"},
+        deliveries={**numbers.deliveries, DELIVERY_DECEMBER_ID: "DLV-DEC"},
+        origin_source_ids={
+            **numbers.origin_source_ids,
+            ("purchase_order", PO_DECEMBER_ID): "supplier_feed",
+            ("delivery", DELIVERY_DECEMBER_ID): "supplier_feed",
+        },
+    )
+    rows = build_snapshot_rows(
+        snapshot=snapshot,
+        numbers=numbers,
+        quarantined_records=(),
+        catalog=catalog,
+        refresh_run_id=RUN_ID,
+        cutoff=cutoff,
+        monthly=[november, december],
+        cumulative=cumulative,
+    )["agg_supplier_performance"]
+    monthly_rows = {row["period_start"]: row for row in rows if row["period_kind"] == "MONTH"}
+
+    assert monthly_rows[date(2026, 11, 1)]["otd_rate"] == Decimal("0.5000")
+    assert monthly_rows[date(2026, 11, 1)]["average_lead_time_days"] == Decimal("10.0000")
+    assert monthly_rows[date(2026, 12, 1)]["otd_rate"] == Decimal("0.0000")
+    assert monthly_rows[date(2026, 12, 1)]["average_lead_time_days"] == Decimal("9.0000")
+    assert monthly_rows[date(2026, 12, 1)]["average_delay_days"] == Decimal("5.0000")
 
 
 def test_sla_aggregate_maps_rule_scope_and_counts() -> None:
