@@ -34,7 +34,7 @@ from app.modules.sourcing.kpi.facts import (
     quote_response_days,
 )
 
-from .inputs import DocumentNumbers
+from .inputs import DocumentNumbers, QuarantinedRecord
 
 _FOUR_DP = Decimal("0.0001")
 _OTD = SlaMetric.OTD_RATE.value
@@ -59,6 +59,7 @@ def build_snapshot_rows(
     *,
     snapshot: KpiInputsSnapshot,
     numbers: DocumentNumbers,
+    quarantined_records: Sequence[QuarantinedRecord],
     catalog: SlaCatalog,
     refresh_run_id: uuid.UUID,
     cutoff: datetime,
@@ -122,7 +123,6 @@ def build_snapshot_rows(
     ]
 
     delivery_rows: list[Row] = []
-    delivery_stats: dict[str, _DeliveryStats] = {}
     for row in deliveries:
         purchase_order = (
             po_by_id.get(row.purchase_order_id) if row.purchase_order_id is not None else None
@@ -148,11 +148,6 @@ def build_snapshot_rows(
             cutoff=cutoff,
         )
         delivery_rows.append(fact_row)
-        if purchase_order is not None and purchase_order.supplier_id is not None:
-            _accumulate_delivery_stats(
-                delivery_stats.setdefault(purchase_order.supplier_id, _DeliveryStats()),
-                fact_row,
-            )
 
     kpi_rows: list[Row] = []
     sla_rows: list[Row] = []
@@ -180,7 +175,12 @@ def build_snapshot_rows(
                 bundle,
                 period_kind=period_kind,
                 suppliers=supplier_by_id,
-                delivery_stats=delivery_stats,
+                delivery_stats=_delivery_stats_for_period(
+                    delivery_rows,
+                    po_by_id=po_by_id,
+                    period_start=bundle.period_start,
+                    period_end=bundle.period_end,
+                ),
                 catalog=catalog,
                 refresh_run_id=refresh_run_id,
                 cutoff=cutoff,
@@ -193,6 +193,16 @@ def build_snapshot_rows(
         "fact_quotes": quote_rows,
         "fact_purchase_orders": purchase_order_rows,
         "fact_deliveries": delivery_rows,
+        "fact_quarantined_records": [
+            {
+                "source_record_id": _uuid(row.id, "quarantined_record.id"),
+                "refresh_run_id": refresh_run_id,
+                "data_cutoff_at": cutoff,
+                "entity_type": row.entity_type,
+                "received_at": row.received_at,
+            }
+            for row in sorted(quarantined_records, key=lambda item: (item.received_at, item.id))
+        ],
         "agg_operational_kpis": kpi_rows,
         "agg_supplier_performance": performance_rows,
         "agg_sla_compliance": sla_rows,
@@ -261,6 +271,8 @@ def _dimension_rows(
                 "category": supplier.category,
                 "origin_source_id": supplier.origin_source_id,
                 "origin_external_record_id": supplier.origin_external_record_id,
+                "validation_status": supplier.validation_status.value,
+                "reconciliation_status": supplier.reconciliation_status.value,
                 "sla_coverage": coverage,
             }
         )
@@ -288,6 +300,7 @@ def _requisition_row(
         "status": row.status,
         "origin_source_id": origin_source_id,
         "reconciliation_status": row.reconciliation_status.value,
+        "validation_status": row.validation_status.value,
     }
 
 
@@ -315,6 +328,7 @@ def _quote_row(
         "quote_response_days": quote_response_days(row.quoted_on, requested_on),
         "origin_source_id": origin_source_id,
         "reconciliation_status": row.reconciliation_status.value,
+        "validation_status": row.validation_status.value,
     }
 
 
@@ -343,6 +357,7 @@ def _purchase_order_row(
         "is_overdue": is_overdue(row.status, row.committed_delivery_date, cutoff.date()),
         "origin_source_id": origin_source_id,
         "reconciliation_status": row.reconciliation_status.value,
+        "validation_status": row.validation_status.value,
     }
 
 
@@ -372,10 +387,11 @@ def _delivery_row(
         "sla_status": sla_status,
         "origin_source_id": origin_source_id,
         "reconciliation_status": row.reconciliation_status.value,
+        "validation_status": row.validation_status.value,
     }
 
 
-def _accumulate_delivery_stats(stats: _DeliveryStats, row: Row) -> None:
+def _accumulate_delivery_stats(stats: _DeliveryStats, row: Mapping[str, Any]) -> None:
     if row["is_on_time"] is not None:
         stats.otd_denominator += 1
         if row["is_on_time"]:
@@ -386,6 +402,64 @@ def _accumulate_delivery_stats(stats: _DeliveryStats, row: Row) -> None:
     if row["delay_days"] is not None and int(row["delay_days"]) > 0:
         stats.delay_total += int(row["delay_days"])
         stats.delay_count += 1
+
+
+def _delivery_stats_for_period(
+    rows: Sequence[Mapping[str, Any]],
+    *,
+    po_by_id: Mapping[str, Any],
+    period_start: date,
+    period_end: date,
+) -> dict[str, _DeliveryStats]:
+    """Aggregate only stored derived delivery facts anchored in this period."""
+    stats_by_supplier: dict[str, _DeliveryStats] = {}
+    for row in rows:
+        delivered_on = row["delivered_on"]
+        if delivered_on is None or not period_start <= delivered_on <= period_end:
+            continue
+        purchase_order_id = row["purchase_order_id"]
+        purchase_order = po_by_id.get(str(purchase_order_id)) if purchase_order_id else None
+        supplier_id = None if purchase_order is None else purchase_order.supplier_id
+        if supplier_id is None:
+            continue
+        _accumulate_delivery_stats(
+            stats_by_supplier.setdefault(supplier_id, _DeliveryStats()),
+            row,
+        )
+    return stats_by_supplier
+
+
+def build_supplier_performance_rows_from_facts(
+    *,
+    bundle: KpiBundle,
+    suppliers: Mapping[str, Any],
+    purchase_orders: Mapping[str, Any],
+    delivery_facts: Sequence[Mapping[str, Any]],
+    catalog: SlaCatalog,
+    refresh_run_id: uuid.UUID,
+    cutoff: datetime,
+    period_kind: str,
+) -> list[Row]:
+    """Build supplier performance using stored SDD 002-derived delivery facts.
+
+    This shared projection is used by Stage 3 persistence and custom-period
+    reports. It applies no additional eligibility test; only positive stored
+    delay values contribute to the late-delivery mean.
+    """
+    return _performance_rows(
+        bundle,
+        period_kind=period_kind,
+        suppliers=suppliers,
+        delivery_stats=_delivery_stats_for_period(
+            delivery_facts,
+            po_by_id=purchase_orders,
+            period_start=bundle.period_start,
+            period_end=bundle.period_end,
+        ),
+        catalog=catalog,
+        refresh_run_id=refresh_run_id,
+        cutoff=cutoff,
+    )
 
 
 def _kpi_rows(
@@ -626,4 +700,4 @@ def _uuid_list(values: Sequence[str]) -> list[uuid.UUID]:
     return [_uuid(value, "evidence_entity_id") for value in values]
 
 
-__all__ = ["build_snapshot_rows"]
+__all__ = ["build_snapshot_rows", "build_supplier_performance_rows_from_facts"]

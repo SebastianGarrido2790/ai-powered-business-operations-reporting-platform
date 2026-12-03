@@ -397,6 +397,24 @@ class SourcingModuleContract(BusinessModuleContract):
             owner=self.manifest.id,
         )
 
+        from app.modules.sourcing.reporting import (
+            ReportGenerationHandler,
+            ReportRunStore,
+            ReportSnapshotBuilder,
+        )
+
+        report_handler = ReportGenerationHandler(
+            engine=runtime.engine,
+            store=ReportRunStore(runtime.engine),
+            builder=ReportSnapshotBuilder(sla_catalog=self.sla_catalog),
+            budget_seconds=settings.sourcing_report_generation_budget_seconds,
+        )
+        dispatcher.register(
+            "sourcing.report_generation",
+            report_handler,
+            owner=self.manifest.id,
+        )
+
 
 def create_sourcing_module() -> SourcingModuleContract:
     """Create a Sourcing module instance using its committed manifest."""

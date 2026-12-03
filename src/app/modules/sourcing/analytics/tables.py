@@ -80,6 +80,12 @@ refresh_runs = sa.Table(
     sa.Column("row_counts", postgresql.JSONB(), nullable=True),
     sa.Column("error_code", sa.String(length=64), nullable=True),
     sa.Column("error_message", sa.Text(), nullable=True),
+    sa.Column(
+        "reporting_inputs_complete",
+        sa.Boolean(),
+        nullable=False,
+        server_default=sa.text("false"),
+    ),
 )
 
 dim_suppliers = sa.Table(
@@ -92,6 +98,8 @@ dim_suppliers = sa.Table(
     sa.Column("category", sa.String(length=100), nullable=True),
     sa.Column("origin_source_id", sa.String(length=100), nullable=False),
     sa.Column("origin_external_record_id", sa.String(length=255), nullable=True),
+    sa.Column("validation_status", sa.String(length=32), nullable=True),
+    sa.Column("reconciliation_status", sa.String(length=32), nullable=True),
     sa.Column("sla_coverage", postgresql.ARRAY(sa.Text()), nullable=False),
 )
 
@@ -108,6 +116,7 @@ fact_requisitions = sa.Table(
     sa.Column("status", sa.String(length=32), nullable=True),
     sa.Column("origin_source_id", sa.String(length=100), nullable=False),
     sa.Column("reconciliation_status", sa.String(length=32), nullable=False),
+    sa.Column("validation_status", sa.String(length=32), nullable=True),
 )
 
 fact_quotes = sa.Table(
@@ -126,6 +135,7 @@ fact_quotes = sa.Table(
     sa.Column("quote_response_days", sa.Integer(), nullable=True),
     sa.Column("origin_source_id", sa.String(length=100), nullable=False),
     sa.Column("reconciliation_status", sa.String(length=32), nullable=False),
+    sa.Column("validation_status", sa.String(length=32), nullable=True),
 )
 
 fact_purchase_orders = sa.Table(
@@ -146,6 +156,7 @@ fact_purchase_orders = sa.Table(
     sa.Column("is_overdue", sa.Boolean(), nullable=True),
     sa.Column("origin_source_id", sa.String(length=100), nullable=False),
     sa.Column("reconciliation_status", sa.String(length=32), nullable=False),
+    sa.Column("validation_status", sa.String(length=32), nullable=True),
 )
 
 fact_deliveries = sa.Table(
@@ -163,6 +174,16 @@ fact_deliveries = sa.Table(
     sa.Column("sla_status", sa.String(length=32), nullable=False),
     sa.Column("origin_source_id", sa.String(length=100), nullable=False),
     sa.Column("reconciliation_status", sa.String(length=32), nullable=False),
+    sa.Column("validation_status", sa.String(length=32), nullable=True),
+)
+
+fact_quarantined_records = sa.Table(
+    "fact_quarantined_records",
+    METADATA,
+    _uuid("source_record_id", primary_key=True),
+    *_snapshot_columns(),
+    sa.Column("entity_type", sa.String(length=32), nullable=False),
+    sa.Column("received_at", sa.DateTime(timezone=True), nullable=False),
 )
 
 agg_operational_kpis = sa.Table(
@@ -279,6 +300,7 @@ SNAPSHOT_TABLES: tuple[sa.Table, ...] = (
     fact_quotes,
     fact_purchase_orders,
     fact_deliveries,
+    fact_quarantined_records,
     agg_operational_kpis,
     agg_supplier_performance,
     agg_sla_compliance,
@@ -295,6 +317,7 @@ __all__ = [
     "fact_quotes",
     "fact_purchase_orders",
     "fact_deliveries",
+    "fact_quarantined_records",
     "agg_operational_kpis",
     "agg_supplier_performance",
     "agg_sla_compliance",

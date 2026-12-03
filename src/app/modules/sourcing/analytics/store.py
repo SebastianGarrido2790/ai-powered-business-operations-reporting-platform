@@ -152,6 +152,7 @@ class PostgresAnalyticsStore:
                     .where(refresh_runs.c.refresh_run_id == existing.refresh_run_id)
                     .values(
                         status="RUNNING",
+                        reporting_inputs_complete=False,
                         data_cutoff_at=cutoff,
                         source_ingestion_watermark=watermark,
                         kpi_catalog_version=kpi_catalog_version,
@@ -172,6 +173,7 @@ class PostgresAnalyticsStore:
                 .values(
                     job_id=job_id,
                     status="RUNNING",
+                    reporting_inputs_complete=False,
                     data_cutoff_at=cutoff,
                     source_ingestion_watermark=watermark,
                     kpi_catalog_version=kpi_catalog_version,
@@ -202,6 +204,7 @@ class PostgresAnalyticsStore:
                 .where(refresh_runs.c.refresh_run_id == run_id)
                 .values(
                     status=status,
+                    reporting_inputs_complete=(status == "SUCCEEDED"),
                     completed_at=datetime.now(UTC),
                     duration_ms=duration_ms,
                     row_counts=None if row_counts is None else dict(row_counts),

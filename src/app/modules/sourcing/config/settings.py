@@ -102,6 +102,16 @@ class SourcingSettings(BaseSettings):
             "to leave a 60-second safety margin below the 300-second worker lease"
         ),
     )
+    sourcing_report_generation_budget_seconds: int = Field(
+        default=120,
+        ge=30,
+        le=290,
+        validation_alias="SOURCING_REPORT_GENERATION_BUDGET_SECONDS",
+        description=(
+            "Wall-clock deadline in seconds for report generation; must be <= 290 "
+            "to leave a 60-second safety margin below the 300-second worker lease"
+        ),
+    )
 
     @field_validator("landing_dir")
     @classmethod

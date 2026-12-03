@@ -54,6 +54,7 @@ _CURATED_MODELS: Final[tuple[tuple[type[Any], str], ...]] = (
 class QuarantinedRecord:
     """One quarantined source record, kept for period-scoped quality counts."""
 
+    id: str
     entity_type: str
     received_at: datetime
 
@@ -115,6 +116,7 @@ def read_curated_inputs(engine: Engine) -> CuratedInputs:
 
         quarantined = [
             QuarantinedRecord(
+                id=str(record.id),
                 entity_type=record.entity_type,
                 received_at=_as_utc(record.received_at),
             )

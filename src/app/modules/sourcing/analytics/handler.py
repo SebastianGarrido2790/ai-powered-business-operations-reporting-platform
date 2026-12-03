@@ -115,6 +115,7 @@ class AnalyticsRefreshHandler:
             rows = build_snapshot_rows(
                 snapshot=inputs.snapshot,
                 numbers=inputs.numbers,
+                quarantined_records=inputs.quarantined_records,
                 catalog=self._sla_catalog,
                 refresh_run_id=run_id,
                 cutoff=cutoff,
