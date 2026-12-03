@@ -283,7 +283,7 @@ None beyond the feature's rollback and isolation suites: a failed refresh must l
 
 ---
 
-### Stage 4 — Reporting Foundation & Report Generation (`004`)
+### Stage 4 — Reporting Foundation & Report Generation (`004`) ✅ **PASSED**
 
 **Goal**
 
@@ -513,11 +513,11 @@ None. Reconciliation and sign-off stage.
 | 1 | Curated Input Enrichment & SLA Registry | `0005`, validation mappings, `SlaCatalog`, `RULESET_VERSION 1.1.0` | 003 | Reversible migration, M2 green, health-only degradation | **Passed** |
 | 2 | KPI & SLA Engine with OD-03 Review | Pure `kpi/` package, catalog `1.0.0`, OD-03 record | 002, 009, 010 | Closed deterministic catalog and approved review | **Passed** |
 | 3 | Analytics Read Models, Refresh & BI Role | `0006`, refresh handler, `bopf_bi_reader`, qualification | 003, 005, 010 | Isolation, determinism, D04.1 budget pass | **Passed** |
-| 4 | Reporting Foundation & Report Generation | `core/reporting/`, `0007`, four report types, lifecycle | 002, 003, 005 | Immutability, idempotency, revisions | Not started |
+| 4 | Reporting Foundation & Report Generation | `core/reporting/`, `0007`, four report types, lifecycle | 002, 003, 005 | Immutability, idempotency, revisions | **Passed** |
 | 5 | BI & Reporting API with RBAC | Nine routes, manifest `0.4.0`, draft isolation | 002, 005, 007 | RBAC matrix and route contract | Not started |
 | 6 | Power BI Semantic Model & Contract Tests | `.pbip`/TMDL/PBIR, `contract.yaml`, contract tests | 002, 010, 012 | Contract pass, drift detection, D06.1 recorded | Not started |
 | 7 | Integrated Acceptance & One-Time Falsification | Six-month dataset, oracle, E2E suite, falsification | — | Exit criteria 1–6 evidenced; falsification detected | Not started |
 | 8 | ADR Consolidation & Phase Sign-Off | PIR completion, ADR notes, phase sign-off | — | All gates, findings, and exit criteria closed | Not started |
 
-**Execution Plan status:** Approved (2026-11-25) — awaiting explicit execution authorization.  
-**Execution authorization:** Granted — project owner authorized M3 implementation on 2026-11-25; no implementation may begin before execution authorization is issued.
+**Execution Plan status:** Approved (2026-11-25).
+**Execution authorization:** Granted — project owner authorized M3 implementation on 2026-11-25.

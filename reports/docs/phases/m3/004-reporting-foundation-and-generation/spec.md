@@ -1,7 +1,7 @@
 # 004 — Reporting Foundation & Report Generation
 
 **Phase:** M3 — Analytics, Reporting & BI  
-**Status:** Approved — feature specification approved by the project owner 2026-11-24; implementation authorized 2026-11-25  
+**Status:** Approved — feature specification approved by the project owner 2026-11-24; implementation authorized 2026-11-25; reporting-input amendment approved 2026-12-02
 **Parent decision record:** `../implementation_plan.md`  
 **Governing decisions:** M3-D01, M3-D05, M3-D05.1, M3-D05.2; consumes M3-D03/M3-D04 outputs from SDD 002 and 003  
 **Execution stage:** Stage 4 per implementation plan §7.2
@@ -38,6 +38,7 @@ Operational and executive stakeholders require recurring (daily, weekly, monthly
 
 - Platform Core reporting contract (`src/app/core/reporting/`): value objects and protocols for reporting periods, snapshot references, KPI descriptors, publication statuses, and artifact references.
 - Migration `0007_sourcing_reports`: `analytics_sourcing.report_runs` table, indexes, check constraints, and `bopf_bi_reader` view/grants if applicable.
+- In migration `0007`, add nullable `validation_status` to the supplier dimension and four fact tables, append it to their contract views, add an internal quarantine snapshot table, and add a completeness marker to `refresh_runs`.
 - Sourcing report store and submission service: caller-scoped idempotency, versioned re-runs, and platform job submission.
 - Sourcing report generation worker handler (`sourcing.report_generation`): gathers KPIs, operational risk indicators, and evidence from `analytics_sourcing`, writes the immutable snapshot, and manages publication status.
 - Four concrete report types:
@@ -70,6 +71,8 @@ Operational and executive stakeholders require recurring (daily, weekly, monthly
 7. **Operational publication:** `daily_operational_digest`, `weekly_supplier_performance`, and `on_demand` reports transition directly to `publication_status = 'PUBLISHED'` upon successful generation.
 8. **M5 narrative reservation:** The `narrative` column is persisted as nullable JSONB/text and must be `null` in M3. No LLM or generative logic is executed.
 9. **Deterministic export:** Exporting a report snapshot as JSON or CSV projection produces identical bytes for the same stored snapshot without recalculating data from live tables.
+10. **Cutoff-consistent report inputs:** The analytics snapshot retains source `validation_status` values and period-addressable quarantined-source records. Report generation reads only rows from a successful refresh marked `reporting_inputs_complete`; it fails closed when the snapshot is incomplete. It never substitutes a status or reads mutable `sourcing` state.
+11. **On-demand scope:** `on_demand` accepts an optional supplier UUID. When present, KPI, supplier-performance, and SLA rows are limited to that supplier; operational risk and its evidence remain period-wide and are explicitly labeled global. When absent, the report is global. Other report types reject a supplier scope.
 
 ---
 
@@ -132,7 +135,12 @@ class ArtifactReference:
 ## 5. Persistence — `0007_sourcing_reports`
 
 Migration `0007_sourcing_reports` applies against `analytics_sourcing`:
-`down_revision = "0006_analytics_sourcing_schema"`.
+`down_revision = "0006_analytics_sourcing_schema"`. In addition to `report_runs`, it adds the input data needed by SDD 002 evaluation without querying mutable source tables:
+
+- Nullable `validation_status` on `dim_suppliers`, `fact_requisitions`, `fact_quotes`, `fact_purchase_orders`, and `fact_deliveries`, constrained to `VALID`, `WARNING`, or `QUARANTINED`; nullable `reconciliation_status` on `dim_suppliers`, constrained to `UNRESOLVED`, `AMBIGUOUS`, or `CONFIRMED`. Null is allowed only for snapshots created before this migration; subsequent refreshes populate each row.
+- Internal `fact_quarantined_records` rows containing the source-record UUID, entity type, received timestamp, refresh run, and cutoff. This table has no BI view and no privilege is granted to `bopf_bi_reader`.
+- `refresh_runs.reporting_inputs_complete`, default false for existing runs and set true only for refreshes that commit facts, validation/reconciliation statuses, and quarantine rows together. All report types require a complete refresh so their risk summaries and evidence share the report's source snapshot.
+- Recreated `v_dim_suppliers` and `v_fact_*` views append `validation_status` as their final column; the BI role retains view-only grants.
 
 ### 5.1 `analytics_sourcing.report_runs`
 
@@ -143,6 +151,7 @@ Migration `0007_sourcing_reports` applies against `analytics_sourcing`:
 | `report_type` | `varchar(64)` | Not null; check in closed set |
 | `period_start` | `date` | Not null |
 | `period_end` | `date` | Not null; `period_end >= period_start` |
+| `supplier_id` | `uuid` | Nullable; only for `on_demand`; report parameter, not a cross-table foreign key |
 | `data_cutoff_at` | `timestamptz` | Not null |
 | `analytics_refresh_run_id`| `uuid` | Not null; references `analytics_sourcing.refresh_runs.refresh_run_id` |
 | `revision_number` | `integer` | Not null, `>= 1`; sequential per `(report_type, period_start, period_end)` |
@@ -192,18 +201,21 @@ Migration `0007_sourcing_reports` applies against `analytics_sourcing`:
 | `daily_operational_digest` | Operational team | Delivery performance, late deliveries, pending/overdue POs, daily data quality counts | `PUBLISHED` |
 | `weekly_supplier_performance` | Operations Manager | Supplier scorecards, OTD rates, lead times, quote response, spend by currency, SLA breaches | `PUBLISHED` |
 | `monthly_executive_summary` | Executive Viewers | Executive KPI rollup, monthly SLA compliance rate, spend overview, operational risk summary | `DRAFT` |
-| `on_demand` | Operational Users | Bounded custom period KPIs, supplier or global slice, risk indicators | `PUBLISHED` |
+| `on_demand` | Operational Users | Bounded custom period KPIs, optional supplier slice, period-wide risk indicators | `PUBLISHED` |
 
 ### 6.2 Data gathering and assembly
 
 1. Identify the latest successful `analytics_sourcing.refresh_runs` record satisfying `data_cutoff_at >= period_end` (or the latest completed refresh if generating historical).
+   - Stage 3 keeps only its current full snapshot, so selection is anchored to the `refresh_run_id` present in `agg_operational_risks`, not merely the newest historical lifecycle row. If the current replacement is still `RUNNING`, generation retries. Read the selected lineage and all source rows in one repeatable-read transaction, then persist that actual refresh ID before the report becomes terminal.
 2. For month-aligned reports (`monthly_executive_summary` and monthly on-demand), query `analytics_sourcing.agg_*` tables directly filtered by `period_start` and `period_end`.
 3. For daily, weekly, or arbitrary-period on-demand reports not matching stored `MONTH`/`CUMULATIVE` aggregate buckets:
    - Query `analytics_sourcing.fact_*` tables bounded by `period_start` and `period_end`.
+   - Query `fact_quarantined_records` for the same `refresh_run_id` and report period.
    - Invoke the deterministic SDD 002 `engine.evaluate(...)` in-memory over the fact-extracted rows.
    - Assemble `kpi_snapshot` and `risk_summary`.
 4. Capture top evidence references: extract bounded curated entity UUIDs (up to 200) supporting exceptions, late deliveries, or breaches into `evidence_refs`.
 5. Set `narrative = None`.
+6. For a supplier-scoped on-demand report, retain only that supplier's KPI, supplier-performance, and SLA rows. Keep period-wide operational risks and label their scope as global.
 
 ### 6.3 Worker handler contract (`sourcing.report_generation`)
 
@@ -235,6 +247,7 @@ For executive reports requiring human validation (`FR-REP-08`):
 Deterministic export from the stored snapshot:
 - **JSON export:** Returns the structured snapshot envelope (`report_id`, metadata, `kpi_snapshot`, `risk_summary`, `evidence_refs`).
 - **CSV export:** Flattens the `kpi_snapshot` into standard tabular rows: `kpi_code, supplier_name, currency, period_start, period_end, value, numerator, denominator, eligible_count, warning_count`.
+- CSV output neutralizes spreadsheet-formula prefixes in untrusted supplier names.
 - No database queries to operational tables; generated purely from the immutable JSONB snapshot.
 
 ---
@@ -262,16 +275,18 @@ Deterministic export from the stored snapshot:
 
 ## 11. Acceptance Criteria
 
-- [ ] `core/reporting/` provides domain-neutral types with zero Sourcing dependencies.
-- [ ] Migration `0007_sourcing_reports` creates `analytics_sourcing.report_runs` with unique constraints, checks, and clean downgrade.
-- [ ] `sourcing.report_generation` worker job generates all four report types asynchronously.
-- [ ] Submitting with an existing idempotency key returns the prior run (`200 OK`) without queuing a new job.
-- [ ] Submitting a new key for the same period creates a new revision with incremented `revision_number`.
-- [ ] Executive reports complete with `publication_status = 'DRAFT'` and transition to `PUBLISHED` only via validation.
-- [ ] Operational reports complete directly as `PUBLISHED`.
-- [ ] `narrative` is strictly `NULL` across all generated M3 reports.
-- [ ] Export projections (JSON/CSV) derive directly from the immutable snapshot.
-- [ ] Generation failures record sanitized error codes without exposing credentials or stack traces.
+- [x] `core/reporting/` provides domain-neutral types with zero Sourcing dependencies.
+- [x] Migration `0007_sourcing_reports` creates `analytics_sourcing.report_runs` with unique constraints, checks, and clean downgrade.
+- [x] `sourcing.report_generation` worker job generates all four report types asynchronously.
+- [x] Submitting with an existing idempotency key returns the prior run (`200 OK`) without queuing a new job.
+- [x] Submitting a new key for the same period creates a new revision with incremented `revision_number`.
+- [x] Executive reports complete with `publication_status = 'DRAFT'` and transition to `PUBLISHED` only via validation.
+- [x] Operational reports complete directly as `PUBLISHED`.
+- [x] `narrative` is strictly `NULL` across all generated M3 reports.
+- [x] Export projections (JSON/CSV) derive directly from the immutable snapshot.
+- [x] Generation failures record sanitized error codes without exposing credentials or stack traces.
+- [x] Report generation requires validation statuses and quarantine rows from one complete analytics refresh; incomplete legacy snapshots fail closed.
+- [x] Supplier-scoped on-demand reports filter KPI/performance/SLA rows while labeling period-wide operational risks as global.
 
 ---
 
@@ -300,6 +315,7 @@ Deterministic export from the stored snapshot:
 | Migration `0007_sourcing_reports` | Separate migration following `0006`, keeping report run storage cleanly sequenced |
 | On-demand non-month periods | Re-invokes SDD 002's `evaluate(...)` over `analytics_sourcing.fact_*` rows, avoiding ad-hoc SQL calculations |
 | Strict `NULL` narrative | Enforces M3/M5 boundary: no LLM calls or placeholder strings |
+| Stage 3 report-input extension | SDD 002 requires validation status and period-scoped quarantine counts; Stage 3's original fact snapshot omitted them. Migration `0007` adds these inputs and a completeness marker without reading mutable `sourcing` state. |
 
 ---
 
@@ -309,3 +325,5 @@ Deterministic export from the stored snapshot:
 **Feature SDD:** Approved — 2026-11-24 by the project owner.  
 **Feature plan and tasks:** Approved — 2026-11-24 by the project owner; see [`plan.md`](plan.md) and [`tasks.md`](tasks.md).  
 **Implementation authorization:** Granted - project owner authorized M3 implementation on 2026-11-25.
+
+**Approved amendment — 2026-12-02:** The project owner approved extending migration `0007` and Stage 3 refresh output to retain validation status, supplier reconciliation status, and period-addressable quarantined-source records. Existing refreshes are marked incomplete; only a successful refresh writing all new inputs is eligible for report generation. The quarantine snapshot is internal and is not exposed to `bopf_bi_reader`.

@@ -96,11 +96,15 @@ Every fact table carries `refresh_run_id`, `data_cutoff_at`, `period_month` (mon
 
 | Table | Anchor | Business columns | SDD 002 derived fields |
 |---|---|---|---|
-| `dim_suppliers` | — | `name`, `country`, `category`, `origin_source_id`, `origin_external_record_id`, `sla_coverage` (`text[]` of metric codes with an active rule at cutoff) | — |
-| `fact_requisitions` | `requested_on` | `requisition_number`, `supplier_id`, `requested_on`, `needed_by`, `status` | — |
-| `fact_quotes` | `quoted_on` | `quote_number`, `supplier_id`, `requisition_id`, `quoted_on`, `quoted_lead_time_days`, `amount`, `currency` | `quote_response_days` |
-| `fact_purchase_orders` | `ordered_on` | `purchase_order_number`, `supplier_id`, `requisition_id`, `ordered_on`, `committed_delivery_date`, `status`, `total_amount`, `currency` | `is_pending`, `is_overdue` |
-| `fact_deliveries` | `delivered_on` | `delivery_number`, `purchase_order_id`, `delivered_on` | `is_on_time`, `lead_time_days`, `delay_days`, `sla_status` |
+| `dim_suppliers` | — | `name`, `country`, `category`, `origin_source_id`, `origin_external_record_id`, `validation_status`, `reconciliation_status`, `sla_coverage` (`text[]` of metric codes with an active rule at cutoff) | — |
+| `fact_requisitions` | `requested_on` | `requisition_number`, `supplier_id`, `requested_on`, `needed_by`, `status`, `validation_status` | — |
+| `fact_quotes` | `quoted_on` | `quote_number`, `supplier_id`, `requisition_id`, `quoted_on`, `quoted_lead_time_days`, `amount`, `currency`, `validation_status` | `quote_response_days` |
+| `fact_purchase_orders` | `ordered_on` | `purchase_order_number`, `supplier_id`, `requisition_id`, `ordered_on`, `committed_delivery_date`, `status`, `total_amount`, `currency`, `validation_status` | `is_pending`, `is_overdue` |
+| `fact_deliveries` | `delivered_on` | `delivery_number`, `purchase_order_id`, `delivered_on`, `validation_status` | `is_on_time`, `lead_time_days`, `delay_days`, `sla_status` |
+
+`validation_status` and the supplier dimension's `reconciliation_status` are nullable in the schema only to support migration from snapshots created before Stage 4. Every new refresh writes the curated status (`VALID`, `WARNING`, or `QUARANTINED`) on the supplier dimension and all four fact tables, and the curated reconciliation status (`UNRESOLVED`, `AMBIGUOUS`, or `CONFIRMED`) on the supplier dimension. A consumer that needs deterministic eligibility or quality counts, including SDD 004 report evaluation, must reject a snapshot containing a null status; it must not substitute a status.
+
+**Stage 4 additive extension (approved 2026-12-02):** Migration `0007_sourcing_reports` adds these nullable columns to the deployed `0006` schema rather than rewriting migration `0006`. It also creates the internal `fact_quarantined_records` snapshot (source record UUID, entity type, `received_at`, refresh run, cutoff) and adds `refresh_runs.reporting_inputs_complete`. Existing refreshes remain incomplete; the updated refresh marks a run complete only when its full fact/status/quarantine snapshot commits. This table is not exposed by a BI view and `bopf_bi_reader` receives no access. These additions close the missing-input gap for deterministic report evaluation without live reads from `sourcing`.
 
 `quoted_lead_time_days` is the supplier-declared `sourcing.quotes.lead_time_days`. `lead_time_days` on `fact_deliveries` is the realized order-to-delivery value from SDD 002 §8.2; the different names prevent a consumer from confusing the two.
 
@@ -148,6 +152,7 @@ Every fact table carries `refresh_run_id`, `data_cutoff_at`, `period_month` (mon
 | `v_data_freshness` | Latest `SUCCEEDED` `refresh_runs` row |
 
 - Views expose columns only; no view filters, computes a KPI, or joins across currencies.
+- `v_dim_suppliers` exposes validation and reconciliation status; the four fact views expose validation status after migration `0007`. Stage 4 depends on these source statuses for deterministic KPI eligibility and quality counts.
 - Views are owned by the migration/application role and intentionally run with owner privileges, so BI needs no base-table grant. `security_invoker` is not enabled.
 - `v_fact_quotes` is an addition to the set enumerated in M3-D04; the Blueprint §8 "quotation comparisons" dashboard cannot be built from the listed views. It is flagged for owner acknowledgment in §14.
 

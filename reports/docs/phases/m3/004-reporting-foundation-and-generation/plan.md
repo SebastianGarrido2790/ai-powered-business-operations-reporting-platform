@@ -17,7 +17,7 @@
 | Area | Artifact | Change |
 |---|---|---|
 | Platform Core contract | `src/app/core/reporting/` (new) | Domain-neutral value objects: `ReportingPeriod`, `ReportCadence`, `PublicationStatus`, `DataSnapshotRef`, `KpiDescriptor`, `ArtifactReference` |
-| Migration | `database/migrations/versions/0007_sourcing_reports.py` (new) | Table `analytics_sourcing.report_runs`, indexes, constraints, and `bopf_bi_reader` view/grants |
+| Migration | `database/migrations/versions/0007_sourcing_reports.py` (new) | Table `analytics_sourcing.report_runs` including optional on-demand supplier scope; nullable analytics fact validation statuses, quarantine snapshot table, refresh completeness marker, contract view updates, indexes, constraints, and BI grants |
 | Reporting persistence | `src/app/modules/sourcing/reporting/store.py` (new) | SQLAlchemy Core table access, run lifecycle, idempotency checks, revision increment, publication status updates |
 | Submission service | `src/app/modules/sourcing/reporting/service.py` (new) | Caller idempotency check, versioned revision calculation, platform job creation in unified session |
 | Generation builder | `src/app/modules/sourcing/reporting/builder.py` (new) | Assembly of snapshot JSONB: queries `agg_*` for monthly reports or evaluates `fact_*` via SDD 002 for custom periods; bounds evidence references |
@@ -27,6 +27,7 @@
 | Sourcing module integration | `src/app/modules/sourcing/module.py` | Register `sourcing.report_generation` worker handler |
 | Settings | `src/app/modules/sourcing/config/settings.py` | `sourcing_report_generation_budget_seconds: int = 120` |
 | Tests | `tests/test_core_reporting.py`, `tests/test_sourcing_reporting_*.py` | Core contracts, migration, idempotency, versioning, generation, publication validation, exports |
+| Stage 3 refresh extension | `src/app/modules/sourcing/analytics/{tables,inputs,rows,store,handler}.py` | Write validation statuses and quarantined-source snapshots atomically; set `reporting_inputs_complete` only after a successful refresh |
 
 No HTTP routes or FastAPI dependencies are added in this package; they belong strictly to SDD 005.
 
@@ -66,7 +67,11 @@ src/app/modules/sourcing/reporting/
   - Composite unique constraint `(report_type, period_start, period_end, revision_number)` for revision lineage.
   - Check constraints for `report_type`, `generation_status`, `publication_status`, and `period_end >= period_start`.
 - Creates read-only contract view `analytics_sourcing.v_report_runs` and grants `SELECT` to `bopf_bi_reader`.
+- Adds nullable `validation_status` to `dim_suppliers` and all four fact tables, plus supplier `reconciliation_status`, all constrained to SDD 002 status values; appends them to the existing dimension/fact views.
+- Creates internal `fact_quarantined_records` for source-record ID, entity type, received timestamp, refresh run, and cutoff. It is not exposed to `bopf_bi_reader`.
+- Adds `refresh_runs.reporting_inputs_complete`, default false for prior runs and set true by the updated refresh handler only when all report inputs commit.
 - `downgrade()` drops the view and `report_runs` table cleanly.
+- Downgrade restores the original Stage 3 views and removes the additive report-input schema.
 
 ### 1.5 Submission Service & Revision Lineage
 
@@ -84,10 +89,12 @@ src/app/modules/sourcing/reporting/
 
 `ReportGenerationHandler.__call__(claim: JobClaim)`:
 1. Re-reads the `report_runs` row for `claim.job_id`. If `generation_status == 'COMPLETED'`, returns existing summary immediately.
-2. Identifies the appropriate `analytics_sourcing.refresh_runs` record satisfying `data_cutoff_at >= period_end` (or latest successful).
+2. Identifies the refresh run referenced by the current `agg_operational_risks` snapshot, verifies it succeeded and covers the period, and reads the source in one repeatable-read transaction. A still-running replacement retries; the report's lineage is updated to the actual source refresh before completion.
 3. Assembles report snapshot:
    - For month-aligned reports (`monthly_executive_summary` or monthly `on_demand`): queries `agg_operational_kpis`, `agg_supplier_performance`, `agg_sla_compliance`, and `agg_operational_risks`.
-   - For daily, weekly, or custom periods: reads bounded facts (`fact_requisitions`, `fact_quotes`, `fact_purchase_orders`, `fact_deliveries`), extracts quality snapshot, and invokes SDD 002's `engine.evaluate(...)` in-memory.
+    - Every report requires a successful refresh with `reporting_inputs_complete = true`; this ensures risk summaries and evidence share the same complete source snapshot.
+    - For daily, weekly, or custom periods: reads bounded facts including stored validation statuses, reads period-bounded `fact_quarantined_records`, maps inputs into SDD 002's typed contract, and invokes `engine.evaluate(...)` in memory. It rejects null validation status and never reads current `sourcing` state.
+    - For supplier-scoped on-demand output, filters the computed KPI, supplier-performance, and SLA rows by the requested supplier ID; the period-wide risk summary is labeled global.
 4. Binds evidence: gathers up to 200 curated entity UUIDs associated with delayed deliveries, overdue POs, or SLA breaches into `evidence_refs`.
 5. Enforces M3 narrative rule: `narrative` is set to `None`.
 6. Sets publication status:
@@ -114,8 +121,9 @@ src/app/modules/sourcing/reporting/
 `ReportProjectionService`:
 - `to_json(report_run) -> bytes`: serializes the envelope, snapshot metadata, KPIs, risk indicators, and evidence references into canonical, formatted JSON.
 - `to_csv(report_run) -> bytes`: flattens `kpi_snapshot` into standard UTF-8 CSV rows:
-  `kpi_code,name,supplier_name,currency,period_start,period_end,value,numerator,denominator,eligible_count,warning_count`.
+  `kpi_code,supplier_name,currency,period_start,period_end,value,numerator,denominator,eligible_count,warning_count`.
 - Pure transformation: operates strictly on the stored immutable snapshot; no database queries.
+- CSV projection neutralizes spreadsheet-formula prefixes in supplier names from external data.
 
 ### 1.9 Test Strategy
 
@@ -160,3 +168,5 @@ src/app/modules/sourcing/reporting/
 **Feature SDD:** Approved — 2026-11-24 by the project owner.  
 **Feature plan and tasks:** Approved — 2026-11-24 by the project owner; see [`tasks.md`](tasks.md).  
 **Implementation authorization:** Granted - project owner authorized M3 implementation on 2026-11-25.
+
+**Approved amendments — 2026-12-02:** The project owner approved (1) adding source validation status, supplier reconciliation status, period-addressable quarantined-source records, and a completeness marker to the analytics snapshot, to keep report evaluation and quality counts cutoff-consistent without live `sourcing` reads; and (2) adding optional supplier scope to on-demand reports, filtering supplier KPI/performance/SLA rows while retaining explicitly global period risks. See [`spec.md`](spec.md) §15 and the SDD 003 §4.2 amendment.
