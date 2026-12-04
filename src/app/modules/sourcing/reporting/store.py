@@ -192,6 +192,54 @@ class ReportRunStore:
                 idempotency_key=idempotency_key,
             )
 
+    def list_reports(
+        self,
+        *,
+        report_type: ReportType | None = None,
+        publication_status: PublicationStatus | None = None,
+        from_date: date | None = None,
+        to_date: date | None = None,
+        include_drafts: bool = True,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[ReportRun], int]:
+        if limit < 1 or limit > 100:
+            raise ValueError("limit must be between 1 and 100.")
+        if offset < 0:
+            raise ValueError("offset must be non-negative.")
+        if from_date is not None and to_date is not None and to_date < from_date:
+            raise ValueError("to_date must not precede from_date.")
+        conditions: list[Any] = []
+        if report_type is not None:
+            conditions.append(report_runs.c.report_type == report_type.value)
+        if publication_status is not None:
+            conditions.append(report_runs.c.publication_status == publication_status.value)
+        if from_date is not None:
+            conditions.append(report_runs.c.period_start >= from_date)
+        if to_date is not None:
+            conditions.append(report_runs.c.period_end <= to_date)
+        if not include_drafts:
+            conditions.append(report_runs.c.publication_status != PublicationStatus.DRAFT.value)
+        where = sa.and_(*conditions) if conditions else sa.true()
+        with self._engine.connect() as connection:
+            total = int(
+                connection.execute(
+                    sa.select(sa.func.count()).select_from(report_runs).where(where)
+                ).scalar_one()
+            )
+            rows = (
+                connection.execute(
+                    sa.select(report_runs)
+                    .where(where)
+                    .order_by(report_runs.c.created_at.desc(), report_runs.c.id.desc())
+                    .limit(limit)
+                    .offset(offset)
+                )
+                .mappings()
+                .all()
+            )
+        return [_to_report_run(row) for row in rows], total
+
     @staticmethod
     def try_generation_lock(connection: Connection, report_id: uuid.UUID) -> bool:
         result = connection.execute(
@@ -328,6 +376,7 @@ def _to_report_run(row: RowMapping) -> ReportRun:
         publication_status=PublicationStatus(str(row["publication_status"])),
         validated_by=cast(str | None, row["validated_by"]),
         validated_at=cast(datetime | None, row["validated_at"]),
+        validation_correlation_id=cast(str | None, row["validation_correlation_id"]),
         validation_notes=cast(str | None, row["validation_notes"]),
         error_code=cast(str | None, row["error_code"]),
         error_message=cast(str | None, row["error_message"]),

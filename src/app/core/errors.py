@@ -63,7 +63,13 @@ def register_error_handlers(app: FastAPI) -> None:
         correlation_id = get_correlation_id(request)
         headers = {CORRELATION_ID_HEADER: correlation_id}
 
-        errors = exc.errors()
+        # Drop rejected input and exception objects from the error payload.
+        # Custom model validators may place a raw ValueError in `ctx`, which is
+        # not JSON serializable and could expose internal validation details.
+        errors = [
+            {key: value for key, value in item.items() if key not in {"input", "ctx", "url"}}
+            for item in exc.errors()
+        ]
         content = {
             "code": "validation_error",
             "message": "Request validation failed.",

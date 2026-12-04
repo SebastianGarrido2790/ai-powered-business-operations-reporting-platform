@@ -34,10 +34,13 @@ class PublicationService:
         validated_by: str,
         target_status: PublicationStatus | str,
         notes: str | None = None,
+        correlation_id: str | None = None,
     ) -> ReportRun:
         actor = validated_by.strip()
         if not actor or len(actor) > 255:
             raise ReportTransitionRejected("A valid validator identity is required.")
+        if correlation_id is not None and (not correlation_id.strip() or len(correlation_id) > 100):
+            raise ReportTransitionRejected("Invalid validation correlation identifier.")
         try:
             target = (
                 target_status
@@ -64,6 +67,7 @@ class PublicationService:
                         publication_status=target.value,
                         validated_by=actor,
                         validated_at=sa.func.now(),
+                        validation_correlation_id=correlation_id,
                         validation_notes=notes,
                         updated_at=sa.func.now(),
                     )

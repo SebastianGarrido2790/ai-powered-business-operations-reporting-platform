@@ -31,6 +31,17 @@ from app.modules.sourcing.persistence import (
 class JobSubmissionStore(Protocol):
     """Protocol for job creation and idempotency key query."""
 
+    def create_job(
+        self,
+        job_type: str,
+        payload: dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+        correlation_id: str | None = None,
+        max_attempts: int = 3,
+        scheduled_at: Any = None,
+    ) -> JobRecord: ...
+
     def create_job_in_session(
         self,
         session: Any,

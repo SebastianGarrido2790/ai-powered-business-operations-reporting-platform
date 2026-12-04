@@ -18,12 +18,14 @@ from app.core.correlation import get_correlation_id
 from app.core.registry import BusinessModuleContract
 from app.core.security import require_permission
 from app.core.security.dependencies import get_current_identity
+from app.modules.sourcing.api.analytics_routes import build_analytics_router
 from app.modules.sourcing.api.dependencies import services_dependency
 from app.modules.sourcing.api.entity_routes import build_entity_router
 from app.modules.sourcing.api.errors import submission_http_error
 from app.modules.sourcing.api.ingestion_routes import build_ingestion_router
 from app.modules.sourcing.api.issue_routes import build_issue_router
 from app.modules.sourcing.api.projections import project_submission
+from app.modules.sourcing.api.reporting_routes import build_reporting_router
 from app.modules.sourcing.ingestion.submission import SourcingSubmissionError
 from app.modules.sourcing.schemas.ingestion import (
     IngestionCreateRequest,
@@ -93,6 +95,8 @@ def create_router(module: BusinessModuleContract) -> APIRouter:
     router.include_router(build_ingestion_router(get_services))
     router.include_router(build_issue_router(get_services))
     router.include_router(build_entity_router(get_services))
+    router.include_router(build_analytics_router(get_services))
+    router.include_router(build_reporting_router(get_services))
 
     @router.get(
         "/ingestions/{ingestion_id}",

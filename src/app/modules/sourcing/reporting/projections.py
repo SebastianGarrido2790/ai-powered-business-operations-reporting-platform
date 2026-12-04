@@ -37,6 +37,7 @@ class ReportProjectionService:
                 "sla_catalog_version": report_run.data_snapshot.sla_catalog_version,
             },
             "publication_status": report_run.publication_status.value,
+            "validation_correlation_id": report_run.validation_correlation_id,
             "kpi_snapshot": report_run.kpi_snapshot,
             "risk_summary": report_run.risk_summary,
             "evidence_refs": report_run.evidence_refs,

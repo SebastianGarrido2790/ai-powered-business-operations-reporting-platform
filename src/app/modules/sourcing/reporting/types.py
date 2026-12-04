@@ -64,6 +64,7 @@ class ReportRun:
     publication_status: PublicationStatus
     validated_by: str | None
     validated_at: datetime | None
+    validation_correlation_id: str | None
     validation_notes: str | None
     error_code: str | None
     error_message: str | None

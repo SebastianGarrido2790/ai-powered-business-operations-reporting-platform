@@ -42,6 +42,7 @@ report_runs = sa.Table(
     ),
     sa.Column("validated_by", sa.String(length=255), nullable=True),
     sa.Column("validated_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("validation_correlation_id", sa.String(length=100), nullable=True),
     sa.Column("validation_notes", sa.Text(), nullable=True),
     sa.Column("error_code", sa.String(length=64), nullable=True),
     sa.Column("error_message", sa.Text(), nullable=True),

@@ -1,6 +1,6 @@
 id: sourcing
 name: Sourcing Operations Intelligence
-version: 0.3.0
+version: 0.4.0
 
 platform:
   minimum_version: 0.1.0
@@ -14,7 +14,11 @@ capabilities:
   - ingestion
   - data_quality
   - entities
+  - analytics
+  - reporting
 
 permissions:
   - sourcing.read
   - sourcing.ingest
+  - sourcing.report
+  - sourcing.manage

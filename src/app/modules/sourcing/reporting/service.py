@@ -5,19 +5,36 @@ from __future__ import annotations
 import hashlib
 import uuid
 from datetime import date
+from typing import Any, Protocol
 
 import sqlalchemy as sa
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.persistence.job_store import JobStore
+from app.core.persistence.job_store import JobRecord, JobStore
 from app.core.reporting import ReportingPeriod
 
 from .store import ReportDataUnavailable, ReportRunStore, ReportSnapshotIncomplete
 from .types import ReportSubmissionResult, ReportType
 
 _JOB_TYPE = "sourcing.report_generation"
+
+
+class ReportJobStore(Protocol):
+    """Transactional job creation boundary used by report submission."""
+
+    def create_job_in_session(
+        self,
+        session: Any,
+        job_type: str,
+        payload: dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+        correlation_id: str | None = None,
+        max_attempts: int = 3,
+        scheduled_at: Any = None,
+    ) -> JobRecord: ...
 
 
 class ReportSubmissionError(ValueError):
@@ -31,7 +48,7 @@ class ReportSubmissionService:
         self,
         engine: Engine,
         *,
-        job_store: JobStore | None = None,
+        job_store: ReportJobStore | None = None,
         run_store: ReportRunStore | None = None,
     ) -> None:
         self._engine = engine

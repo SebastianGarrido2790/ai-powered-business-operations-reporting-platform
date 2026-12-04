@@ -28,6 +28,7 @@ class SourcingPermission(StrEnum):
     READ = "sourcing.read"
     MANAGE = "sourcing.manage"
     INGEST = "sourcing.ingest"
+    REPORT = "sourcing.report"
 
 
 class CanonicalRole(StrEnum):
@@ -50,12 +51,14 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             PlatformPermission.JOBS_READ.value,
             SourcingPermission.READ.value,
             SourcingPermission.INGEST.value,
+            SourcingPermission.REPORT.value,
         }
     ),
     CanonicalRole.OPERATIONS_ANALYST.value: frozenset(
         {
             PlatformPermission.HEALTH_READ.value,
             SourcingPermission.READ.value,
+            SourcingPermission.REPORT.value,
         }
     ),
     CanonicalRole.OPERATIONS_MANAGER.value: frozenset(
@@ -66,6 +69,7 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             SourcingPermission.READ.value,
             SourcingPermission.MANAGE.value,
             SourcingPermission.INGEST.value,
+            SourcingPermission.REPORT.value,
         }
     ),
     CanonicalRole.EXECUTIVE_VIEWER.value: frozenset(
@@ -80,6 +84,7 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             PlatformPermission.JOBS_READ.value,
             SourcingPermission.READ.value,
             SourcingPermission.INGEST.value,
+            SourcingPermission.REPORT.value,
         }
     ),
 }

@@ -7,7 +7,7 @@ Governed by:
 - INV-004: typed module contracts and boundaries.
 """
 
-from typing import Protocol
+from typing import Protocol, cast
 
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
@@ -15,6 +15,11 @@ from sqlalchemy.orm import Session
 from app.core.connectors import DataConnector
 from app.core.persistence.job_store import JobStore
 from app.modules.sourcing.acquisition.files import FileAcquisitionService
+from app.modules.sourcing.analytics.read_store import AnalyticsReadStore
+from app.modules.sourcing.analytics.submission import (
+    AnalyticsRefreshJobStore,
+    AnalyticsRefreshSubmissionService,
+)
 from app.modules.sourcing.config.sources import SecretResolver, SourceDefinition, SourceRegistry
 from app.modules.sourcing.ingestion.submission import (
     JobSubmissionStore,
@@ -29,6 +34,13 @@ from app.modules.sourcing.persistence import (
     SourcingRecordStore,
     SourcingRunStore,
 )
+from app.modules.sourcing.reporting import (
+    PublicationService,
+    ReportProjectionService,
+    ReportRunStore,
+    ReportSubmissionService,
+)
+from app.modules.sourcing.reporting.service import ReportJobStore
 
 
 class SourcingModuleProtocol(Protocol):
@@ -59,6 +71,12 @@ class SourcingServices:
         entity_store: SourcingEntityStore | None = None,
         acquisition: FileAcquisitionService | None = None,
         submission_service: SourcingSubmissionService | None = None,
+        analytics_store: AnalyticsReadStore | None = None,
+        analytics_refresh_submission_service: AnalyticsRefreshSubmissionService | None = None,
+        report_run_store: ReportRunStore | None = None,
+        report_submission_service: ReportSubmissionService | None = None,
+        publication_service: PublicationService | None = None,
+        report_projection_service: ReportProjectionService | None = None,
     ) -> None:
         self.engine = engine
         self.job_store: JobSubmissionStore = job_store or JobStore(engine)
@@ -80,3 +98,19 @@ class SourcingServices:
             secret_resolver=self.secret_resolver,
             landing_store=self.landing_store,
         )
+        self.analytics_store = analytics_store or AnalyticsReadStore(engine)
+        self.analytics_refresh_submission_service = (
+            analytics_refresh_submission_service
+            or AnalyticsRefreshSubmissionService(cast(AnalyticsRefreshJobStore, self.job_store))
+        )
+        self.report_run_store = report_run_store or ReportRunStore(engine)
+        self.report_submission_service = report_submission_service or ReportSubmissionService(
+            engine,
+            job_store=cast(ReportJobStore, self.job_store),
+            run_store=self.report_run_store,
+        )
+        self.publication_service = publication_service or PublicationService(
+            engine,
+            run_store=self.report_run_store,
+        )
+        self.report_projection_service = report_projection_service or ReportProjectionService()

@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 
 MODULE_ID: Final[str] = "sourcing"
 MODULE_NAME: Final[str] = "Sourcing Operations Intelligence"
-MODULE_VERSION: Final[str] = "0.3.0"
+MODULE_VERSION: Final[str] = "0.4.0"
 
 MODULE_DIRECTORY: Final = Path(__file__).resolve().parent
 DEFAULT_MANIFEST_PATH: Final = MODULE_DIRECTORY / "manifest.yaml"
