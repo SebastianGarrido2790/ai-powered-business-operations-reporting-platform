@@ -61,6 +61,7 @@ def _report(
         publication_status=PublicationStatus.PUBLISHED,
         validated_by=None,
         validated_at=None,
+        validation_correlation_id=None,
         validation_notes=None,
         error_code=None,
         error_message=None,

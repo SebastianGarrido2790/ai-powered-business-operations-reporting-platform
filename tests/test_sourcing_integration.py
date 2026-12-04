@@ -355,15 +355,22 @@ def test_replace_and_fill_missing_differ_while_provenance_refreshes(
 
 
 def test_module_manifest_and_capabilities_match_stage7_surface() -> None:
-    """Verify Sourcing manifest declares the Stage 7 capability and permission set."""
+    """Verify Sourcing manifest declares current capabilities and permissions."""
     manifest = create_sourcing_module().manifest
 
     assert manifest.id == "sourcing"
-    assert manifest.version == "0.3.0"
+    assert manifest.version == "0.4.0"
     assert set(manifest.capabilities) == {
         "health",
         "ingestion",
         "data_quality",
         "entities",
+        "analytics",
+        "reporting",
     }
-    assert set(manifest.permissions) == {"sourcing.read", "sourcing.ingest"}
+    assert set(manifest.permissions) == {
+        "sourcing.read",
+        "sourcing.ingest",
+        "sourcing.report",
+        "sourcing.manage",
+    }

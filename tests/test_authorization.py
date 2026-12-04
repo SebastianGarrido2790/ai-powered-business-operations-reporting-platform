@@ -68,18 +68,20 @@ def test_platform_admin_permissions() -> None:
     assert has_permission(identity, PlatformPermission.JOBS_SUBMIT.value)
     assert has_permission(identity, PlatformPermission.JOBS_READ.value)
     assert has_permission(identity, SourcingPermission.READ.value)
+    assert has_permission(identity, SourcingPermission.REPORT.value)
     # Must NOT grant sourcing.manage by default (least privilege)
     assert not has_permission(identity, SourcingPermission.MANAGE.value)
 
 
 def test_operations_analyst_permissions() -> None:
-    """Verify operations_analyst has read permissions but cannot submit jobs or manage sourcing."""
+    """Verify operations_analyst can read and report without manage permissions."""
     identity = AuthenticatedIdentity(
         subject="analyst-1",
         roles=frozenset({CanonicalRole.OPERATIONS_ANALYST.value}),
     )
     assert has_permission(identity, PlatformPermission.HEALTH_READ.value)
     assert has_permission(identity, SourcingPermission.READ.value)
+    assert has_permission(identity, SourcingPermission.REPORT.value)
 
     assert not has_permission(identity, PlatformPermission.JOBS_SUBMIT.value)
     assert not has_permission(identity, PlatformPermission.MODULES_READ.value)
@@ -97,6 +99,7 @@ def test_operations_manager_permissions() -> None:
     assert has_permission(identity, PlatformPermission.JOBS_READ.value)
     assert has_permission(identity, SourcingPermission.READ.value)
     assert has_permission(identity, SourcingPermission.MANAGE.value)
+    assert has_permission(identity, SourcingPermission.REPORT.value)
 
     assert not has_permission(identity, PlatformPermission.MODULES_READ.value)
 
@@ -112,6 +115,7 @@ def test_executive_viewer_permissions() -> None:
 
     assert not has_permission(identity, PlatformPermission.JOBS_SUBMIT.value)
     assert not has_permission(identity, SourcingPermission.MANAGE.value)
+    assert not has_permission(identity, SourcingPermission.REPORT.value)
 
 
 def test_integration_service_permissions() -> None:
@@ -124,6 +128,7 @@ def test_integration_service_permissions() -> None:
     assert has_permission(identity, PlatformPermission.JOBS_SUBMIT.value)
     assert has_permission(identity, PlatformPermission.JOBS_READ.value)
     assert has_permission(identity, SourcingPermission.READ.value)
+    assert has_permission(identity, SourcingPermission.REPORT.value)
 
     assert not has_permission(identity, PlatformPermission.HEALTH_READ.value)
     assert not has_permission(identity, SourcingPermission.MANAGE.value)

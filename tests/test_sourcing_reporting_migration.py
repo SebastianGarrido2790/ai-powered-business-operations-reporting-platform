@@ -1,4 +1,4 @@
-"""PostgreSQL contract tests for migration `0007_sourcing_reports`."""
+"""PostgreSQL contract tests for the Sourcing reporting migrations."""
 
 import os
 import uuid
@@ -232,6 +232,41 @@ def test_0007_downgrade_restores_stage3_views_and_upgrade_roundtrips(engine: Eng
                 engine,
                 "SELECT table_name FROM information_schema.tables "
                 "WHERE table_schema = 'analytics_sourcing' AND table_name = 'v_report_runs'",
+            )
+            == []
+        )
+        command.upgrade(config, "head")
+    finally:
+        command.upgrade(config, "head")
+
+
+def test_0008_validation_correlation_roundtrips(engine: Engine) -> None:
+    url = os.environ["BOPF_TEST_DATABASE_URL"]
+    config = _config(url)
+    column = _query(
+        engine,
+        "SELECT data_type, is_nullable FROM information_schema.columns "
+        "WHERE table_schema = 'analytics_sourcing' AND table_name = 'report_runs' "
+        "AND column_name = 'validation_correlation_id'",
+    )
+    assert column == [("character varying", "YES")]
+
+    triggers = _query(
+        engine,
+        "SELECT tgname FROM pg_trigger "
+        "WHERE tgrelid = 'analytics_sourcing.report_runs'::regclass "
+        "AND NOT tgisinternal ORDER BY tgname",
+    )
+    assert ("trg_report_runs_validation_audit_immutable",) in triggers
+
+    try:
+        command.downgrade(config, "0007_sourcing_reports")
+        assert (
+            _query(
+                engine,
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema = 'analytics_sourcing' AND table_name = 'report_runs' "
+                "AND column_name = 'validation_correlation_id'",
             )
             == []
         )

@@ -95,15 +95,22 @@ def test_module_wires_a_reconciliation_pipeline(
 def test_module_manifest_and_routes_match_approved_surface(
     configured_module: SourcingModuleContract,
 ) -> None:
-    """Stage 7 declares the approved capabilities, permissions, and route surface."""
+    """Sourcing declares the current capabilities, permissions, and route surface."""
     manifest = configured_module.manifest
     assert manifest.capabilities == [
         "health",
         "ingestion",
         "data_quality",
         "entities",
+        "analytics",
+        "reporting",
     ]
-    assert manifest.permissions == ["sourcing.read", "sourcing.ingest"]
+    assert manifest.permissions == [
+        "sourcing.read",
+        "sourcing.ingest",
+        "sourcing.report",
+        "sourcing.manage",
+    ]
 
     app = FastAPI()
     app.include_router(configured_module.get_router())
@@ -124,6 +131,14 @@ def test_module_manifest_and_routes_match_approved_surface(
         "/purchase-orders/{entity_id}",
         "/deliveries",
         "/deliveries/{entity_id}",
+        "/kpis",
+        "/kpis/suppliers",
+        "/analytics/freshness",
+        "/analytics/refresh",
+        "/reports",
+        "/reports/{report_id}",
+        "/reports/{report_id}/export",
+        "/reports/{report_id}/validate",
     }
 
     health = configured_module.get_health_status()

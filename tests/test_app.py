@@ -119,7 +119,7 @@ def test_sourcing_health_endpoint() -> None:
     data = response.json()
     assert data["status"] == "ok"
     assert data["module"] == "sourcing"
-    assert data["version"] == "0.3.0"
+    assert data["version"] == "0.4.0"
 
 
 def test_sourcing_status_endpoint() -> None:
@@ -144,21 +144,25 @@ def test_sourcing_contract_interface() -> None:
 
     assert sourcing_module.manifest.id == MODULE_ID == "sourcing"
     assert sourcing_module.manifest.name == MODULE_NAME == "Sourcing Operations Intelligence"
-    assert sourcing_module.manifest.version == MODULE_VERSION == "0.3.0"
+    assert sourcing_module.manifest.version == MODULE_VERSION == "0.4.0"
     assert sourcing_module.get_declared_capabilities() == [
         "health",
         "ingestion",
         "data_quality",
         "entities",
+        "analytics",
+        "reporting",
     ]
     assert sourcing_module.get_declared_permissions() == [
         "sourcing.read",
         "sourcing.ingest",
+        "sourcing.report",
+        "sourcing.manage",
     ]
     assert isinstance(sourcing_module.get_router(), APIRouter)
     health = sourcing_module.get_health_status()
     assert health["module"] == "sourcing"
-    assert health["version"] == "0.3.0"
+    assert health["version"] == "0.4.0"
     assert health["source_configuration"] in {"ok", "invalid"}
     if health["source_configuration"] == "ok":
         assert health["status"] == "ok"
@@ -196,8 +200,15 @@ def test_sourcing_manifest_conformance() -> None:
         "ingestion",
         "data_quality",
         "entities",
+        "analytics",
+        "reporting",
     ]
-    assert manifest.permissions == ["sourcing.read", "sourcing.ingest"]
+    assert manifest.permissions == [
+        "sourcing.read",
+        "sourcing.ingest",
+        "sourcing.report",
+        "sourcing.manage",
+    ]
 
 
 def test_app_uses_bootstrap_registry() -> None:

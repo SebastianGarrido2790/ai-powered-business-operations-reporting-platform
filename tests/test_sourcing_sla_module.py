@@ -112,7 +112,12 @@ def test_sla_registry_adds_no_manifest_route_or_permission(
 ) -> None:
     """The SLA catalog is configuration only: no new surface is registered."""
     manifest = configured_module.manifest
-    assert manifest.permissions == ["sourcing.read", "sourcing.ingest"]
+    assert manifest.permissions == [
+        "sourcing.read",
+        "sourcing.ingest",
+        "sourcing.report",
+        "sourcing.manage",
+    ]
     assert all("sla" not in capability for capability in manifest.capabilities)
 
     app = FastAPI()

@@ -107,12 +107,24 @@ def test_executive_validation_records_actor_and_rejects_second_transition(
         validated_by="executive-reviewer",
         target_status="VALIDATED",
         notes="Reviewed against the source period.",
+        correlation_id="validation-test-1",
     )
 
     assert validated.publication_status.value == "VALIDATED"
     assert validated.validated_by == "executive-reviewer"
     assert validated.validated_at is not None
+    assert validated.validation_correlation_id == "validation-test-1"
     assert validated.validation_notes == "Reviewed against the source period."
+
+    with pytest.raises(DBAPIError):
+        with sourcing_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE analytics_sourcing.report_runs "
+                    "SET validation_correlation_id = 'tampered' WHERE id = :id"
+                ),
+                {"id": report.id},
+            )
 
     with pytest.raises(ReportTransitionRejected):
         PublicationService(sourcing_engine).validate_executive_report(
