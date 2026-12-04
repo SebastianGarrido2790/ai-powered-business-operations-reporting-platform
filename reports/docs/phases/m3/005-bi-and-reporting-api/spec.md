@@ -1,7 +1,7 @@
 # 005 — Business Intelligence & Reporting API
 
 **Phase:** M3 — Analytics, Reporting & BI  
-**Status:** Approved — feature specification approved by the project owner 2026-11-24; implementation authorized 2026-11-25  
+**Status:** Approved — feature specification approved by the project owner 2026-11-24; implementation authorized 2026-11-25; API amendments approved 2026-12-03
 **Parent decision record:** `../implementation_plan.md`  
 **Governing decisions:** M3-D07, M3-D07.1; consumes SDD 002, SDD 003, SDD 004  
 **Execution stage:** Stage 5 per implementation plan §7.2
@@ -72,19 +72,21 @@ A focused, 9-route API extension under `/api/v1/sourcing/`:
 
 | Endpoint | Method | Permission | Accepted Query / Body | Response Status | Response Description |
 |---|---|---|---|---|---|
-| `/kpis` | `GET` | `sourcing.read` | `period_kind`, `period_start`, `period_end`, `kpi_code` | `200 OK` | Authoritative KPI values, catalog version, numerator, denominator, exclusions, cutoff |
-| `/kpis/suppliers` | `GET` | `sourcing.read` | `supplier_id`, `period_start`, `period_end`, `limit`, `offset` | `200 OK` | Paginated supplier scorecards with OTD rate, lead time, spend by currency, SLA status |
+| `/kpis` | `GET` | `sourcing.read` | `period_kind` (default `CUMULATIVE`), `period_start`, `period_end` (together), `kpi_code`, `limit`, `offset` | `200 OK` | Paginated authoritative KPI values, catalog version, numerator, denominator, exclusions, cutoff |
+| `/kpis/suppliers` | `GET` | `sourcing.read` | `supplier_id`, `period_start`, `period_end` (together), `limit`, `offset` | `200 OK` | Paginated supplier scorecards with OTD rate, lead time, spend by currency, SLA status |
 | `/analytics/freshness`| `GET` | `sourcing.read` | None | `200 OK` | Latest successful refresh cutoff, watermark, run ID, catalog versions, duration |
 | `/analytics/refresh` | `POST` | `sourcing.report` | `{ "idempotency_key": "...", "data_cutoff_at": "..." }` | `201 Created` / `200 OK` | Asynchronous refresh job submission; `Location` header to `/analytics/freshness` |
-| `/reports` | `POST` | `sourcing.report` | `{ "report_type": "...", "period_start": "...", "period_end": "...", "idempotency_key": "..." }` | `201 Created` / `200 OK` | Asynchronous report job submission; `Location` header to `/reports/{report_id}` |
+| `/reports` | `POST` | `sourcing.report` | `{ "report_type": "...", "period_start": "...", "period_end": "...", "idempotency_key": "...", "supplier_id": "optional UUID for on_demand" }` | `201 Created` / `200 OK` | Asynchronous report job submission; `Location` header to `/reports/{report_id}` |
 | `/reports` | `GET` | `sourcing.read` | `report_type`, `publication_status`, `from_date`, `to_date`, `limit`, `offset` | `200 OK` | Paginated report summaries (drafts filtered for `executive_viewer`) |
 | `/reports/{report_id}` | `GET` | `sourcing.read` | Path: `report_id` | `200 OK` / `404` | Full report record with execution status, snapshot, risk summary, evidence refs |
 | `/reports/{report_id}/export` | `GET` | `sourcing.read` | Path: `report_id`, Query: `format=json\|csv` | `200 OK` / `404` | Downloadable raw JSON snapshot or flattened CSV projection |
-| `/reports/{report_id}/validate` | `POST` | `sourcing.manage` | Path: `report_id`, Body: `{ "target_status": "VALIDATED\|PUBLISHED", "notes": "..." }` | `200 OK` | Record authorized human validation of executive report; updates status and auditor |
+| `/reports/{report_id}/validate` | `POST` | `sourcing.manage` | Path: `report_id`, Body: `{ "target_status": "VALIDATED\|PUBLISHED", "notes": "..." }` | `200 OK` | Record authorized human validation of executive report; updates status, validator, time, and validation-request correlation |
 
 ### 3.2 Submission Idempotency & Status Codes
 
 - Both `POST /analytics/refresh` and `POST /reports` require `idempotency_key` (string, max 255 chars).
+- `POST /reports` accepts optional `supplier_id` only for `report_type = "on_demand"`; other report types reject it with `422`. When present, KPI, supplier-performance, and SLA rows are scoped to that supplier. The response and report detail retain the scope; period-wide operational risk remains labeled global as defined by SDD 004.
+- All list routes accept `limit` and `offset`, default to `limit=50`, `offset=0`, require `1 <= limit <= 100`, and `offset >= 0`. This includes `GET /kpis`; invalid bounds return `422`.
 - First submission: Creates platform job and associated run record; returns `201 Created` with `Location` header and payload `{"created": true, ...}`.
 - Replayed submission with same caller and key: Returns `200 OK` with existing job/run payload `{"created": false, ...}` without queuing a duplicate job.
 - Missing or blank idempotency key: Returns `422 Unprocessable Entity` / `400 Bad Request`.
@@ -101,7 +103,7 @@ A focused, 9-route API extension under `/api/v1/sourcing/`:
 - `POST /reports/{report_id}/validate` requires `sourcing.manage` (held by `operations_manager`).
 - Requires that the target report is of type `monthly_executive_summary`, has `generation_status == 'COMPLETED'`, and current `publication_status == 'DRAFT'`.
 - Validates that `target_status` is either `VALIDATED` or `PUBLISHED`.
-- Atomically records `publication_status = target_status`, `validated_by = identity.subject`, `validated_at = now()`, and optional notes.
+- Atomically records `publication_status = target_status`, `validated_by = identity.subject`, `validated_at = now()`, the current request correlation ID as `validation_correlation_id`, and optional notes.
 - Attempting to validate a non-draft or non-executive report returns `409 Conflict`.
 
 ### 3.5 Uniform Error Envelope
@@ -109,14 +111,16 @@ A focused, 9-route API extension under `/api/v1/sourcing/`:
 Errors follow the established platform convention:
 ```json
 {
+  "code": "error_code_token",
+  "message": "Human-readable safe explanation.",
+  "correlation_id": "optional-uuid",
   "detail": {
     "code": "error_code_token",
-    "message": "Human-readable safe explanation.",
-    "correlation_id": "optional-uuid"
+    "message": "Human-readable safe explanation."
   }
 }
 ```
-No raw database exceptions, stack traces, credentials, or file paths are exposed.
+`details` may contain safe validation diagnostics. No raw database exceptions, stack traces, credentials, rejected input, or file paths are exposed. This matches the existing shared `ErrorResponse`.
 
 ---
 
@@ -176,15 +180,18 @@ Update `ROLE_PERMISSIONS`:
 
 ## 7. Acceptance Criteria
 
-- [ ] All 9 routes match path, method, status codes, and query/body schemas.
-- [ ] Manifest `0.4.0` loads cleanly and declares capabilities and permissions.
-- [ ] `sourcing.report` permission added and correctly mapped in `ROLE_PERMISSIONS`.
-- [ ] Idempotent replay for `POST /analytics/refresh` and `POST /reports` returns `200 OK` with `created=false`.
-- [ ] `executive_viewer` cannot access `POST /analytics/refresh`, `POST /reports`, or `POST /validate` (`403 Forbidden`).
-- [ ] `executive_viewer` cannot see or export `DRAFT` executive reports (`404 Not Found` / filtered list).
-- [ ] `operations_manager` can successfully validate a `DRAFT` executive report to `PUBLISHED`.
-- [ ] Export endpoint produces identical JSON and CSV bytes as SDD 004 projections.
-- [ ] Uniform error envelope is returned for all 4xx/5xx responses.
+- [x] All 9 routes match path, method, status codes, and query/body schemas.
+- [x] Manifest `0.4.0` loads cleanly and declares capabilities and permissions.
+- [x] `sourcing.report` permission added and correctly mapped in `ROLE_PERMISSIONS`.
+- [x] Idempotent replay for `POST /analytics/refresh` and `POST /reports` returns `200 OK` with `created=false`.
+- [x] `executive_viewer` cannot access `POST /analytics/refresh`, `POST /reports`, or `POST /validate` (`403 Forbidden`).
+- [x] `executive_viewer` cannot see or export `DRAFT` executive reports (`404 Not Found` / filtered list).
+- [x] `operations_manager` can successfully validate a `DRAFT` executive report to `PUBLISHED`.
+- [x] Export endpoint produces identical JSON and CSV bytes as SDD 004 projections.
+- [x] Uniform error envelope is returned for all 4xx/5xx responses.
+- [x] On-demand supplier scope is accepted and surfaced; non-on-demand supplier scope is rejected.
+- [x] Executive validation persists a correlation ID distinct from the report submission correlation.
+- [x] Validation request correlation is durably recorded separately from report-submission correlation.
 
 ---
 
@@ -213,6 +220,8 @@ Update `ROLE_PERMISSIONS`:
 | Manifest version `0.4.0` | Formal bump reflecting new `analytics` and `reporting` capabilities |
 | Addition of `sourcing.report` | Separates operational job submission from read-only viewers, preventing `executive_viewer` from triggering batch jobs |
 | `DRAFT` 404 masking | Prevents leaking existence of unapproved executive reports to read-only viewers |
+| On-demand supplier scope | Optional supplier filter is restricted to on-demand reports; risk remains period-wide per SDD 004 |
+| KPI list pagination | `GET /kpis` includes bounded pagination to satisfy the API's 100-row maximum even when KPI rows include supplier/currency grains |
 
 ---
 
@@ -222,3 +231,9 @@ Update `ROLE_PERMISSIONS`:
 **Feature SDD:** Approved — 2026-11-24 by the project owner.  
 **Feature plan and tasks:** Approved — 2026-11-24 by the project owner; see [`plan.md`](plan.md) and [`tasks.md`](tasks.md).  
 **Implementation authorization:** Granted - project owner authorized M3 implementation on 2026-11-25.
+
+**Approved amendment — 2026-12-03:** The project owner approved adding optional `supplier_id` to the report submission API for on-demand reports, with validation for report type and scope included in report responses. This exposes the SDD 004 supplier-scope capability without changing other report types.
+
+**Approved amendment — 2026-12-03:** The project owner approved bounded `limit`/`offset` pagination on `GET /kpis` (`limit` defaults to 50 and is capped at 100; `offset` defaults to 0 and must be non-negative), satisfying the global listing limit without restricting KPI grain.
+
+**Approved amendment — 2026-12-03:** The project owner approved a separate `validation_correlation_id` on report runs, added by migration `0008`, so executive validation traces do not overwrite the report submission correlation. The Stage 5 error example is aligned with the existing platform `ErrorResponse` envelope: correlation ID is top-level, with the compatibility `detail` object retained.

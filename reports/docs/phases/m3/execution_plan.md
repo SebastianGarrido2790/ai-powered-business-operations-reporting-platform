@@ -323,7 +323,7 @@ None beyond the feature's replay, revision, immutability, and export-stability t
 
 ---
 
-### Stage 5 — BI & Reporting API with RBAC (`005`)
+### Stage 5 — BI & Reporting API with RBAC (`005`) ✅ **PASSED**
 
 **Goal**
 
@@ -335,7 +335,7 @@ Expose the approved nine-route BI and reporting surface with targeted permission
 
 **Actions**
 
-1. Add `SourcingPermission.REPORT`, update `ROLE_PERMISSIONS`, and bump the manifest to `0.4.0` with `analytics` and `reporting` capabilities (`005` Phase 1).
+1. Add `SourcingPermission.REPORT`, update `ROLE_PERMISSIONS`, bump the manifest to `0.4.0` with `analytics` and `reporting` capabilities, and add migration `0008` for validation-request correlation (`005` Phase 1).
 2. Add request/response schemas and service wiring for analytics and reporting (`005` Phase 2).
 3. Implement analytics routes (`GET /kpis`, `GET /kpis/suppliers`, `GET /analytics/freshness`, `POST /analytics/refresh`) and mount them (`005` Phase 3).
 4. Implement reporting routes (`POST/GET /reports`, `GET /reports/{id}`, `GET /reports/{id}/export`, `POST /reports/{id}/validate`) and mount them (`005` Phase 4).
@@ -514,7 +514,7 @@ None. Reconciliation and sign-off stage.
 | 2 | KPI & SLA Engine with OD-03 Review | Pure `kpi/` package, catalog `1.0.0`, OD-03 record | 002, 009, 010 | Closed deterministic catalog and approved review | **Passed** |
 | 3 | Analytics Read Models, Refresh & BI Role | `0006`, refresh handler, `bopf_bi_reader`, qualification | 003, 005, 010 | Isolation, determinism, D04.1 budget pass | **Passed** |
 | 4 | Reporting Foundation & Report Generation | `core/reporting/`, `0007`, four report types, lifecycle | 002, 003, 005 | Immutability, idempotency, revisions | **Passed** |
-| 5 | BI & Reporting API with RBAC | Nine routes, manifest `0.4.0`, draft isolation | 002, 005, 007 | RBAC matrix and route contract | Not started |
+| 5 | BI & Reporting API with RBAC | Nine routes, manifest `0.4.0`, draft isolation | 002, 005, 007 | RBAC matrix and route contract | **Passed** |
 | 6 | Power BI Semantic Model & Contract Tests | `.pbip`/TMDL/PBIR, `contract.yaml`, contract tests | 002, 010, 012 | Contract pass, drift detection, D06.1 recorded | Not started |
 | 7 | Integrated Acceptance & One-Time Falsification | Six-month dataset, oracle, E2E suite, falsification | — | Exit criteria 1–6 evidenced; falsification detected | Not started |
 | 8 | ADR Consolidation & Phase Sign-Off | PIR completion, ADR notes, phase sign-off | — | All gates, findings, and exit criteria closed | Not started |

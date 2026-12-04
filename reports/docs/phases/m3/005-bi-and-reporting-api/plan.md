@@ -18,7 +18,8 @@
 |---|---|---|
 | Manifest | `src/app/modules/sourcing/manifest.yaml` | Bump version to `0.4.0`; add `analytics` and `reporting` capabilities; add `sourcing.report` and `sourcing.manage` permissions |
 | Security | `src/app/core/security/permissions.py` | Add `SourcingPermission.REPORT = "sourcing.report"`; map `sourcing.report` in `ROLE_PERMISSIONS` |
-| Pydantic schemas | `src/app/modules/sourcing/schemas/analytics.py` (new) | Request and response models for KPI inspection, scorecards, freshness, refresh submission, and report CRUD/validation |
+| Migration | `database/migrations/versions/0008_report_validation_correlation.py` (new) | Persist the correlation ID of the executive validation action separately from report submission |
+| Pydantic schemas | `src/app/modules/sourcing/schemas/analytics.py` (new) | Request and response models for KPI inspection, scorecards, freshness, refresh submission, report CRUD/validation, and optional on-demand supplier scope |
 | Route implementation | `src/app/modules/sourcing/api/analytics_routes.py` (new) | Router for `/kpis`, `/kpis/suppliers`, `/analytics/freshness`, `/analytics/refresh` |
 | Route implementation | `src/app/modules/sourcing/api/reporting_routes.py` (new) | Router for `/reports`, `/reports/{id}`, `/reports/{id}/export`, `/reports/{id}/validate` |
 | Router composition | `src/app/modules/sourcing/router.py` | Include analytics and reporting sub-routers |
@@ -55,13 +56,16 @@ Update `src/app/core/security/permissions.py`:
 #### Analytics Sub-router (`src/app/modules/sourcing/api/analytics_routes.py`)
 
 1. **`GET /api/v1/sourcing/kpis`**:
-   - Permission: `sourcing.read`.
-   - Queries `analytics_sourcing.agg_operational_kpis` joined with latest/requested `period_start`, `period_end`, and `kpi_code`.
-   - Returns list of KPI values, numerators, denominators, exclusions, and cutoff.
+    - Permission: `sourcing.read`.
+    - Queries `analytics_sourcing.agg_operational_kpis` joined with latest/requested `period_start`, `period_end`, and `kpi_code`.
+    - Defaults to `period_kind=CUMULATIVE`; supplied period dates must be paired.
+    - Supports bounded `limit=50`, `offset=0` pagination (`limit <= 100`).
+    - Returns list of KPI values, numerators, denominators, exclusions, and cutoff.
 2. **`GET /api/v1/sourcing/kpis/suppliers`**:
    - Permission: `sourcing.read`.
    - Queries `analytics_sourcing.agg_supplier_performance` with bounded pagination (`limit <= 100`, `offset >= 0`).
-   - Supports filtering by `supplier_id` and period.
+    - Supports filtering by `supplier_id` and period.
+    - Defaults to the cumulative period when dates are omitted; when dates are supplied they must be paired and match stored month buckets.
 3. **`GET /api/v1/sourcing/analytics/freshness`**:
    - Permission: `sourcing.read`.
    - Reads `analytics_sourcing.v_data_freshness`.
@@ -76,8 +80,9 @@ Update `src/app/core/security/permissions.py`:
 
 1. **`POST /api/v1/sourcing/reports`**:
    - Permission: `sourcing.report`.
-   - Accepts `{ "report_type": "...", "period_start": "...", "period_end": "...", "idempotency_key": "..." }`.
+   - Accepts `{ "report_type": "...", "period_start": "...", "period_end": "...", "idempotency_key": "...", "supplier_id": "optional UUID for on_demand" }`.
    - Delegates to `ReportSubmissionService.submit_report(...)`.
+   - Rejects `supplier_id` for every report type except `on_demand`; responses retain the recorded scope.
    - Returns `201 Created` with `Location: /api/v1/sourcing/reports/{report_id}` (`200 OK` on replay).
 2. **`GET /api/v1/sourcing/reports`**:
    - Permission: `sourcing.read`.
@@ -96,7 +101,8 @@ Update `src/app/core/security/permissions.py`:
 5. **`POST /api/v1/sourcing/reports/{report_id}/validate`**:
    - Permission: `sourcing.manage`.
    - Body: `{ "target_status": "VALIDATED|PUBLISHED", "notes": "..." }`.
-   - Invokes `PublicationService.validate_executive_report(...)`.
+    - Invokes `PublicationService.validate_executive_report(...)`.
+    - Passes the server-established request correlation ID; the publication service persists it as `validation_correlation_id`.
    - Returns updated report summary.
 
 ### 1.5 Service Wiring (`src/app/modules/sourcing/services.py`)
@@ -124,6 +130,8 @@ Extend `SourcingServices`:
 | How is draft isolation enforced? | At the route handler level using identity permissions; read-only viewers without `report`/`manage` receive `404` for drafts. |
 | What is the export MIME type? | `application/json` for JSON; `text/csv; charset=utf-8` for CSV with attachment header. |
 | Does `/analytics/refresh` block? | No. It creates a background job and returns `201 Created` immediately with a `Location` header. |
+| How is Stage 4 on-demand supplier scope exposed? | Optional `supplier_id` is accepted only for `on_demand`; the response keeps the scope and labels period-wide operational risk as global. |
+| How is the 100-row maximum enforced on `/kpis`? | All matching KPI grains are paginated with `limit=50` by default, maximum 100, and a non-negative offset. |
 
 ---
 
@@ -143,3 +151,7 @@ Extend `SourcingServices`:
 **Feature SDD:** Approved — 2026-11-24 by the project owner.  
 **Feature plan and tasks:** Approved — 2026-11-24 by the project owner; see [`tasks.md`](tasks.md).  
 **Implementation authorization:** Granted - project owner authorized M3 implementation on 2026-11-25.
+
+**Approved amendments — 2026-12-03:** The project owner approved exposing SDD 004's optional supplier scope in `POST /reports` for `on_demand` only, including request validation and response projection; and adding bounded pagination to `GET /kpis` to satisfy the global 100-row listing limit.
+
+**Approved amendment — 2026-12-03:** The project owner approved migration `0008_report_validation_correlation` to persist a distinct validation-request correlation ID and aligning the SDD error-envelope example with the shared platform response model.

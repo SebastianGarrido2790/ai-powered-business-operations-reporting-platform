@@ -52,7 +52,7 @@ A fresh-context review initially identified missing cross-period link context, a
 
 ## Security and Residual Risks
 
-- `PublicationService` records the validator identity and transition time but does not authenticate or authorize the identity itself. SDD 005 must derive the actor from the authenticated principal and enforce object-level authorization before calling it.
+- `PublicationService` records the validator identity and transition time. SDD 005 enforces object-level authorization and supplies the authenticated identity. Migration `0008` adds a separate durable validation correlation ID without overwriting the submission correlation.
 - `bopf_bi_reader` can read contract views, including completed non-draft reports; it has no grant on report base tables or the internal quarantine snapshot.
 - Reports retain supplier/business identifiers and opaque submitter/validator identity subjects. A report retention policy is not defined by SDD 004 and remains an operational governance item.
 - Alembic emits its existing `path_separator` deprecation warning. No migration or test failed because of it.

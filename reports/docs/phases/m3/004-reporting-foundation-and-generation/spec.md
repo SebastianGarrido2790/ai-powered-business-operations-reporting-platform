@@ -168,6 +168,7 @@ Migration `0007_sourcing_reports` applies against `analytics_sourcing`:
 | `publication_status` | `varchar(32)` | `DRAFT`, `VALIDATED`, `PUBLISHED` |
 | `validated_by` | `varchar(255)` | Nullable; populated on validation transition |
 | `validated_at` | `timestamptz` | Nullable; populated on validation transition |
+| `validation_correlation_id` | `varchar(100)` | Nullable; added by Stage 5 migration `0008` for the validation request trace |
 | `validation_notes` | `text` | Nullable |
 | `error_code` | `varchar(64)` | Nullable; sanitized diagnostic token |
 | `error_message` | `text` | Nullable; safe sanitized message |
@@ -327,3 +328,5 @@ Deterministic export from the stored snapshot:
 **Implementation authorization:** Granted - project owner authorized M3 implementation on 2026-11-25.
 
 **Approved amendment — 2026-12-02:** The project owner approved extending migration `0007` and Stage 3 refresh output to retain validation status, supplier reconciliation status, and period-addressable quarantined-source records. Existing refreshes are marked incomplete; only a successful refresh writing all new inputs is eligible for report generation. The quarantine snapshot is internal and is not exposed to `bopf_bi_reader`.
+
+**Stage 5 additive change (approved 2026-12-03):** Migration `0008_report_validation_correlation` adds `validation_correlation_id` so executive validation retains its own request trace without replacing the submission correlation.
