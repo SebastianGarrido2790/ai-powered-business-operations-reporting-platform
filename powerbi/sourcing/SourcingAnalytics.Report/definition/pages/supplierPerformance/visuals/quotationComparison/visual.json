@@ -1,0 +1,64 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "quotationComparison",
+  "position": {"x": 656, "y": 432, "z": 4, "height": 240, "width": 608, "tabOrder": 50},
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_fact_quotes"}},
+                  "Property": "quote_number"
+                }
+              },
+              "queryRef": "v_fact_quotes.quote_number"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_fact_quotes"}},
+                  "Property": "amount"
+                }
+              },
+              "queryRef": "v_fact_quotes.amount"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_fact_quotes"}},
+                  "Property": "currency"
+                }
+              },
+              "queryRef": "v_fact_quotes.currency"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_fact_quotes"}},
+                  "Property": "quoted_lead_time_days"
+                }
+              },
+              "queryRef": "v_fact_quotes.quoted_lead_time_days"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_fact_quotes"}},
+                  "Property": "quote_response_days"
+                }
+              },
+              "queryRef": "v_fact_quotes.quote_response_days"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

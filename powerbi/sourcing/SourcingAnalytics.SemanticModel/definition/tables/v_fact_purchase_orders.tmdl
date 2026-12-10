@@ -1,0 +1,79 @@
+table v_fact_purchase_orders
+	lineageTag: 7d4b1a10-0006-4f00-9a06-000000000001
+
+	column period_month
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000101
+		summarizeBy: none
+		sourceColumn: period_month
+
+	column purchase_order_number
+		dataType: string
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000102
+		summarizeBy: none
+		sourceColumn: purchase_order_number
+
+	column supplier_id
+		dataType: string
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000103
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+	column ordered_on
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000104
+		summarizeBy: none
+		sourceColumn: ordered_on
+
+	column committed_delivery_date
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000105
+		summarizeBy: none
+		sourceColumn: committed_delivery_date
+
+	column status
+		dataType: string
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000106
+		summarizeBy: none
+		sourceColumn: status
+
+	column total_amount
+		dataType: decimal
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000107
+		summarizeBy: none
+		sourceColumn: total_amount
+
+	column currency
+		dataType: string
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000108
+		summarizeBy: none
+		sourceColumn: currency
+
+	column is_pending
+		dataType: boolean
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000109
+		summarizeBy: none
+		sourceColumn: is_pending
+
+	column is_overdue
+		dataType: boolean
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000110
+		summarizeBy: none
+		sourceColumn: is_overdue
+
+	measure 'Pending Purchase Orders' = CALCULATE(COUNTROWS(v_fact_purchase_orders), v_fact_purchase_orders[is_pending] = TRUE())
+		formatString: 0
+		lineageTag: 7d4b1a10-0006-4f00-9a06-000000000201
+
+	partition v_fact_purchase_orders = m
+		mode: import
+		source =
+				let
+					Source = Value.NativeQuery(
+						PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase),
+						"SELECT period_month, purchase_order_number, supplier_id, ordered_on, committed_delivery_date, status, total_amount, currency, is_pending, is_overdue FROM analytics_sourcing.v_fact_purchase_orders",
+						null,
+						[EnableFolding = true]
+					)
+				in
+					Source

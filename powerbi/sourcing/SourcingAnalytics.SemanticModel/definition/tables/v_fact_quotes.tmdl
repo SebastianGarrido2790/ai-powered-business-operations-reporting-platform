@@ -1,0 +1,63 @@
+table v_fact_quotes
+	lineageTag: 7d4b1a10-0005-4f00-9a05-000000000001
+
+	column period_month
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0005-4f00-9a05-000000000101
+		summarizeBy: none
+		sourceColumn: period_month
+
+	column quote_number
+		dataType: string
+		lineageTag: 7d4b1a10-0005-4f00-9a05-000000000102
+		summarizeBy: none
+		sourceColumn: quote_number
+
+	column supplier_id
+		dataType: string
+		lineageTag: 7d4b1a10-0005-4f00-9a05-000000000103
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+	column quoted_on
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0005-4f00-9a05-000000000104
+		summarizeBy: none
+		sourceColumn: quoted_on
+
+	column quoted_lead_time_days
+		dataType: int64
+		lineageTag: 7d4b1a10-0005-4f00-9a05-000000000105
+		summarizeBy: none
+		sourceColumn: quoted_lead_time_days
+
+	column amount
+		dataType: decimal
+		lineageTag: 7d4b1a10-0005-4f00-9a05-000000000106
+		summarizeBy: none
+		sourceColumn: amount
+
+	column currency
+		dataType: string
+		lineageTag: 7d4b1a10-0005-4f00-9a05-000000000107
+		summarizeBy: none
+		sourceColumn: currency
+
+	column quote_response_days
+		dataType: int64
+		lineageTag: 7d4b1a10-0005-4f00-9a05-000000000108
+		summarizeBy: none
+		sourceColumn: quote_response_days
+
+	partition v_fact_quotes = m
+		mode: import
+		source =
+				let
+					Source = Value.NativeQuery(
+						PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase),
+						"SELECT period_month, quote_number, supplier_id, quoted_on, quoted_lead_time_days, amount, currency, quote_response_days FROM analytics_sourcing.v_fact_quotes",
+						null,
+						[EnableFolding = true]
+					)
+				in
+					Source

@@ -1,0 +1,230 @@
+# Power BI semantic-model contract for the Sourcing analytics read models.
+#
+# Single source of truth for SDD 006 contract tests. Every entry names an
+# existing analytics_sourcing.v_* view and an exact column/type delivered by
+# migration 0006 (extended by 0007). TMDL and PBIR are derived artifacts and
+# are checked against this manifest by tests/test_powerbi_contract.py.
+#
+# bi_exposed: true  -> column is imported by the semantic model.
+# bi_exposed: false -> documented exclusion; must not appear in TMDL.
+# exclusion_reason:
+#   connector-unsupported -> uuid[]/jsonb columns the PostgreSQL connector
+#                            cannot import.
+#   not-needed            -> supported type, intentionally not part of the
+#                            Blueprint §8 dashboard visuals.
+
+contract_version: 1.0.0
+storage_mode: import
+source_schema: analytics_sourcing
+reader_role: bopf_bi_reader
+
+tables:
+  - view: v_dim_suppliers
+    columns:
+      - {name: id, source_type: uuid, model_type: string, bi_exposed: true}
+      - {name: refresh_run_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: data_cutoff_at, source_type: timestamptz, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: name, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: country, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: category, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: origin_source_id, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: origin_external_record_id, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: sla_coverage, source_type: "text[]", bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: validation_status, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: reconciliation_status, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+
+  - view: v_fact_requisitions
+    columns:
+      - {name: id, source_type: uuid, model_type: string, bi_exposed: true}
+      - {name: refresh_run_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: data_cutoff_at, source_type: timestamptz, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: period_month, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: requisition_number, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: supplier_id, source_type: uuid, model_type: string, bi_exposed: true}
+      - {name: requested_on, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: needed_by, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: status, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: origin_source_id, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: reconciliation_status, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: validation_status, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+
+  - view: v_fact_quotes
+    columns:
+      - {name: id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: refresh_run_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: data_cutoff_at, source_type: timestamptz, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: period_month, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: quote_number, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: supplier_id, source_type: uuid, model_type: string, bi_exposed: true}
+      - {name: requisition_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: quoted_on, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: quoted_lead_time_days, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: amount, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: currency, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: quote_response_days, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: origin_source_id, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: reconciliation_status, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: validation_status, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+
+  - view: v_fact_purchase_orders
+    columns:
+      - {name: id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: refresh_run_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: data_cutoff_at, source_type: timestamptz, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: period_month, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: purchase_order_number, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: supplier_id, source_type: uuid, model_type: string, bi_exposed: true}
+      - {name: requisition_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: ordered_on, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: committed_delivery_date, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: status, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: total_amount, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: currency, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: is_pending, source_type: boolean, model_type: boolean, bi_exposed: true}
+      - {name: is_overdue, source_type: boolean, model_type: boolean, bi_exposed: true}
+      - {name: origin_source_id, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: reconciliation_status, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: validation_status, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+
+  - view: v_fact_deliveries
+    columns:
+      - {name: id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: refresh_run_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: data_cutoff_at, source_type: timestamptz, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: period_month, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: delivery_number, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: purchase_order_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: delivered_on, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: is_on_time, source_type: boolean, model_type: boolean, bi_exposed: true}
+      - {name: lead_time_days, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: delay_days, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: sla_status, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: origin_source_id, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: reconciliation_status, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: validation_status, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+
+  - view: v_operational_kpis
+    columns:
+      - {name: refresh_run_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: data_cutoff_at, source_type: timestamptz, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: period_kind, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: period_start, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: period_end, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: kpi_code, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: kpi_catalog_version, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: supplier_id, source_type: uuid, model_type: string, bi_exposed: true}
+      - {name: origin_source_id, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: supplier_name, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: country, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: category, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: currency, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: value, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: numerator, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: denominator, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: eligible_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: excluded_unmeasurable_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: unlinked_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: warning_included_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: evidence_entity_ids, source_type: "uuid[]", bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: evidence_truncated, source_type: boolean, model_type: boolean, bi_exposed: true}
+
+  - view: v_supplier_performance
+    columns:
+      - {name: id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: refresh_run_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: data_cutoff_at, source_type: timestamptz, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: period_kind, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: period_start, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: period_end, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: supplier_id, source_type: uuid, model_type: string, bi_exposed: true}
+      - {name: origin_source_id, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: supplier_name, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: otd_rate, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: average_lead_time_days, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: average_delay_days, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: average_quote_response_days, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: spend_by_currency, source_type: jsonb, bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: sla_applicable_case_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: sla_compliant_case_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: sla_breach_case_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: sla_unmeasurable_case_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: sla_not_applicable_case_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: kpi_catalog_version, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: sla_catalog_version, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: sla_config_hash, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+
+  - view: v_sla_compliance
+    columns:
+      - {name: id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: refresh_run_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: data_cutoff_at, source_type: timestamptz, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: period_kind, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: period_start, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: period_end, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: supplier_id, source_type: uuid, model_type: string, bi_exposed: true}
+      - {name: origin_source_id, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: supplier_name, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: metric, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: sla_id, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: rule_scope_type, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: target, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: effective_from, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: effective_to, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: sla_status, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: case_value, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: numerator, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: denominator, source_type: numeric, model_type: decimal, bi_exposed: true}
+      - {name: eligible_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: unmeasurable_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: not_applicable_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: evidence_entity_ids, source_type: "uuid[]", bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: evidence_truncated, source_type: boolean, model_type: boolean, bi_exposed: true}
+      - {name: sla_catalog_version, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: sla_config_hash, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+
+  - view: v_operational_risks
+    columns:
+      - {name: id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: refresh_run_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: data_cutoff_at, source_type: timestamptz, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: period_kind, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: period_start, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: period_end, source_type: date, model_type: dateTime, bi_exposed: true}
+      - {name: late_delivery_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: overdue_po_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: sla_breach_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: quarantined_source_record_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: warning_curated_row_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: unresolved_link_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: ambiguous_link_count, source_type: integer, model_type: int64, bi_exposed: true}
+      - {name: late_delivery_evidence, source_type: "uuid[]", bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: overdue_po_evidence, source_type: "uuid[]", bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: sla_breach_evidence, source_type: "uuid[]", bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: quarantined_evidence, source_type: "uuid[]", bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: warning_evidence, source_type: "uuid[]", bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: unresolved_evidence, source_type: "uuid[]", bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: ambiguous_evidence, source_type: "uuid[]", bi_exposed: false, exclusion_reason: connector-unsupported}
+      - {name: late_delivery_evidence_truncated, source_type: boolean, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: overdue_po_evidence_truncated, source_type: boolean, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: sla_breach_evidence_truncated, source_type: boolean, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: quarantined_evidence_truncated, source_type: boolean, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: warning_evidence_truncated, source_type: boolean, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: unresolved_evidence_truncated, source_type: boolean, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: ambiguous_evidence_truncated, source_type: boolean, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: kpi_catalog_version, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: sla_catalog_version, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: sla_config_hash, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+
+  - view: v_data_freshness
+    columns:
+      - {name: refresh_run_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: job_id, source_type: uuid, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: data_cutoff_at, source_type: timestamptz, model_type: dateTime, bi_exposed: true}
+      - {name: source_ingestion_watermark, source_type: timestamptz, model_type: dateTime, bi_exposed: true}
+      - {name: kpi_catalog_version, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: sla_catalog_version, source_type: varchar, model_type: string, bi_exposed: true}
+      - {name: sla_config_hash, source_type: varchar, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: started_at, source_type: timestamptz, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: completed_at, source_type: timestamptz, model_type: dateTime, bi_exposed: true}
+      - {name: duration_ms, source_type: integer, bi_exposed: false, exclusion_reason: not-needed}
+      - {name: row_counts, source_type: jsonb, bi_exposed: false, exclusion_reason: connector-unsupported}

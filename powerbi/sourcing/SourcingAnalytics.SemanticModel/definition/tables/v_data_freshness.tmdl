@@ -1,0 +1,55 @@
+table v_data_freshness
+	lineageTag: 7d4b1a10-000c-4f00-9a0c-000000000001
+
+	column data_cutoff_at
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000c-4f00-9a0c-000000000101
+		summarizeBy: none
+		sourceColumn: data_cutoff_at
+
+	column source_ingestion_watermark
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000c-4f00-9a0c-000000000102
+		summarizeBy: none
+		sourceColumn: source_ingestion_watermark
+
+	column kpi_catalog_version
+		dataType: string
+		lineageTag: 7d4b1a10-000c-4f00-9a0c-000000000103
+		summarizeBy: none
+		sourceColumn: kpi_catalog_version
+
+	column sla_catalog_version
+		dataType: string
+		lineageTag: 7d4b1a10-000c-4f00-9a0c-000000000104
+		summarizeBy: none
+		sourceColumn: sla_catalog_version
+
+	column completed_at
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000c-4f00-9a0c-000000000105
+		summarizeBy: none
+		sourceColumn: completed_at
+
+	measure 'Freshness Cutoff' = MAX(v_data_freshness[data_cutoff_at])
+		formatString: General Date
+		lineageTag: 7d4b1a10-000c-4f00-9a0c-000000000201
+
+	measure 'KPI Catalog Version' = MAX(v_data_freshness[kpi_catalog_version])
+		lineageTag: 7d4b1a10-000c-4f00-9a0c-000000000202
+
+	measure 'SLA Catalog Version' = MAX(v_data_freshness[sla_catalog_version])
+		lineageTag: 7d4b1a10-000c-4f00-9a0c-000000000203
+
+	partition v_data_freshness = m
+		mode: import
+		source =
+				let
+					Source = Value.NativeQuery(
+						PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase),
+						"SELECT data_cutoff_at, source_ingestion_watermark, kpi_catalog_version, sla_catalog_version, completed_at FROM analytics_sourcing.v_data_freshness",
+						null,
+						[EnableFolding = true]
+					)
+				in
+					Source

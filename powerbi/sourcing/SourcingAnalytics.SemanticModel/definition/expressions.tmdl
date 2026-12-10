@@ -1,0 +1,16 @@
+expression BopfHost = "127.0.0.1" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7d4b1a10-0001-4f00-9a01-000000000001
+
+expression BopfPort = "5432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7d4b1a10-0001-4f00-9a01-000000000002
+
+expression BopfDatabase = "operations" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7d4b1a10-0001-4f00-9a01-000000000003
+
+expression PostgreSQL =
+		let
+			Source = PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase)
+		in
+			Source
+	lineageTag: 7d4b1a10-0001-4f00-9a01-000000000004
+	annotation PBI_ResultType = Database

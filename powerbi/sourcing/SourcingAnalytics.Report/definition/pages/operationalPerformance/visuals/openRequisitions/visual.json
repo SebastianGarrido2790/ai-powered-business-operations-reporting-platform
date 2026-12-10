@@ -1,0 +1,28 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "openRequisitions",
+  "position": {"x": 16, "y": 96, "z": 0, "height": 150, "width": 300, "tabOrder": 10},
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_fact_requisitions"}},
+                  "Property": "Open Requisitions"
+                }
+              },
+              "queryRef": "v_fact_requisitions.Open Requisitions"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

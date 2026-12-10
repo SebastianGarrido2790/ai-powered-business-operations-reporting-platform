@@ -1,0 +1,61 @@
+table v_fact_requisitions
+	lineageTag: 7d4b1a10-0004-4f00-9a04-000000000001
+
+	column id
+		dataType: string
+		lineageTag: 7d4b1a10-0004-4f00-9a04-000000000101
+		summarizeBy: none
+		sourceColumn: id
+
+	column period_month
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0004-4f00-9a04-000000000102
+		summarizeBy: none
+		sourceColumn: period_month
+
+	column requisition_number
+		dataType: string
+		lineageTag: 7d4b1a10-0004-4f00-9a04-000000000103
+		summarizeBy: none
+		sourceColumn: requisition_number
+
+	column supplier_id
+		dataType: string
+		lineageTag: 7d4b1a10-0004-4f00-9a04-000000000104
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+	column requested_on
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0004-4f00-9a04-000000000105
+		summarizeBy: none
+		sourceColumn: requested_on
+
+	column needed_by
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0004-4f00-9a04-000000000106
+		summarizeBy: none
+		sourceColumn: needed_by
+
+	column status
+		dataType: string
+		lineageTag: 7d4b1a10-0004-4f00-9a04-000000000107
+		summarizeBy: none
+		sourceColumn: status
+
+	measure 'Open Requisitions' = CALCULATE(COUNTROWS(v_fact_requisitions), v_fact_requisitions[status] = "OPEN")
+		formatString: 0
+		lineageTag: 7d4b1a10-0004-4f00-9a04-000000000201
+
+	partition v_fact_requisitions = m
+		mode: import
+		source =
+				let
+					Source = Value.NativeQuery(
+						PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase),
+						"SELECT id, period_month, requisition_number, supplier_id, requested_on, needed_by, status FROM analytics_sourcing.v_fact_requisitions",
+						null,
+						[EnableFolding = true]
+					)
+				in
+					Source

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "kpiSummary",
+  "position": {"x": 16, "y": 96, "z": 0, "height": 150, "width": 400, "tabOrder": 10},
+  "visual": {
+    "visualType": "multiRowCard",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_kpis"}},
+                  "Property": "KPI Value"
+                }
+              },
+              "queryRef": "v_operational_kpis.KPI Value"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_sla_compliance"}},
+                  "Property": "SLA Compliance %"
+                }
+              },
+              "queryRef": "v_sla_compliance.SLA Compliance %"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

@@ -1,0 +1,87 @@
+table v_operational_risks
+	lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000001
+
+	column period_kind
+		dataType: string
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000101
+		summarizeBy: none
+		sourceColumn: period_kind
+
+	column period_start
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000102
+		summarizeBy: none
+		sourceColumn: period_start
+
+	column period_end
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000103
+		summarizeBy: none
+		sourceColumn: period_end
+
+	column late_delivery_count
+		dataType: int64
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000104
+		summarizeBy: none
+		sourceColumn: late_delivery_count
+
+	column overdue_po_count
+		dataType: int64
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000105
+		summarizeBy: none
+		sourceColumn: overdue_po_count
+
+	column sla_breach_count
+		dataType: int64
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000106
+		summarizeBy: none
+		sourceColumn: sla_breach_count
+
+	column quarantined_source_record_count
+		dataType: int64
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000107
+		summarizeBy: none
+		sourceColumn: quarantined_source_record_count
+
+	column warning_curated_row_count
+		dataType: int64
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000108
+		summarizeBy: none
+		sourceColumn: warning_curated_row_count
+
+	column unresolved_link_count
+		dataType: int64
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000109
+		summarizeBy: none
+		sourceColumn: unresolved_link_count
+
+	column ambiguous_link_count
+		dataType: int64
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000110
+		summarizeBy: none
+		sourceColumn: ambiguous_link_count
+
+	column kpi_catalog_version
+		dataType: string
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000111
+		summarizeBy: none
+		sourceColumn: kpi_catalog_version
+
+	column sla_catalog_version
+		dataType: string
+		lineageTag: 7d4b1a10-000b-4f00-9a0b-000000000112
+		summarizeBy: none
+		sourceColumn: sla_catalog_version
+
+	partition v_operational_risks = m
+		mode: import
+		source =
+				let
+					Source = Value.NativeQuery(
+						PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase),
+						"SELECT period_kind, period_start, period_end, late_delivery_count, overdue_po_count, sla_breach_count, quarantined_source_record_count, warning_curated_row_count, unresolved_link_count, ambiguous_link_count, kpi_catalog_version, sla_catalog_version FROM analytics_sourcing.v_operational_risks",
+						null,
+						[EnableFolding = true]
+					)
+				in
+					Source

@@ -1,0 +1,43 @@
+table v_dim_suppliers
+	lineageTag: 7d4b1a10-0003-4f00-9a03-000000000001
+
+	column id
+		dataType: string
+		lineageTag: 7d4b1a10-0003-4f00-9a03-000000000101
+		summarizeBy: none
+		sourceColumn: id
+
+	column name
+		dataType: string
+		lineageTag: 7d4b1a10-0003-4f00-9a03-000000000102
+		summarizeBy: none
+		sourceColumn: name
+
+	column country
+		dataType: string
+		lineageTag: 7d4b1a10-0003-4f00-9a03-000000000103
+		summarizeBy: none
+		sourceColumn: country
+
+	column category
+		dataType: string
+		lineageTag: 7d4b1a10-0003-4f00-9a03-000000000104
+		summarizeBy: none
+		sourceColumn: category
+
+	measure 'Suppliers Shown' = COUNTROWS(v_dim_suppliers)
+		formatString: 0
+		lineageTag: 7d4b1a10-0003-4f00-9a03-000000000201
+
+	partition v_dim_suppliers = m
+		mode: import
+		source =
+				let
+					Source = Value.NativeQuery(
+						PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase),
+						"SELECT id, name, country, category FROM analytics_sourcing.v_dim_suppliers",
+						null,
+						[EnableFolding = true]
+					)
+				in
+					Source

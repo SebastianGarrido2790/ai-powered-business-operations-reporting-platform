@@ -1,0 +1,146 @@
+table v_sla_compliance
+	lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000001
+
+	column period_kind
+		dataType: string
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000101
+		summarizeBy: none
+		sourceColumn: period_kind
+
+	column period_start
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000102
+		summarizeBy: none
+		sourceColumn: period_start
+
+	column period_end
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000103
+		summarizeBy: none
+		sourceColumn: period_end
+
+	column supplier_id
+		dataType: string
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000104
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+	column supplier_name
+		dataType: string
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000105
+		summarizeBy: none
+		sourceColumn: supplier_name
+
+	column metric
+		dataType: string
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000106
+		summarizeBy: none
+		sourceColumn: metric
+
+	column sla_id
+		dataType: string
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000107
+		summarizeBy: none
+		sourceColumn: sla_id
+
+	column rule_scope_type
+		dataType: string
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000108
+		summarizeBy: none
+		sourceColumn: rule_scope_type
+
+	column target
+		dataType: decimal
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000109
+		summarizeBy: none
+		sourceColumn: target
+
+	column effective_from
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000110
+		summarizeBy: none
+		sourceColumn: effective_from
+
+	column effective_to
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000111
+		summarizeBy: none
+		sourceColumn: effective_to
+
+	column sla_status
+		dataType: string
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000112
+		summarizeBy: none
+		sourceColumn: sla_status
+
+	column case_value
+		dataType: decimal
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000113
+		summarizeBy: none
+		sourceColumn: case_value
+
+	column numerator
+		dataType: decimal
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000114
+		summarizeBy: none
+		sourceColumn: numerator
+
+	column denominator
+		dataType: decimal
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000115
+		summarizeBy: none
+		sourceColumn: denominator
+
+	column eligible_count
+		dataType: int64
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000116
+		summarizeBy: none
+		sourceColumn: eligible_count
+
+	column unmeasurable_count
+		dataType: int64
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000117
+		summarizeBy: none
+		sourceColumn: unmeasurable_count
+
+	column not_applicable_count
+		dataType: int64
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000118
+		summarizeBy: none
+		sourceColumn: not_applicable_count
+
+	column evidence_truncated
+		dataType: boolean
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000119
+		summarizeBy: none
+		sourceColumn: evidence_truncated
+
+	column sla_catalog_version
+		dataType: string
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-00000000011a
+		summarizeBy: none
+		sourceColumn: sla_catalog_version
+
+	measure 'SLA Compliance %' = DIVIDE(
+			CALCULATE(SUM(v_sla_compliance[eligible_count]), v_sla_compliance[sla_status] = "COMPLIANT"),
+			CALCULATE(SUM(v_sla_compliance[eligible_count]), v_sla_compliance[sla_status] IN {"COMPLIANT", "BREACH"})
+		)
+		formatString: 0.00%
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000201
+
+	measure 'SLA Breaches' = CALCULATE(COUNTROWS(v_sla_compliance), v_sla_compliance[sla_status] = "BREACH")
+		formatString: 0
+		lineageTag: 7d4b1a10-000a-4f00-9a0a-000000000202
+
+	partition v_sla_compliance = m
+		mode: import
+		source =
+				let
+					Source = Value.NativeQuery(
+						PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase),
+						"SELECT period_kind, period_start, period_end, supplier_id, supplier_name, metric, sla_id, rule_scope_type, target, effective_from, effective_to, sla_status, case_value, numerator, denominator, eligible_count, unmeasurable_count, not_applicable_count, evidence_truncated, sla_catalog_version FROM analytics_sourcing.v_sla_compliance",
+						null,
+						[EnableFolding = true]
+					)
+				in
+					Source

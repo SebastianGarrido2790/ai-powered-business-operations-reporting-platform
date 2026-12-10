@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "trendLine",
+  "position": {"x": 16, "y": 262, "z": 1, "height": 240, "width": 624, "tabOrder": 20},
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "Calendar"}},
+                  "Property": "Month"
+                }
+              },
+              "queryRef": "Calendar.Month"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_kpis"}},
+                  "Property": "KPI Value"
+                }
+              },
+              "queryRef": "v_operational_kpis.KPI Value"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

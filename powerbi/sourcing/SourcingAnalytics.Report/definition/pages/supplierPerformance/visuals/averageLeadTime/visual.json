@@ -1,0 +1,28 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "averageLeadTime",
+  "position": {"x": 656, "y": 96, "z": 1, "height": 150, "width": 300, "tabOrder": 20},
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_supplier_performance"}},
+                  "Property": "Average Lead Time (days)"
+                }
+              },
+              "queryRef": "v_supplier_performance.Average Lead Time (days)"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "supplierRanking",
+  "position": {"x": 16, "y": 96, "z": 0, "height": 320, "width": 624, "tabOrder": 10},
+  "visual": {
+    "visualType": "barChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_supplier_performance"}},
+                  "Property": "supplier_name"
+                }
+              },
+              "queryRef": "v_supplier_performance.supplier_name"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_supplier_performance"}},
+                  "Property": "OTD %"
+                }
+              },
+              "queryRef": "v_supplier_performance.OTD %"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

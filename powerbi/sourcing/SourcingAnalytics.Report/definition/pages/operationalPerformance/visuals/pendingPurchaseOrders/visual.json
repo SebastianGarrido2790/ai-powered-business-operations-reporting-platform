@@ -1,0 +1,28 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "pendingPurchaseOrders",
+  "position": {"x": 324, "y": 96, "z": 1, "height": 150, "width": 300, "tabOrder": 20},
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_fact_purchase_orders"}},
+                  "Property": "Pending Purchase Orders"
+                }
+              },
+              "queryRef": "v_fact_purchase_orders.Pending Purchase Orders"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

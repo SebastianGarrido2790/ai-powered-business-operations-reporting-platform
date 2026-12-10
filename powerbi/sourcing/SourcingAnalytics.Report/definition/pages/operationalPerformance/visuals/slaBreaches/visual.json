@@ -1,0 +1,28 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "slaBreaches",
+  "position": {"x": 632, "y": 96, "z": 2, "height": 150, "width": 300, "tabOrder": 30},
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_sla_compliance"}},
+                  "Property": "SLA Breaches"
+                }
+              },
+              "queryRef": "v_sla_compliance.SLA Breaches"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

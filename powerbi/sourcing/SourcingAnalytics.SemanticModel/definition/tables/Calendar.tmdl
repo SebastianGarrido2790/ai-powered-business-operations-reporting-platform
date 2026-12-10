@@ -1,0 +1,71 @@
+table Calendar
+	lineageTag: 7d4b1a10-000d-4f00-9a0d-000000000001
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000d-4f00-9a0d-000000000101
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		lineageTag: 7d4b1a10-000d-4f00-9a0d-000000000102
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	column Quarter
+		dataType: string
+		lineageTag: 7d4b1a10-000d-4f00-9a0d-000000000103
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+	column Month
+		dataType: string
+		lineageTag: 7d4b1a10-000d-4f00-9a0d-000000000104
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+	column MonthStart
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000d-4f00-9a0d-000000000105
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthStart]
+
+	column MonthEnd
+		dataType: dateTime
+		lineageTag: 7d4b1a10-000d-4f00-9a0d-000000000106
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthEnd]
+
+	partition Calendar = calculated
+		mode: import
+		source =
+				VAR _dates =
+					UNION(
+						SELECTCOLUMNS(v_fact_requisitions, "Date", v_fact_requisitions[period_month]),
+						SELECTCOLUMNS(v_fact_quotes, "Date", v_fact_quotes[period_month]),
+						SELECTCOLUMNS(v_fact_purchase_orders, "Date", v_fact_purchase_orders[period_month]),
+						SELECTCOLUMNS(v_fact_deliveries, "Date", v_fact_deliveries[period_month]),
+						SELECTCOLUMNS(v_operational_kpis, "Date", v_operational_kpis[period_start]),
+						SELECTCOLUMNS(v_supplier_performance, "Date", v_supplier_performance[period_start]),
+						SELECTCOLUMNS(v_sla_compliance, "Date", v_sla_compliance[period_start]),
+						SELECTCOLUMNS(v_operational_risks, "Date", v_operational_risks[period_start])
+					)
+				VAR _min = MINX(_dates, [Date])
+				VAR _max = MAXX(_dates, [Date])
+				RETURN
+					ADDCOLUMNS(
+						CALENDAR(DATE(YEAR(_min), MONTH(_min), 1), _max),
+						"Year", YEAR([Date]),
+						"Quarter", "Q" & FORMAT([Date], "Q"),
+						"Month", FORMAT([Date], "MMMM"),
+						"MonthStart", DATE(YEAR([Date]), MONTH([Date]), 1),
+						"MonthEnd", EOMONTH([Date], 0)
+					)

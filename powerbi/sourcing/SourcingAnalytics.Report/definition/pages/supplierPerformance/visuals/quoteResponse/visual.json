@@ -1,0 +1,28 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "quoteResponse",
+  "position": {"x": 656, "y": 262, "z": 3, "height": 150, "width": 300, "tabOrder": 40},
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_supplier_performance"}},
+                  "Property": "Average Quote Response (days)"
+                }
+              },
+              "queryRef": "v_supplier_performance.Average Quote Response (days)"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

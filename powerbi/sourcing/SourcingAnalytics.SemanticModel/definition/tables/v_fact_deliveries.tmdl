@@ -1,0 +1,61 @@
+table v_fact_deliveries
+	lineageTag: 7d4b1a10-0007-4f00-9a07-000000000001
+
+	column period_month
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0007-4f00-9a07-000000000101
+		summarizeBy: none
+		sourceColumn: period_month
+
+	column delivery_number
+		dataType: string
+		lineageTag: 7d4b1a10-0007-4f00-9a07-000000000102
+		summarizeBy: none
+		sourceColumn: delivery_number
+
+	column delivered_on
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0007-4f00-9a07-000000000103
+		summarizeBy: none
+		sourceColumn: delivered_on
+
+	column is_on_time
+		dataType: boolean
+		lineageTag: 7d4b1a10-0007-4f00-9a07-000000000104
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+	column lead_time_days
+		dataType: int64
+		lineageTag: 7d4b1a10-0007-4f00-9a07-000000000105
+		summarizeBy: none
+		sourceColumn: lead_time_days
+
+	column delay_days
+		dataType: int64
+		lineageTag: 7d4b1a10-0007-4f00-9a07-000000000106
+		summarizeBy: none
+		sourceColumn: delay_days
+
+	column sla_status
+		dataType: string
+		lineageTag: 7d4b1a10-0007-4f00-9a07-000000000107
+		summarizeBy: none
+		sourceColumn: sla_status
+
+	measure 'Delayed Deliveries' = CALCULATE(COUNTROWS(v_fact_deliveries), v_fact_deliveries[is_on_time] = FALSE())
+		formatString: 0
+		lineageTag: 7d4b1a10-0007-4f00-9a07-000000000201
+
+	partition v_fact_deliveries = m
+		mode: import
+		source =
+				let
+					Source = Value.NativeQuery(
+						PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase),
+						"SELECT period_month, delivery_number, delivered_on, is_on_time, lead_time_days, delay_days, sla_status FROM analytics_sourcing.v_fact_deliveries",
+						null,
+						[EnableFolding = true]
+					)
+				in
+					Source

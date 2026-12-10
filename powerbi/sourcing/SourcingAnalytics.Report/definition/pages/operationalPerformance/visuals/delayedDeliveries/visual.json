@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "delayedDeliveries",
+  "position": {"x": 16, "y": 262, "z": 3, "height": 240, "width": 624, "tabOrder": 40},
+  "visual": {
+    "visualType": "columnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_fact_deliveries"}},
+                  "Property": "period_month"
+                }
+              },
+              "queryRef": "v_fact_deliveries.period_month"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_fact_deliveries"}},
+                  "Property": "Delayed Deliveries"
+                }
+              },
+              "queryRef": "v_fact_deliveries.Delayed Deliveries"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

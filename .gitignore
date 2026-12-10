@@ -103,6 +103,12 @@ models/*.pkl
 models/*.h5
 models/*.pt
 
+# Power BI user-local state (the text .pbip/TMDL/PBIR artifacts are committed)
+.pbi/
+**/localSettings.json
+*.abf
+*.pbix
+
 # Agent Customizations
 .agents/
 AGENTS.md

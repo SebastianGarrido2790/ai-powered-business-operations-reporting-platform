@@ -1,0 +1,127 @@
+table v_operational_kpis
+	lineageTag: 7d4b1a10-0008-4f00-9a08-000000000001
+
+	column period_kind
+		dataType: string
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000101
+		summarizeBy: none
+		sourceColumn: period_kind
+
+	column period_start
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000102
+		summarizeBy: none
+		sourceColumn: period_start
+
+	column period_end
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000103
+		summarizeBy: none
+		sourceColumn: period_end
+
+	column kpi_code
+		dataType: string
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000104
+		summarizeBy: none
+		sourceColumn: kpi_code
+
+	column kpi_catalog_version
+		dataType: string
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000105
+		summarizeBy: none
+		sourceColumn: kpi_catalog_version
+
+	column supplier_id
+		dataType: string
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000106
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+	column supplier_name
+		dataType: string
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000107
+		summarizeBy: none
+		sourceColumn: supplier_name
+
+	column country
+		dataType: string
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000108
+		summarizeBy: none
+		sourceColumn: country
+
+	column category
+		dataType: string
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000109
+		summarizeBy: none
+		sourceColumn: category
+
+	column currency
+		dataType: string
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000110
+		summarizeBy: none
+		sourceColumn: currency
+
+	column value
+		dataType: decimal
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000111
+		summarizeBy: none
+		sourceColumn: value
+
+	column numerator
+		dataType: decimal
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000112
+		summarizeBy: none
+		sourceColumn: numerator
+
+	column denominator
+		dataType: decimal
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000113
+		summarizeBy: none
+		sourceColumn: denominator
+
+	column eligible_count
+		dataType: int64
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000114
+		summarizeBy: none
+		sourceColumn: eligible_count
+
+	column excluded_unmeasurable_count
+		dataType: int64
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000115
+		summarizeBy: none
+		sourceColumn: excluded_unmeasurable_count
+
+	column unlinked_count
+		dataType: int64
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000116
+		summarizeBy: none
+		sourceColumn: unlinked_count
+
+	column warning_included_count
+		dataType: int64
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000117
+		summarizeBy: none
+		sourceColumn: warning_included_count
+
+	column evidence_truncated
+		dataType: boolean
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000118
+		summarizeBy: none
+		sourceColumn: evidence_truncated
+
+	measure 'KPI Value' = MAX(v_operational_kpis[value])
+		formatString: General Number
+		lineageTag: 7d4b1a10-0008-4f00-9a08-000000000201
+
+	partition v_operational_kpis = m
+		mode: import
+		source =
+				let
+					Source = Value.NativeQuery(
+						PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase),
+						"SELECT period_kind, period_start, period_end, kpi_code, kpi_catalog_version, supplier_id, supplier_name, country, category, currency, value, numerator, denominator, eligible_count, excluded_unmeasurable_count, unlinked_count, warning_included_count, evidence_truncated FROM analytics_sourcing.v_operational_kpis",
+						null,
+						[EnableFolding = true]
+					)
+				in
+					Source

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "highPriorityIncidents",
+  "position": {"x": 16, "y": 522, "z": 3, "height": 150, "width": 1248, "tabOrder": 40},
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "period_start"
+                }
+              },
+              "queryRef": "v_operational_risks.period_start"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "sla_breach_count"
+                }
+              },
+              "queryRef": "v_operational_risks.sla_breach_count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "late_delivery_count"
+                }
+              },
+              "queryRef": "v_operational_risks.late_delivery_count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "unresolved_link_count"
+                }
+              },
+              "queryRef": "v_operational_risks.unresolved_link_count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "ambiguous_link_count"
+                }
+              },
+              "queryRef": "v_operational_risks.ambiguous_link_count"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

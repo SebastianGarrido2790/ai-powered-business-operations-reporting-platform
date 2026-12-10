@@ -1,0 +1,127 @@
+table v_supplier_performance
+	lineageTag: 7d4b1a10-0009-4f00-9a09-000000000001
+
+	column period_kind
+		dataType: string
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000101
+		summarizeBy: none
+		sourceColumn: period_kind
+
+	column period_start
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000102
+		summarizeBy: none
+		sourceColumn: period_start
+
+	column period_end
+		dataType: dateTime
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000103
+		summarizeBy: none
+		sourceColumn: period_end
+
+	column supplier_id
+		dataType: string
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000104
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+	column supplier_name
+		dataType: string
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000105
+		summarizeBy: none
+		sourceColumn: supplier_name
+
+	column otd_rate
+		dataType: decimal
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000106
+		summarizeBy: none
+		sourceColumn: otd_rate
+
+	column average_lead_time_days
+		dataType: decimal
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000107
+		summarizeBy: none
+		sourceColumn: average_lead_time_days
+
+	column average_delay_days
+		dataType: decimal
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000108
+		summarizeBy: none
+		sourceColumn: average_delay_days
+
+	column average_quote_response_days
+		dataType: decimal
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000109
+		summarizeBy: none
+		sourceColumn: average_quote_response_days
+
+	column sla_applicable_case_count
+		dataType: int64
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000110
+		summarizeBy: none
+		sourceColumn: sla_applicable_case_count
+
+	column sla_compliant_case_count
+		dataType: int64
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000111
+		summarizeBy: none
+		sourceColumn: sla_compliant_case_count
+
+	column sla_breach_case_count
+		dataType: int64
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000112
+		summarizeBy: none
+		sourceColumn: sla_breach_case_count
+
+	column sla_unmeasurable_case_count
+		dataType: int64
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000113
+		summarizeBy: none
+		sourceColumn: sla_unmeasurable_case_count
+
+	column sla_not_applicable_case_count
+		dataType: int64
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000114
+		summarizeBy: none
+		sourceColumn: sla_not_applicable_case_count
+
+	column kpi_catalog_version
+		dataType: string
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000115
+		summarizeBy: none
+		sourceColumn: kpi_catalog_version
+
+	column sla_catalog_version
+		dataType: string
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000116
+		summarizeBy: none
+		sourceColumn: sla_catalog_version
+
+	measure 'OTD %' = MAX(v_supplier_performance[otd_rate])
+		formatString: 0.00%
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000201
+
+	measure 'Average Lead Time (days)' = MAX(v_supplier_performance[average_lead_time_days])
+		formatString: 0.0
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000202
+
+	measure 'Average Delay (days)' = MAX(v_supplier_performance[average_delay_days])
+		formatString: 0.0
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000203
+
+	measure 'Average Quote Response (days)' = MAX(v_supplier_performance[average_quote_response_days])
+		formatString: 0.0
+		lineageTag: 7d4b1a10-0009-4f00-9a09-000000000204
+
+	partition v_supplier_performance = m
+		mode: import
+		source =
+				let
+					Source = Value.NativeQuery(
+						PostgreSQL.Database(BopfHost & ":" & BopfPort, BopfDatabase),
+						"SELECT period_kind, period_start, period_end, supplier_id, supplier_name, otd_rate, average_lead_time_days, average_delay_days, average_quote_response_days, sla_applicable_case_count, sla_compliant_case_count, sla_breach_case_count, sla_unmeasurable_case_count, sla_not_applicable_case_count, kpi_catalog_version, sla_catalog_version FROM analytics_sourcing.v_supplier_performance",
+						null,
+						[EnableFolding = true]
+					)
+				in
+					Source

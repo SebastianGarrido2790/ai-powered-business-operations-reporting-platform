@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "exceptionBacklog",
+  "position": {"x": 656, "y": 262, "z": 4, "height": 410, "width": 608, "tabOrder": 50},
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "period_start"
+                }
+              },
+              "queryRef": "v_operational_risks.period_start"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "late_delivery_count"
+                }
+              },
+              "queryRef": "v_operational_risks.late_delivery_count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "overdue_po_count"
+                }
+              },
+              "queryRef": "v_operational_risks.overdue_po_count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "sla_breach_count"
+                }
+              },
+              "queryRef": "v_operational_risks.sla_breach_count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "quarantined_source_record_count"
+                }
+              },
+              "queryRef": "v_operational_risks.quarantined_source_record_count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "unresolved_link_count"
+                }
+              },
+              "queryRef": "v_operational_risks.unresolved_link_count"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_operational_risks"}},
+                  "Property": "ambiguous_link_count"
+                }
+              },
+              "queryRef": "v_operational_risks.ambiguous_link_count"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

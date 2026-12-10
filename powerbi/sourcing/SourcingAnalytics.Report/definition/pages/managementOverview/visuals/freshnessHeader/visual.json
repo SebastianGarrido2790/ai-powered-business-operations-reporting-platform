@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "freshnessHeader",
+  "position": {"x": 16, "y": 16, "z": 4, "height": 64, "width": 1248, "tabOrder": 0},
+  "visual": {
+    "visualType": "multiRowCard",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_data_freshness"}},
+                  "Property": "Freshness Cutoff"
+                }
+              },
+              "queryRef": "v_data_freshness.Freshness Cutoff"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_data_freshness"}},
+                  "Property": "KPI Catalog Version"
+                }
+              },
+              "queryRef": "v_data_freshness.KPI Catalog Version"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_data_freshness"}},
+                  "Property": "SLA Catalog Version"
+                }
+              },
+              "queryRef": "v_data_freshness.SLA Catalog Version"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

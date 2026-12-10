@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "deliveryPerformance",
+  "position": {"x": 16, "y": 432, "z": 2, "height": 240, "width": 624, "tabOrder": 30},
+  "visual": {
+    "visualType": "columnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {"SourceRef": {"Entity": "v_supplier_performance"}},
+                  "Property": "period_start"
+                }
+              },
+              "queryRef": "v_supplier_performance.period_start"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {"SourceRef": {"Entity": "v_supplier_performance"}},
+                  "Property": "OTD %"
+                }
+              },
+              "queryRef": "v_supplier_performance.OTD %"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {}
+  },
+  "filterConfig": {"filters": []}
+}

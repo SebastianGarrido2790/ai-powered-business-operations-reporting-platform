@@ -1,0 +1,55 @@
+relationship 7d4b1a10-0002-4f00-9a02-000000000001
+	fromColumn: v_fact_requisitions.supplier_id
+	toColumn: v_dim_suppliers.id
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000002
+	fromColumn: v_fact_quotes.supplier_id
+	toColumn: v_dim_suppliers.id
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000003
+	fromColumn: v_fact_purchase_orders.supplier_id
+	toColumn: v_dim_suppliers.id
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000004
+	fromColumn: v_operational_kpis.supplier_id
+	toColumn: v_dim_suppliers.id
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000005
+	fromColumn: v_supplier_performance.supplier_id
+	toColumn: v_dim_suppliers.id
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000006
+	fromColumn: v_sla_compliance.supplier_id
+	toColumn: v_dim_suppliers.id
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000007
+	fromColumn: v_fact_requisitions.period_month
+	toColumn: Calendar.MonthStart
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000008
+	fromColumn: v_fact_quotes.period_month
+	toColumn: Calendar.MonthStart
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000009
+	fromColumn: v_fact_purchase_orders.period_month
+	toColumn: Calendar.MonthStart
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000010
+	fromColumn: v_fact_deliveries.period_month
+	toColumn: Calendar.MonthStart
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000011
+	fromColumn: v_operational_kpis.period_start
+	toColumn: Calendar.MonthStart
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000012
+	fromColumn: v_supplier_performance.period_start
+	toColumn: Calendar.MonthStart
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000013
+	fromColumn: v_sla_compliance.period_start
+	toColumn: Calendar.MonthStart
+
+relationship 7d4b1a10-0002-4f00-9a02-000000000014
+	fromColumn: v_operational_risks.period_start
+	toColumn: Calendar.MonthStart
