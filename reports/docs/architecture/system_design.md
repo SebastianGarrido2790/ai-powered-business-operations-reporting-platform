@@ -316,7 +316,7 @@ Paths are relative to the repository root. This is the structure realized at M1 
 ├── data/                           # sample and synthetic datasets
 ├── evaluation/                     # LLM and ML evaluation scaffolding
 ├── infrastructure/docker/
-├── powerbi/dashboards/
+├── powerbi/sourcing/              # .pbip project, TMDL model, PBIR pages, contract.yaml
 ├── workflows/n8n/
 ├── .github/workflows/ci.yml
 ├── alembic.ini
