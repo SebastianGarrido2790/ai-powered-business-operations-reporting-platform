@@ -1008,24 +1008,24 @@ Reconciliation chain: **decided → implemented → tested → verified → reco
 
 | # | Review area | Required evidence | Actual / Status |
 |---|---|---|---|
-| 1 | Core vs. Sourcing boundary (D01) | `core/reporting/` contains zero Sourcing imports or KPI math; all formulas live in `modules/sourcing/analytics/` | Pending |
-| 2 | Curated input evolution (D02) | Migration `0005` applies cleanly and reversibly; all 871 prior M1/M2 tests remain green | Pending |
-| 3 | Applicable SLA governance (D02.1) | `slas.yaml` validates at startup; unconfigured suppliers/categories evaluate strictly as `NOT_APPLICABLE` | Pending |
-| 4 | KPI determinism & catalog (D03) | Closed `KPI_CATALOG_VERSION`; pure unit tests cover every formula, boundary, and zero-denominator case; OD-03 review record approved | Pending |
-| 5 | Eligibility, currency & grain (D03.1) | `WARNING`/`UNRESOLVED`/`AMBIGUOUS` counts exposed transparently; zero cross-currency sums; supplier grain documented | Pending |
-| 6 | `analytics_sourcing` schema & lineage (D04) | Migration `0006` clean upgrade/downgrade; `refresh_runs` stamps `data_cutoff_at` & versions; zero write-back to `sourcing` | Pending |
-| 7 | Refresh budget qualification (D04.1) | 100k-row timed qualification evidence recorded (`003_refresh_qualification.md`); passes budget or reopened | Pending |
-| 8 | BI read-only DB isolation (D04.2) | PostgreSQL integration tests prove `bopf_bi_reader` can `SELECT` `analytics_sourcing.v_*` and is denied `sourcing`, `platform`, and all writes | Pending |
-| 9 | Async report generation & snapshots (D05) | All 4 report types execute in worker; snapshots are immutable; nullable M5 `narrative` slot preserved | Pending |
-| 10 | Report idempotency & revisions (D05.1) | Same key replays `200 OK`; new key for same period creates new immutable revision without overwriting prior runs | Pending |
-| 11 | Operational risk boundary (D05.2) | Late deliveries, overdue POs, SLA breaches, and DQ counts surfaced read-only; no M4/M6 exception workflow tables created | Pending |
-| 12 | Power BI contract & refresh policy (D06, D06.1) | Text-diffable artifacts under `powerbi/sourcing/`; CI SQL contract tests pass under `bopf_bi_reader`; refresh cadence ≤ 8/day documented; workstation check recorded | Pending |
-| 13 | BI & reporting API (D07) | All 9 routes match spec, uniform error envelope, correlation ID, bounded pagination, and `201`/`200` semantics | Pending |
-| 14 | Permissions & draft isolation (D07.1) | Manifest `0.4.0` reconciled with `ROLE_PERMISSIONS`; permission matrix tested; `executive_viewer` blocked from `DRAFT` executive reports and `POST` actions | Pending |
-| 15 | Ground-truth reconciliation | E2E acceptance test proves API KPIs, report snapshots, and `analytics_sourcing.v_*` outputs match independent curated SQL ground truth | Pending |
-| 16 | Failure & retry resilience | Interrupted refresh/report jobs recover cleanly without duplicate snapshots or partial states | Pending |
-| 17 | Quality gates | `uv lock --check`, Ruff format, Ruff lint, strict mypy, and full pytest suite against PostgreSQL 16 pass cleanly | Pending |
-| 18 | Scope discipline (D08) | Zero ML/DVC/MLflow, LLM, n8n, PDF engine, S3, broker, or exception-workflow additions | Pending |
+| 1 | Core vs. Sourcing boundary (D01) | `core/reporting/` contains zero Sourcing imports or KPI math; all formulas live in `modules/sourcing/analytics/` | **Satisfied.** `core/reporting/` holds only period, snapshot, publication, and artifact contracts; `tests/test_core_reporting.py::test_core_reporting_has_no_module_or_database_imports` asserts no module or database import. Every KPI and SLA formula lives in `modules/sourcing/kpi/` and is exercised only from Sourcing. |
+| 2 | Curated input evolution (D02) | Migration `0005` applies cleanly and reversibly; all 871 prior M1/M2 tests remain green | **Satisfied.** `0005` upgrade/downgrade round-trip in `tests/test_sourcing_analytics_migration.py`; the Stage 7 full suite (1137 tests, including all M1/M2 suites) passed. `0005` is additive only and nullable. |
+| 3 | Applicable SLA governance (D02.1) | `slas.yaml` validates at startup; unconfigured suppliers/categories evaluate strictly as `NOT_APPLICABLE` | **Satisfied.** Startup validation rejects malformed catalog configuration while degrading health only (Stage 1 record). The shipped catalog is empty, and Stage 7 confirms every SLA case is `NOT_APPLICABLE` with `eligible_count = 0` rather than an inferred compliance. |
+| 4 | KPI determinism & catalog (D03) | Closed `KPI_CATALOG_VERSION`; pure unit tests cover every formula, boundary, and zero-denominator case; OD-03 review record approved | **Satisfied.** `KPI_CATALOG_VERSION 1.0.0` is closed and stamped on every aggregate row. `tests/test_sourcing_kpi_*` covers all 14 codes, boundaries, zero denominators, and exclusions; OD-03 approved all 14 definitions as-is (`verification/002_kpi_sla_catalog_review.md`). |
+| 5 | Eligibility, currency & grain (D03.1) | `WARNING`/`UNRESOLVED`/`AMBIGUOUS` counts exposed transparently; zero cross-currency sums; supplier grain documented | **Satisfied.** Every KPI row exposes eligible/excluded/unlinked/warning counts; `v_operational_risks` exposes the three link/quality counts; `PO_SPEND_BY_CURRENCY` partitions by currency with no cross-currency sum. Stage 7 oracle confirms supplier-scoped grain and per-currency spend equality. |
+| 6 | `analytics_sourcing` schema & lineage (D04) | Migration `0006` clean upgrade/downgrade; `refresh_runs` stamps `data_cutoff_at` & versions; zero write-back to `sourcing` | **Satisfied.** `0006` round-trip is exercised in the migration suite; every aggregate row carries `refresh_run_id`, `data_cutoff_at`, and catalog versions; `v_data_freshness` exposes the latest `SUCCEEDED` run. The refresh path issues no DML against `sourcing`. |
+| 7 | Refresh budget qualification (D04.1) | 100k-row timed qualification evidence recorded (`003_refresh_qualification.md`); passes budget or reopened | **Satisfied — gate confirmed.** 71.4 s against the 240 s budget and 300 s lease, with the 2 s read target met. The aspirational 60 s target is missed by 11.4 s and is recorded as an accepted residual risk (§8.3, F-02); the reopen condition was not met. |
+| 8 | BI read-only DB isolation (D04.2) | PostgreSQL integration tests prove `bopf_bi_reader` can `SELECT` `analytics_sourcing.v_*` and is denied `sourcing`, `platform`, and all writes | **Satisfied.** `tests/test_sourcing_analytics_views.py` proves SELECT on every view, denial on base `agg_*`/`fact_*`/`dim_*`/`refresh_runs`, and denial of writes and DDL; Stage 7 repeats the denial set through `SET ROLE`. |
+| 9 | Async report generation & snapshots (D05) | All 4 report types execute in worker; snapshots are immutable; nullable M5 `narrative` slot preserved | **Satisfied.** `sourcing.report_generation` runs only in the worker; all four types complete through API submission in Stage 7. Persisted snapshots are not mutated by later runs, and `narrative` remains `NULL` with no writer. |
+| 10 | Report idempotency & revisions (D05.1) | Same key replays `200 OK`; new key for same period creates new immutable revision without overwriting prior runs | **Satisfied.** Stage 7 records same-key replay as `200` with `created=false` and no new job, and a new key creating revision 2 alongside revision 1. `tests/test_sourcing_reporting_submission.py` covers the submission contract. |
+| 11 | Operational risk boundary (D05.2) | Late deliveries, overdue POs, SLA breaches, and DQ counts surfaced read-only; no M4/M6 exception workflow tables created | **Satisfied.** Seven risk indicators are exposed read-only through `v_operational_risks` and the API; no exception, alert, approval, or remediation table exists in revisions `0001`–`0008`. |
+| 12 | Power BI contract & refresh policy (D06, D06.1) | Text-diffable artifacts under `powerbi/sourcing/`; CI SQL contract tests pass under `bopf_bi_reader`; refresh cadence ≤ 8/day documented; workstation check recorded | **Satisfied.** `.pbip`/TMDL/PBIR plus `contract.yaml` are committed; `tests/test_powerbi_contract.py` asserts manifest, view coverage, TMDL/PBIR bindings, role assertions, and drift failure. The ≤4×/day cadence is documented, and D06.1 is confirmed model-side on 2026-12-12 (`verification/006_powerbi_verification.md`). |
+| 13 | BI & reporting API (D07) | All 9 routes match spec, uniform error envelope, correlation ID, bounded pagination, and `201`/`200` semantics | **Satisfied.** `tests/test_sourcing_api_analytics.py`, `test_sourcing_api_reporting.py`, `test_sourcing_api_pagination.py`, and `test_sourcing_api_security.py` cover the nine routes, envelope, correlation, bounded pagination, and `201`/`200` submission semantics. |
+| 14 | Permissions & draft isolation (D07.1) | Manifest `0.4.0` reconciled with `ROLE_PERMISSIONS`; permission matrix tested; `executive_viewer` blocked from `DRAFT` executive reports and `POST` actions | **Satisfied.** `tests/test_sourcing_api_manifest.py` reconciles manifest `0.4.0` with `ROLE_PERMISSIONS`; `test_sourcing_api_permissions.py` covers the matrix; Stage 7 confirms `executive_viewer` is filtered from the draft list, gets `404` on detail/export, and cannot `POST`, while `operations_manager` can validate. |
+| 15 | Ground-truth reconciliation | E2E acceptance test proves API KPIs, report snapshots, and `analytics_sourcing.v_*` outputs match independent curated SQL ground truth | **Satisfied.** `tests/test_m3_acceptance_e2e.py` with `tests/support/m3_ground_truth.py` (no application imports) matches every global and supplier-scoped KPI, all views, all four report projections, and byte-identical exports. |
+| 16 | Failure & retry resilience | Interrupted refresh/report jobs recover cleanly without duplicate snapshots or partial states | **Satisfied.** Stage 7 interrupts refresh and report generation: the prior snapshot and succeeded-run set survive, the report records `FAILED` with no snapshot, and the retry completes the next revision without duplication. |
+| 17 | Quality gates | `uv lock --check`, Ruff format, Ruff lint, strict mypy, and full pytest suite against PostgreSQL 16 pass cleanly | **Satisfied.** Fresh Stage 8 run: lock check clean (139 packages), format clean (401 files), lint clean, mypy clean (271 files), pytest 1137 passed / 1 deselected, coverage 93.75%. Details in `verification/stage_8_verification.md` §9. |
+| 18 | Scope discipline (D08) | Zero ML/DVC/MLflow, LLM, n8n, PDF engine, S3, broker, or exception-workflow additions | **Satisfied.** M3 added no runtime dependency (`pyproject.toml` unchanged in dependencies since M2 sign-off); no ML/DVC/MLflow, LLM, n8n, PDF, object storage, broker, warehouse, or exception-workflow capability exists. Recorded in §10.5. |
 
 ### 8.3 Failure and remediation policy
 
@@ -1033,7 +1033,19 @@ Any mathematical discrepancy, security/isolation failure, lease overrun, migrati
 
 | Item | Expectation | Actual | Finding | Severity | Remediation | Status |
 |---|---|---|---|---|---|---|
-| *(Populated during execution & PIR)* | — | — | — | — | — | — |
+| F-01 | `QUOTE_TO_PO_PRICE_VARIANCE` is reachable through real ingestion | `config/sourcing/validation.yaml` declared no `requisition_no` field for `purchase_order`, so the field was dropped at ingestion and the KPI stayed null | Configuration gap between the canonical field list and the validation mapping | Medium | Declared the field (upper-case identifier, matching sibling reference fields); regression is Stage 7's oracle equality on a non-null variance | **Resolved** — Stage 7, commit `9ce1af3` |
+| F-02 | D04.1 qualification meets the 60 s target | Measured 71.4 s baseline (84.1 s under an aggressive view probe) against a 240 s budget and 2 s read target | Aspirational 60 s target missed by 11.4 s; remaining cost is evaluation plus snapshot replacement | Low | None in scope; the approved reopen condition (budget breach) was not met. Candidate optimizations are recorded in `003_refresh_qualification.md` §5 and require separate authorization | **Accepted** |
+| F-03 | D06.1 covers dashboards, not only the model | Desktop session refreshed the model and reconciled DAX values; report-page pixels are not captured evidence | Contract tests prove bindings, not visual rendering | Low | Accepted as a residual risk; a clean-session visual pass is a follow-up, not an M3 gate | **Accepted** |
+| F-04 | Committed Power BI artifacts stay the authored source of truth | Saving the report in Desktop converts PBIR to PBIR-Legacy and drops hand-authored pages | Desktop save is lossy for this repository's authoring model | Medium | Do not commit a Desktop save; local `.pbi/` state is gitignored and deleted before contract tests; contract tests guard the committed PBIR | **Accepted — procedural control** |
+| F-05 | An `AMBIGUOUS` curated link is identifiable | Duplicate `SYN-REQ-DUP` inputs merge during promotion through the identity cascade, so `ambiguous_link_count = 0` and no `AMBIGUOUS` curated link materializes | The `AMBIGUOUS` state is unreachable while duplicates merge first; the count remains exposed but unexercised by this dataset | Low | Recorded as data semantics, not a defect; the dataset deterministically exercises the merge path instead. A true ambiguity case needs a non-duplicate conflicting link | **Accepted — documented** |
+| F-06 | D04.2 isolation proven on the real BI login path | Proven with a temporary login role under `SET ROLE` because host→container `pg_hba` routing rejects socket logins locally | Grants are exercised, but not the socket authentication path | Low | Accepted for this environment; the role, grants, and denial set are identical. Production grants remain an operational step | **Accepted** |
+| F-07 | Every declared source type is exercised end-to-end | The XLSX quote emitter is proven by round-trip parse but not ingested in the acceptance run | A second quote source stream would create separate curated quote rows and displace the oracle | Low | Accepted; the emitter is covered by `tests/test_m3_dataset.py` and ingestion coverage comes from the M2 XLSX suite | **Accepted** |
+| F-08 | The execution plan's §8 evidence checklist resolves to real files | Four stage records use `NNN_slug.md` while the checklist names `stage_N_verification.md` | Naming divergence, not a missing record; every required stage has evidence | Info | No rename (avoids breaking links); the index in `verification/stage_8_verification.md` §2 maps checklist entries to actual files | **Accepted — documented** |
+| F-09 | Acceptance reflects production-like behavior | Acceptance uses the synthetic six-month dataset and a disposable local PostgreSQL 16 instance | No production supplier volume or external system | Info | Accepted; the dataset is the reference-MVP evidence required by exit criterion 6, not a performance benchmark | **Accepted** |
+| F-10 | Power BI date coverage is deterministic | `Calendar` is the only calculated table; its range derives from the fact views' month span | Coverage depends on the refreshed data range | Low | Accepted; contract tests assert `Calendar` is the only calculated table, and Import refresh follows the fact views | **Accepted** |
+| F-11 | Scheduled refresh is operated | No Power BI service refresh schedule is configured; the ≤4×/day cadence is a documented policy | Scheduling is a deployment concern | Info | Deferred to deployment; no M3 artifact claims a live schedule | **Deferred** |
+
+No unresolved critical or high finding remains. F-01 was the only correctness defect found during M3 and is fixed with regression evidence; all other entries are accepted limitations, operational follow-ups, or documentation variances.
 
 Do not weaken assertions, bypass permission checks, approximate KPI values, or silently widen M3 scope to pass a stage gate.
 
@@ -1049,22 +1061,22 @@ At M3 closure:
 
 | Decision | Selected option | Status | Approval date | Evidence / qualification | Implementation / verification |
 |---|---|---|---|---|---|
-| M3-D01 | B | **Approved** | 2026-11-22 | Batch 1 approval | — |
-| M3-D02 | B | **Approved** | 2026-11-22 | Batch 1 approval | — |
-| M3-D02.1 | B | **Approved** | 2026-11-22 | Batch 1 approval (as part of D02) | — |
-| M3-D03 | B | **Approved** | 2026-11-22 | Batch 1 approval; OD-03 KPI & SLA catalog review still required | — |
-| M3-D03.1 | B | **Approved** | 2026-11-22 | Batch 1 approval (as part of D03) | — |
-| M3-D04 | B | **Approved** | 2026-11-22 | Batch 2 approval | — |
-| M3-D04.1 | D (A + 100k qualification) | **Approved — Conditional** | 2026-11-22 | Batch 2 approval; timed 100k-row refresh qualification gate | — |
-| M3-D04.2 | B | **Approved** | 2026-11-22 | Batch 2 approval; PostgreSQL BI role isolation suite required | — |
-| M3-D05 | B | **Approved** | 2026-11-22 | Batch 3 approval | — |
-| M3-D05.1 | C | **Approved** | 2026-11-22 | Batch 3 approval | — |
-| M3-D05.2 | B | **Approved** | 2026-11-22 | Batch 3 approval | — |
-| M3-D06 | B | **Approved** | 2026-11-22 | Batch 3 approval; CI SQL schema-contract tests | — |
-| M3-D06.1 | C | **Approved — Conditional** | 2026-11-22 | Batch 3 approval; Pre-SDD-006 Power BI Desktop check | — |
-| M3-D07 | B | **Approved** | 2026-11-22 | Batch 3 approval | — |
-| M3-D07.1 | B | **Approved** | 2026-11-22 | Batch 3 approval; RBAC & draft-isolation matrix | — |
-| M3-D08 | Constrained baseline | **Approved (Acknowledged)** | 2026-11-22 | Approved roadmap & invariants; scope change required to override | — |
+| M3-D01 | B | **Approved** | 2026-11-22 | Batch 1 approval | **Implemented / Verified** — `core/reporting/` contract with no Sourcing or database import; all KPI math in `modules/sourcing/kpi/` (PIR 1) |
+| M3-D02 | B | **Approved** | 2026-11-22 | Batch 1 approval | **Implemented / Verified** — `0005` additive nullable columns plus validation mappings; M1/M2 suites green (PIR 2) |
+| M3-D02.1 | B | **Approved** | 2026-11-22 | Batch 1 approval (as part of D02) | **Implemented / Verified** — `SlaCatalog` with startup validation; empty catalog evaluates `NOT_APPLICABLE` (PIR 3) |
+| M3-D03 | B | **Approved** | 2026-11-22 | Batch 1 approval; OD-03 KPI & SLA catalog review still required | **Implemented / Verified** — closed `KPI_CATALOG_VERSION 1.0.0`; OD-03 approved all 14 codes as-is (PIR 4) |
+| M3-D03.1 | B | **Approved** | 2026-11-22 | Batch 1 approval (as part of D03) | **Implemented / Verified** — transparent counts, currency partitioning, supplier grain (PIR 5) |
+| M3-D04 | B | **Approved** | 2026-11-22 | Batch 2 approval | **Implemented / Verified** — `0006` `analytics_sourcing` with lineage and freshness, no write-back (PIR 6) |
+| M3-D04.1 | D (A + 100k qualification) | **Approved — Conditional** | 2026-11-22 | Batch 2 approval; timed 100k-row refresh qualification gate | **Implemented / Verified — condition satisfied** — 71.4 s against the 240 s budget and 300 s lease; 60 s target missed and accepted (F-02, PIR 7) |
+| M3-D04.2 | B | **Approved** | 2026-11-22 | Batch 2 approval; PostgreSQL BI role isolation suite required | **Implemented / Verified** — `bopf_bi_reader` view-only with denial on base tables, `sourcing`, `platform`, and writes (PIR 8) |
+| M3-D05 | B | **Approved** | 2026-11-22 | Batch 3 approval | **Implemented / Verified** — four report types in the worker, immutable snapshots, `narrative` null (PIR 9) |
+| M3-D05.1 | C | **Approved** | 2026-11-22 | Batch 3 approval | **Implemented / Verified** — same-key replay and new-key revisions without overwrite (PIR 10) |
+| M3-D05.2 | B | **Approved** | 2026-11-22 | Batch 3 approval | **Implemented / Verified** — seven read-only risk indicators; no exception-workflow tables (PIR 11) |
+| M3-D06 | B | **Approved** | 2026-11-22 | Batch 3 approval; CI SQL schema-contract tests | **Implemented / Verified** — `.pbip`/TMDL/PBIR plus `contract.yaml`; contract and drift tests pass (PIR 12) |
+| M3-D06.1 | C | **Approved — Conditional** | 2026-11-22 | Batch 3 approval; Pre-SDD-006 Power BI Desktop check | **Implemented / Verified — condition satisfied** — Desktop model refresh and DAX reconciliation confirmed 2026-12-12; report-page pixels accepted as a residual risk (F-03, PIR 12) |
+| M3-D07 | B | **Approved** | 2026-11-22 | Batch 3 approval | **Implemented / Verified** — nine routes with uniform envelope, correlation, bounded pagination (PIR 13) |
+| M3-D07.1 | B | **Approved** | 2026-11-22 | Batch 3 approval; RBAC & draft-isolation matrix | **Implemented / Verified** — manifest `0.4.0` reconciled; draft isolation and permission matrix tested (PIR 14) |
+| M3-D08 | Constrained baseline | **Approved (Acknowledged)** | 2026-11-22 | Approved roadmap & invariants; scope change required to override | **Implemented / Verified** — scope audit clean, no new dependency or restricted subsystem (PIR 18, §10.5) |
 
 ### Phase authorization
 
@@ -1072,6 +1084,7 @@ At M3 closure:
 - **Feature SDD status:** Complete — `001`–`007` specs, plans (where applicable), and tasks approved and pushed (2026-11-22/24).
 - **Execution Plan status:** Approved (2026-11-25) — `m3/execution_plan.md` approved by the project owner.
 - **Execution authorization:** Granted — project owner authorized M3 implementation on 2026-11-25.
+- **M3 phase sign-off:** Signed off by the project owner on 2026-12-12 — see §10.6.
 
 ---
 
@@ -1079,7 +1092,56 @@ At M3 closure:
 
 M3 cannot transition to **Signed Off** until every state below is satisfied in order (never treating **Decided**, **Implemented**, **Verified**, and **Signed Off** as interchangeable):
 
-1. **Decided:** All approval-required decisions (`M3-D01`–`M3-D07.1`) are approved and baseline `M3-D08` is acknowledged. *Current state: Batches 1–3 (`M3-D01`–`D07.1`) approved (D04.1 and D06.1 conditional); baseline D08 acknowledged (2026-11-22).*
-2. **Implemented:** All approved SDD packages, migrations (`0005`, `0006`, `0007`), tests, and Power BI assets are built within approved scope.
-3. **Verified:** All stage gates pass, qualification gates (`D04.1`, `D06.1`) and OD-03 KPI/SLA catalog review are recorded, all 18 PIR items are satisfied or explicitly dispositioned, accepted ADRs are updated with M3 status notes, and all 6 M3 exit criteria have reproducible evidence.
-4. **Signed Off:** The project owner explicitly signs off M3 and records M4/M5 entry readiness.
+1. **Decided:** All approval-required decisions (`M3-D01`–`M3-D07.1`) are approved and baseline `M3-D08` is acknowledged. *State: **Satisfied** — Batches 1–3 approved 2026-11-22 (D04.1 and D06.1 conditional at approval); baseline D08 acknowledged 2026-11-22.*
+2. **Implemented:** All approved SDD packages, migrations (`0005`, `0006`, `0007`), tests, and Power BI assets are built within approved scope. *State: **Satisfied** — SDD `001`–`007` delivered; migrations `0005`–`0008` applied with reversible round-trips; assets under `powerbi/sourcing/`.*
+3. **Verified:** All stage gates pass, qualification gates (`D04.1`, `D06.1`) and OD-03 KPI/SLA catalog review are recorded, all 18 PIR items are satisfied or explicitly dispositioned, accepted ADRs are updated with M3 status notes, and all 6 M3 exit criteria have reproducible evidence. *State: **Satisfied** — see §10.1–§10.5 and `verification/stage_8_verification.md`.*
+4. **Signed Off:** The project owner explicitly signs off M3 and records M4/M5 entry readiness. *State: **Satisfied** — owner sign-off recorded 2026-12-12, §10.6.*
+
+### 10.1 Decision reconciliation
+
+All 16 decision entries (`M3-D01`–`M3-D08`, including `D02.1`, `D03.1`, `D04.1`, `D04.2`, `D05.1`, `D05.2`, `D06.1`, `D07.1`) are marked **Implemented / Verified** in §9. The two conditional approvals are satisfied: `D04.1` by the 100k-row qualification (71.4 s within the 240 s budget) and `D06.1` by the Desktop model refresh and DAX reconciliation on 2026-12-12. No decision is unimplemented, contradicted, or silently reinterpreted; no approved amendment was required during M3.
+
+### 10.2 Gate confirmations
+
+| Gate / record | Required | Status |
+|---|---|---|
+| OD-03 KPI & SLA catalog review | All 14 KPI definitions and applicable SLA rules reviewed by the business owner | **Recorded** — approved as-is 2026-11-28; `slas.yaml` remains empty by decision (`verification/002_kpi_sla_catalog_review.md`) |
+| M3-D04.1 refresh qualification | 100k-row refresh inside the 240 s budget, then reopen only on breach | **Confirmed** — 71.4 s measured; `verification/003_refresh_qualification.md` |
+| M3-D06.1 Power BI Desktop check | Model opens and refreshes against the BI role with reconciled values | **Confirmed** — 2026-12-12, model side; `verification/006_powerbi_verification.md` |
+
+### 10.3 M3 exit criteria verification
+
+| # | Criterion | Status | Primary evidence |
+|---|---|---|---|
+| 1 | KPIs calculated consistently and deterministically from validated data under documented, versioned formulas | **Verified** | `KPI_CATALOG_VERSION 1.0.0`; `tests/test_sourcing_kpi_*`; Stage 7 oracle equality across all periods |
+| 2 | Supplier and operational performance analyzable through `analytics_sourcing` via least-privilege read-only access and the versioned Power BI model | **Verified** | BI-role isolation suite; `tests/test_powerbi_contract.py`; D06.1 record |
+| 3 | Requisition, PO, and delivery indicators accessible through the analytical layer and the Sourcing API | **Verified** | Fact views plus tracking KPIs; nine API routes; Stage 7 API equality |
+| 4 | OTD strictly against committed dates; SLA strictly where applicable, `NOT_APPLICABLE` otherwise | **Verified** | Derived fact fields; empty-catalog `NOT_APPLICABLE` with zero denominator |
+| 5 | Snapshots and reports retain period, `data_cutoff_at`, catalog versions, and evidence references | **Verified** | `refresh_runs` lineage, `v_data_freshness`, report evidence references |
+| 6 | Business stakeholders validate KPI definitions, applicable SLA rules, and initial reporting/dashboard outputs | **Verified** | OD-03 record, D06.1 record, Stage 7 acceptance run; owner sign-off 2026-12-12 |
+
+### 10.4 Residual risks and accepted limitations
+
+The owner accepts the following at sign-off. None is a correctness or security defect.
+
+- `D04.1` misses the aspirational 60 s target (71.4 s measured) while passing the 240 s budget and 2 s read target (F-02).
+- Report-page pixels are not captured evidence; contract tests prove bindings, and a clean-session visual pass remains a follow-up (F-03).
+- A Power BI Desktop save converts PBIR to PBIR-Legacy and drops hand-authored pages; committing a Desktop save is prohibited (F-04).
+- `AMBIGUOUS` curated links are unreachable via ordinary ingestion while duplicate business identifiers merge during promotion; the count stays exposed but unexercised (F-05).
+- BI isolation is proven under `SET ROLE` rather than a socket login because of local `pg_hba` routing; production grants remain an operational step (F-06).
+- Acceptance uses a synthetic six-month dataset on disposable local PostgreSQL, not production volume or external systems (F-09).
+- No Power BI service refresh schedule is configured; the ≤4×/day cadence is a documented policy (F-11).
+
+### 10.5 Scope audit (`M3-D08`)
+
+- `pyproject.toml` runtime dependencies are unchanged since M2 sign-off; no dependency was added in M3.
+- No ML/DVC/MLflow, LLM execution, n8n workflow, PDF/DOCX engine, object storage, message broker, warehouse, or Kubernetes capability exists.
+- No exception, alert, approval, or remediation table exists; revisions stop at `0008`.
+- No API route, permission, or manifest field exists outside SDD `005`, and Power BI carries no KPI definitions.
+- M3 changes ended with documentation only; no schema, route, permission, configuration, or executable behavior was altered in Stage 8.
+
+### 10.6 Owner sign-off
+
+**M3 — Business Intelligence is signed off by the project owner on 2026-12-12.** The sign-off covers the verified exit criteria in §10.3, the recorded qualification gates in §10.2, and acceptance of the residual risks in §10.4. The reconciliation record is `verification/stage_8_verification.md`.
+
+**M4 / M5 entry readiness:** the platform is in a known state. `sourcing` holds validated, traceable curated data; `analytics_sourcing` and the BI role expose read-only analytical models; the report layer preserves periods, cutoffs, catalog versions, and evidence references; and the API enforces RBAC. M4 (Predictive Analytics & Anomaly Detection) can consume the curated facts and analytical snapshots, and M5 (AI & Automation) can extend the reporting layer through the preserved nullable `narrative` slot. Both remain subject to their own approved scope and decisions; this sign-off grants no M4/M5 implementation authorization.
