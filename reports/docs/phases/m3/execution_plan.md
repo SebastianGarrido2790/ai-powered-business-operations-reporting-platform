@@ -47,21 +47,21 @@ The operating protocol is: **Analyze → Challenge → Recommend → Human decis
 
 | Precondition | Required evidence | Current status |
 |---|---|---|
-| M2 completion | M2 Stage 9 sign-off and closure evidence (`m2/verification/stage_9_verification.md`) | Satisfied (2026-11-17) |
+| M2 completion | M2 Stage 9 sign-off and closure evidence (`m2/verification/stage_9_verification.md`) | Satisfied (2026-11-20) |
 | M3 scope & decisions | Approved decision register `M3-D01`–`M3-D08` | Approved/acknowledged (2026-11-22) |
 | Feature SDDs | Seven approved packages (`001`–`007`); `007` is a lightweight spec + tasks | Approved (2026-11-22/24) |
-| Execution Plan | This document approved | Pending |
-| Repository baseline | Branch, HEAD, clean working tree, docs-only commits since M2 sign-off | Pending Stage 0 verification |
-| Tooling | Python 3.11+, `uv`, `uv.lock` integrity, Ruff, Mypy, Pytest, Docker, Compose, Git | Pending Stage 0 verification |
-| Database | PostgreSQL 16 reachable; Alembic head `0004_sourcing_curated_entities`; `sourcing` schema present; no `analytics_sourcing` | Pending Stage 0 verification |
-| Open governance gates | OD-03 KPI/SLA catalog review; `M3-D04.1` qualification; `M3-D06.1` workstation check | Tracked; gates defined below |
+| Execution Plan | This document approved | Approved (2026-11-25) |
+| Repository baseline | Branch, HEAD, clean working tree, docs-only commits since M2 sign-off | Satisfied — Stage 0 (2026-11-25) |
+| Tooling | Python 3.11+, `uv`, `uv.lock` integrity, Ruff, Mypy, Pytest, Docker, Compose, Git | Satisfied — Stage 0 (2026-11-25) |
+| Database | PostgreSQL 16 reachable; Alembic head `0004_sourcing_curated_entities`; `sourcing` schema present; no `analytics_sourcing` | Satisfied — Stage 0 (2026-11-25) |
+| Open governance gates | OD-03 KPI/SLA catalog review; `M3-D04.1` qualification; `M3-D06.1` workstation check | All closed — OD-03 2026-11-28; D04.1 confirmed; D06.1 2026-12-12 |
 | Human authorization | Explicit project-owner authorization for M3 execution | Granted (2026-11-25) |
 
 ### 2.2 Pre-implementation sequence
 
-1. Approve the M3 Execution Plan. ✅/⬜
-2. Obtain explicit M3 execution authorization. ⬜
-3. Run Stage 0 and record its evidence. ⬜
+1. Approve the M3 Execution Plan. ✅
+2. Obtain explicit M3 execution authorization. ✅
+3. Run Stage 0 and record its evidence. ✅
 
 ### 2.3 Stage 0 verification targets
 
@@ -438,7 +438,7 @@ The single phase-level exercise described in Action 4. It must be independent of
 
 ---
 
-### Stage 8 — ADR Consolidation & Phase Sign-Off
+### Stage 8 — ADR Consolidation & Phase Sign-Off ✅ **PASSED**
 
 **Goal**
 
@@ -489,19 +489,19 @@ None. Reconciliation and sign-off stage.
 
 ## 8. Acceptance Evidence Checklist
 
-| Evidence | Owner stage | Required |
-|---|---|---|
-| `verification/stage_0_verification.md` with baseline, tooling, DB state, and D06.1 outcome | 0 | Yes |
-| `verification/stage_1_verification.md` with migration round-trip and M2 regression results | 1 | Yes |
-| OD-03 KPI & SLA catalog review record | 2 | Yes |
-| `verification/stage_2_verification.md` with catalog and fixture coverage | 2 | Yes |
-| `verification/stage_3_verification.md` with isolation and snapshot tests | 3 | Yes |
-| `verification/003_refresh_qualification.md` (100k rows, budget, concurrent reads) | 3 | Yes |
-| `verification/stage_4_verification.md` with report immutability and idempotency evidence | 4 | Yes |
-| `verification/stage_5_verification.md` with route and RBAC matrix | 5 | Yes |
-| `verification/stage_6_verification.md` and `powerbi/sourcing/README.md` D06.1 record | 6 | Yes |
-| `verification/007_acceptance_verification.md` with acceptance matrix, falsification, and criterion 6 sign-off | 7 | Yes |
-| `verification/stage_8_verification.md` with PIR completion, ADR reconciliation, and owner sign-off | 8 | Yes |
+| Evidence | Owner stage | Required | Filed record |
+|---|---|---|---|
+| `verification/stage_0_verification.md` with baseline, tooling, DB state, and D06.1 outcome | 0 | Yes | `stage_0_verification.md` |
+| `verification/stage_1_verification.md` with migration round-trip and M2 regression results | 1 | Yes | `001_analytics_inputs_verification.md` |
+| OD-03 KPI & SLA catalog review record | 2 | Yes | `002_kpi_sla_catalog_review.md` §2 |
+| `verification/stage_2_verification.md` with catalog and fixture coverage | 2 | Yes | `002_kpi_sla_catalog_review.md` |
+| `verification/stage_3_verification.md` with isolation and snapshot tests | 3 | Yes | `003_refresh_qualification.md` (isolation and snapshot evidence by reference to the view/store suites, §7) |
+| `verification/003_refresh_qualification.md` (100k rows, budget, concurrent reads) | 3 | Yes | `003_refresh_qualification.md` |
+| `verification/stage_4_verification.md` with report immutability and idempotency evidence | 4 | Yes | `stage_4_verification.md` |
+| `verification/stage_5_verification.md` with route and RBAC matrix | 5 | Yes | `stage_5_verification.md` |
+| `verification/stage_6_verification.md` and `powerbi/sourcing/README.md` D06.1 record | 6 | Yes | `006_powerbi_verification.md` and `powerbi/sourcing/README.md` |
+| `verification/007_acceptance_verification.md` with acceptance matrix, falsification, and criterion 6 sign-off | 7 | Yes | `007_acceptance_verification.md` |
+| `verification/stage_8_verification.md` with PIR completion, ADR reconciliation, and owner sign-off | 8 | Yes | `stage_8_verification.md` |
 
 ---
 
@@ -517,7 +517,7 @@ None. Reconciliation and sign-off stage.
 | 5 | BI & Reporting API with RBAC | Nine routes, manifest `0.4.0`, draft isolation | 002, 005, 007 | RBAC matrix and route contract | **Passed** |
 | 6 | Power BI Semantic Model & Contract Tests | `.pbip`/TMDL/PBIR, `contract.yaml`, contract tests | 002, 010, 012 | Contract pass, drift detection, D06.1 recorded | **Passed** |
 | 7 | Integrated Acceptance & One-Time Falsification | Six-month dataset, oracle, E2E suite, falsification | — | Exit criteria 1–6 evidenced; falsification detected | **Passed** |
-| 8 | ADR Consolidation & Phase Sign-Off | PIR completion, ADR notes, phase sign-off | — | All gates, findings, and exit criteria closed | Not started |
+| 8 | ADR Consolidation & Phase Sign-Off | PIR completion, ADR notes, phase sign-off | — | All gates, findings, and exit criteria closed | **Passed** |
 
 **Execution Plan status:** Approved (2026-11-25).
 **Execution authorization:** Granted — project owner authorized M3 implementation on 2026-11-25.
