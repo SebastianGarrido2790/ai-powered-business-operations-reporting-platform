@@ -63,22 +63,30 @@ else — not the base tables, not `sourcing.*`, not `platform.*`.
 - The platform does not track Power BI refresh state. `v_data_freshness` reports
   the source refresh cutoff and catalog versions, and the report header shows them.
 
-## D06.1 workstation check — accepted limitation
+## D06.1 workstation check — confirmed (model); report pages noted
 
-Power BI Desktop (Store package `Microsoft.MicrosoftPowerBIDesktop 2.160.1233.0`)
-is installed on the build workstation. A GUI open-and-refresh of the `.pbip` could
-not be performed in this headless execution environment, so the **Desktop visual
-check is an accepted limitation**, not a confirmation.
+On 2026-12-12 the `.pbip` was opened in Power BI Desktop
+(`Microsoft.MicrosoftPowerBIDesktop 2.160.1233.0`, interactive console session)
+and the semantic model refreshed without type or relationship errors: 10 view
+tables plus `Calendar`, 14 measures, 14 relationships, all Import mode.
 
-Fallback evidence instead of a manual visual check:
+For the local check only, parameters were overridden in-session to
+`127.0.0.1:5433` / `bopf_test` and signed in as `bopf_bi_user`; the committed
+defaults remain `127.0.0.1:5432` / `operations`. Refresh loaded 149
+`v_operational_kpis` rows matching the SDD 005 reconciliation below (OTD
+`1.0000`, lead time `8.0000`, quote response `3.0000`, spend
+`{"EUR": "120.0000"}`, KPI catalog `1.0.0`, SLA catalog
+`1.0.0+da506c8a9c8a`), verified via the official Power BI Authoring MCP against
+the live Desktop model. `SLA Compliance %` is blank at total level because the
+current data holds only a `NOT_APPLICABLE` SLA case (`eligible_count = 0`); the
+measure behaves as designed.
 
-1. `tests/test_powerbi_contract.py` proves the model and report bind only to
-   declared views/columns and that the reader role can read every view.
-2. The one-period reconciliation below proves the model's source figures match the
-   SDD 005 API output for the same refresh run.
-3. When a GUI session is available, open `SourcingAnalytics.pbip`, set the
-   parameters, and refresh; the model is expected to load without type or
-   relationship warnings.
+Report-page rendering note: saving in Desktop converts this report from PBIR to
+PBIR-Legacy and drops the hand-authored pages — do not commit a Desktop save.
+The PBIR under `SourcingAnalytics.Report/definition/` (including `pages.json`
+and `version.json`) remains the authored source of truth, and
+`tests/test_powerbi_contract.py` verifies its bindings. A clean-session visual
+pass over the three pages remains a follow-up, not a Stage 6 blocker.
 
 ## One-period reconciliation (SDD 005 → SDD 006)
 

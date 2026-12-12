@@ -2,9 +2,9 @@
 
 **SDD:** `006-powerbi-semantic-model-and-dashboards`  
 **Date:** 2026-12-10  
-**Status:** Implementation and PostgreSQL verification passed; D06.1 recorded as an accepted headless limitation. Changes remain uncommitted.  
+**Status:** Implementation and PostgreSQL verification passed. D06.1 confirmed 2026-12-12 in a Desktop GUI session via the Power BI Authoring MCP (model side); report-page rendering noted under D06.1 below.  
 **Database:** PostgreSQL 16.15, local `bopf_test` on `127.0.0.1:5433`; Alembic head `0008_report_validation_correlation`.  
-**Power BI Desktop:** Store package `Microsoft.MicrosoftPowerBIDesktop 2.160.1233.0` installed; GUI open/refresh unavailable in this environment.
+**Power BI Desktop:** Store package `Microsoft.MicrosoftPowerBIDesktop 2.160.1233.0`; GUI open/refresh performed 2026-12-12 (interactive console session).
 
 ## Delivered
 
@@ -27,7 +27,7 @@
 | No DAX re-derives a platform business rule | `test_model_has_no_business_rule_calculations`; measures are counts, percentages, labels, freshness only |
 | Three pages with Blueprint §8 visuals and freshness card | `test_pbir_pages_and_fields_resolve`, `test_every_page_shows_freshness` |
 | Contract tests pass under `bopf_bi_reader` and fail on drift | `test_bi_reader_*`, `test_drift_*` |
-| D06.1 outcome recorded | `README.md` §D06.1 — **accepted limitation** |
+| D06.1 outcome recorded | `README.md` §D06.1 — **confirmed (model)**, 2026-12-12 |
 | One-period figures reconcile with SDD 005 | Reconciliation below |
 | Refresh cadence and no event-driven refresh documented | `README.md` §Refresh governance |
 | Quality gates pass | Gate results below |
@@ -74,18 +74,28 @@ rendering differs only in format).
 
 ## D06.1 Outcome and Limitations
 
-**Accepted limitation.** Power BI Desktop is installed, but this execution
-environment has no GUI session to open and refresh the `.pbip`. Fallback evidence:
-contract tests prove the model and report bind only to declared views/columns and
-the reader role can read every view; the reconciliation above proves the imported
-columns match the SDD 005 figures. When a GUI session is available, open the
-`.pbip`, set parameters, and refresh; no type or relationship warnings are
-expected.
+**Confirmed (semantic model), 2026-12-12.** `SourcingAnalytics.pbip` was opened
+in Power BI Desktop `2.160.1233.0` (interactive console session) and refreshed.
+The model loads without type or relationship errors: 10 view tables plus
+`Calendar`, 14 measures, 14 relationships, all Import mode. Local-check
+parameters were overridden in-session only (`127.0.0.1:5433` / `bopf_test`, user
+`bopf_bi_user`); committed defaults remain `127.0.0.1:5432` / `operations`.
+Refresh loaded 149 `v_operational_kpis` rows; DAX against the live Desktop model
+(via the official Power BI Authoring MCP) returned the reconciled SDD 005 values
+above, including catalog versions `1.0.0` and `1.0.0+da506c8a9c8a`. `SLA
+Compliance %` is blank at total level because the data holds only a
+`NOT_APPLICABLE` case (`eligible_count = 0`); correct by design.
+
+Report pages: saving in Desktop converts the report from PBIR to PBIR-Legacy and
+drops the hand-authored pages (observed: one blank page). Do not commit a Desktop
+save; the PBIR under `SourcingAnalytics.Report/definition/` remains the authored
+source of truth and its bindings are verified by the contract tests. A
+clean-session visual pass over the three pages is a follow-up.
 
 Residual risks:
 
-- PBIR files are hand-authored and structurally validated by the contract tests,
-  but visual layout and rendering are not proven without Desktop.
+- Report-page visual rendering in Desktop is not captured evidence; contract
+  tests prove bindings, not pixels.
 - `Calendar` uses a calculated partition; contract tests verify it is the only
   calculated table, but its date coverage depends on the fact views' month range.
 - No Power BI service refresh schedule is configured by this stage; the
@@ -102,4 +112,5 @@ uv run mypy src tests
 uv run pytest -q
 ```
 
-No commit or push was performed.
+Stage 6 artifacts were committed and pushed 2026-12-10. D06.1 follow-up
+(Desktop-open fixes + this outcome record) committed 2026-12-12.
