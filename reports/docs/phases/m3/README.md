@@ -1,6 +1,6 @@
 # M3 SDD & Execution Package
 
-**Status:** Approved — M3 implementation authorized by the project owner 2026-11-25; Stage 0 passed; Stage 1 implemented and verified (uncommitted); Stage 2 not started
+**Status:** Approved — M3 implementation authorized by the project owner 2026-11-25; Stages 0–7 passed; Stage 8 not started
 
 ## Package contents
 

@@ -139,16 +139,16 @@ The suite runs only when `BOPF_TEST_DATABASE_URL` is set and uses disposable mig
 
 ## 7. Acceptance Criteria
 
-- [ ] Dataset builder and ground-truth oracle exist under `tests/support/` with no production imports in the oracle and no committed binary fixtures.
-- [ ] Dataset covers the §3.2 matrix, including all 14 KPI codes, four SLA outcomes, two currencies, and all data-quality states.
-- [ ] E2E steps 1–8 pass against migrated PostgreSQL 16 with real submission, worker, view, report, and API boundaries.
-- [ ] KPI, SLA, risk, and scorecard values equal the independent oracle for every period.
-- [ ] API KPI/scorecard responses equal the view values; report exports equal the stored snapshots.
-- [ ] `bopf_bi_reader` isolation is re-proven inside the acceptance run.
-- [ ] `executive_viewer` sees a published executive report and never its draft.
-- [ ] Failure/retry cases in §4.1 pass.
-- [ ] Acceptance matrix is recorded with the acceptance evidence and the owner sign-off for exit criterion 6.
-- [ ] Quality gates pass cleanly.
+- [x] Dataset builder and ground-truth oracle exist under `tests/support/` with no production imports in the oracle and no committed binary fixtures.
+- [x] Dataset covers the §3.2 matrix, including all 14 KPI codes, four SLA outcomes, two currencies, and all data-quality states. (AMBIGUOUS input deterministically merges at promotion; see verification record.)
+- [x] E2E steps 1–8 pass against migrated PostgreSQL 16 with real submission, worker, view, report, and API boundaries.
+- [x] KPI, SLA, risk, and scorecard values equal the independent oracle for every period.
+- [x] API KPI/scorecard responses equal the view values; report exports equal the stored snapshots.
+- [x] `bopf_bi_reader` isolation is re-proven inside the acceptance run.
+- [x] `executive_viewer` sees a published executive report and never its draft.
+- [x] Failure/retry cases in §4.1 pass.
+- [x] Acceptance matrix is recorded with the acceptance evidence and the owner sign-off for exit criterion 6 (confirmed 2026-12-12).
+- [x] Quality gates pass cleanly.
 
 ---
 

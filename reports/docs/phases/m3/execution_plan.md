@@ -516,7 +516,7 @@ None. Reconciliation and sign-off stage.
 | 4 | Reporting Foundation & Report Generation | `core/reporting/`, `0007`, four report types, lifecycle | 002, 003, 005 | Immutability, idempotency, revisions | **Passed** |
 | 5 | BI & Reporting API with RBAC | Nine routes, manifest `0.4.0`, draft isolation | 002, 005, 007 | RBAC matrix and route contract | **Passed** |
 | 6 | Power BI Semantic Model & Contract Tests | `.pbip`/TMDL/PBIR, `contract.yaml`, contract tests | 002, 010, 012 | Contract pass, drift detection, D06.1 recorded | **Passed** |
-| 7 | Integrated Acceptance & One-Time Falsification | Six-month dataset, oracle, E2E suite, falsification | — | Exit criteria 1–6 evidenced; falsification detected | Not started |
+| 7 | Integrated Acceptance & One-Time Falsification | Six-month dataset, oracle, E2E suite, falsification | — | Exit criteria 1–6 evidenced; falsification detected | **Passed** |
 | 8 | ADR Consolidation & Phase Sign-Off | PIR completion, ADR notes, phase sign-off | — | All gates, findings, and exit criteria closed | Not started |
 
 **Execution Plan status:** Approved (2026-11-25).
