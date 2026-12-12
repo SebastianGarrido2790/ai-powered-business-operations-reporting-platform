@@ -1279,6 +1279,8 @@ Each module owns its domain entities, business rules, APIs, analytical definitio
 
 **Implementation status (M2 Stage 9, 2026-11-20):** Sourcing additionally owns source definitions, connector adapters, the `sourcing` schema and its stores, the validation rule catalog, normalization, reconciliation, and the 13-route domain API. Platform Core gained only the neutral connector contract and the additive `register_job_handlers`/`on_startup` lifecycle hooks. No Sourcing table or rule was added to `platform`, and no domain logic was added to Core.
 
+**Implementation status (M3 Stage 8, 2026-12-12):** unchanged boundary, extended to analytics and reporting. Sourcing owns the KPI catalog and every formula (`modules/sourcing/kpi/`), the `analytics_sourcing` read models and refresh (`modules/sourcing/analytics/`), report generation and validation, and the nine BI/reporting routes. Platform Core owns only the neutral `core/reporting/` contract (periods, snapshots, publication status, artifact references), which imports no Sourcing module and no database code — enforced by `tests/test_core_reporting.py::test_core_reporting_has_no_module_or_database_imports`. No Sourcing formula, KPI code, or report definition lives in Core, and no analytical table lives in `platform`.
+
 ---
 
 ## ADR-003 — PostgreSQL as Primary Application Database
@@ -1321,6 +1323,8 @@ n8n uses a separate database and credentials.
 **Implementation status (M1 Stage 8, 2026-11-13):** consolidated. PostgreSQL is the authoritative store for platform jobs and metadata; the database is reached through one bounded SQLAlchemy/psycopg engine factory; migrations remain explicit and operator-invoked. No Sourcing or analytical schema was created in M1. Durable registration-state activation remains the accepted limitation S8-F1.
 
 **Implementation status (M2 Stage 9, 2026-11-20):** the `sourcing` schema is realized by module-owned revisions `0003_sourcing_ingestion` and `0004_sourcing_curated_entities`, holding eight tables across ingestion, raw capture, issues, and five curated entity types. Raw/normalized JSONB, fingerprints, issues, and curated current state are transactional in PostgreSQL. `analytics_sourcing` remains intentionally absent. Migrations stay operator-invoked; neither API nor worker startup applies DDL.
+
+**Implementation status (M3 Stage 8, 2026-12-12):** the third schema is realized. Revision `0006_analytics_sourcing_schema` creates `analytics_sourcing` with ten owned tables, ten `v_*` views, and the least-privilege `bopf_bi_reader` role; `0007_sourcing_reports` adds `report_runs`, `v_report_runs`, and validation columns on the entity views; `0008_report_validation_correlation` adds the validation-action correlation and audit-immutability trigger. Authoritative operational state stays in `sourcing`; analytics tables are derived snapshots replaced per refresh, and no view or BI role can write back. All three schemas are created by operator-invoked Alembic revisions (head `0008`), still with no startup DDL.
 
 ---
 
@@ -1396,6 +1400,8 @@ Workers claim and execute jobs independently.
 **Implementation status (M1 Stage 8, 2026-11-13):** consolidated. The Stage 7 controlled interruption falsification passed: a claimed job was force-terminated, its lease expired, the sweeper moved it to `RETRY_SCHEDULED`, attempt 2 succeeded, one job row remained, and correlation was preserved. No duplicate effect was observed. The worker remains a separate process with no API dependency.
 
 **Implementation status (M2 Stage 9, 2026-11-20):** Sourcing ingestion executes only in the independent worker through the explicitly registered `sourcing.ingestion` handler. The API creates the durable job and run atomically and returns `201`; it never executes handlers. M2-D02.2's timed qualification (72.6 s against a 240 s budget and 300 s lease) and Stage 8's mid-run fault-and-retry falsification passed without changing claim or lease semantics.
+
+**Implementation status (M3 Stage 8, 2026-12-12):** unchanged execution model, two more handlers. Analytics refresh (`sourcing.analytics_refresh`) and report generation (`sourcing.report_generation`) are registered by the Sourcing module and run only in the worker; the API submits durable jobs and returns `201`/`200`. The 100k-row qualification measured 71.4 s against the 240 s budget and 300 s lease, and Stage 7 falsification showed that an interrupted refresh leaves the prior snapshot intact and an interrupted report records `FAILED` before a retry completes the next revision. No claim, lease, or retry semantic changed, and no in-process background execution was introduced.
 
 ---
 
@@ -1527,6 +1533,8 @@ AI provides semantic interpretation and explanatory content. ML provides evaluat
 
 **Implementation status (M2 Stage 9, 2026-11-20):** realized across the whole data path. Structural and business validation use a closed 28-rule code catalog (`RULESET_VERSION 1.0.0`); normalization is fixed-rule and decimal/timezone aware; duplicate detection is fingerprint- and identity-based; reconciliation follows a documented two-step cascade with ambiguity left unresolved; source authority is `REPLACE`/`FILL_MISSING`. No fuzzy, probabilistic, LLM, or ML component participates in any decision. Deterministic retry and convergence are exercised by the Stage 8 falsification.
 
+**Implementation status (M3 Stage 8, 2026-12-12):** still fully deterministic. All 14 KPI codes plus `DATA_QUALITY_ISSUE_SUMMARY` are pure functions over curated rows under a closed `KPI_CATALOG_VERSION 1.0.0`; eligibility, currency partitioning, SLA resolution, and the seven risk indicators are rule-based, and an empty SLA catalog yields `NOT_APPLICABLE` with a zero denominator rather than an inferred result. Report `DRAFT`→`VALIDATED`/`PUBLISHED` transitions require an authorized human. No LLM or ML output affects any calculation, threshold, or publication decision; the `narrative` slot remains `NULL`.
+
 ---
 
 ## ADR-010 — Curated Analytical Read Models
@@ -1557,6 +1565,8 @@ KPI definitions and authoritative calculations remain owned by the Sourcing doma
 - Reduced coupling between dashboards and transactional schema.
 - Read models must be refreshed or updated consistently.
 - A dedicated warehouse may be introduced when data volume or analytical needs justify it.
+
+**Implementation status (M3 Stage 8, 2026-12-12):** realized as decided. Revision `0006` creates `analytics_sourcing` with ten owned tables (supplier, requisition, quote, purchase-order, and delivery facts plus period aggregates, freshness, and SLA/risk summaries) and ten `v_*` views; `0007` adds `report_runs`, `v_report_runs`, and `validation_status` on the entity views; `0008` adds validation-action correlation and an immutability trigger on `report_runs`, for eleven views in total. Every view is readable by the `NOLOGIN` `bopf_bi_reader` role, which is denied the base tables, `sourcing`, `platform`, and all writes. Power BI `SourcingAnalytics.pbip` connects in Import mode to views only and carries no KPI definitions: all 14 KPI codes and the SLA/risk rules remain in `modules/sourcing/kpi/`, and the model's 14 DAX measures aggregate imported view columns. Refresh is full-snapshot replacement per run with `data_cutoff_at` and catalog versions stamped, not incremental CDC. The dedicated-warehouse consequence remains untriggered.
 
 ---
 
@@ -1630,6 +1640,8 @@ Examples:
 **Implementation status (M1 Stage 8, 2026-11-13):** consolidated. The local stack is API, worker, and PostgreSQL. The worker was added because independent asynchronous execution was an approved M1 requirement, not speculative infrastructure. PostgreSQL remains the job queue; no Redis, broker, n8n instance, Kubernetes, or warehouse was introduced.
 
 **Implementation status (M2 Stage 9, 2026-11-20):** unchanged infrastructure. M2 added only the three approved dependencies (`openpyxl`, `tzdata`, `python-multipart`) and one optional landing volume for uploaded files. No broker, object storage, Redis, n8n instance, analytics warehouse, or additional service was introduced; the execution-budget qualification chose batching over lease renewal or infrastructure expansion.
+
+**Implementation status (M3 Stage 8, 2026-12-12):** unchanged infrastructure and zero new dependencies. The analytical layer is PostgreSQL tables and views in the same instance; refresh and report generation are worker handlers; Power BI consumes views through the existing BI role and is authored as text-based `.pbip`/TMDL/PBIR files with no Premium/Embedded capacity and no Service schedule. No warehouse, broker, Redis, object storage, n8n workflow, Kubernetes, or additional deployable was introduced, and the 100k-row qualification passed within the existing budget rather than by expanding infrastructure.
 
 ---
 
