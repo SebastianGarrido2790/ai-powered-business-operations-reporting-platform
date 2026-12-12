@@ -2,7 +2,7 @@
 
 **SDD:** `004-reporting-foundation-and-generation`  
 **Date:** 2026-12-02  
-**Status:** Implementation and final verification passed; changes remain uncommitted.  
+**Status:** Passed 2026-12-02; implementation and final verification passed; committed (`e17b747`–`d71a86d`).  
 **Database:** PostgreSQL 16.15, local `bopf_test` on `127.0.0.1:5433`; Alembic head `0007_sourcing_reports`.
 
 ## Delivered

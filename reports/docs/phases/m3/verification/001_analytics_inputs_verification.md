@@ -4,8 +4,8 @@
 **Stage:** 1
 **SDD:** `001-sourcing-analytics-inputs-and-slas`
 **Verification date:** 2026-11-26
-**Status:** Implementation complete; gate evidence recorded — Stage 2 not started
-**Authorization:** M3 implementation authorized 2026-11-25. Stage 1 changes are uncommitted pending operation-scoped commit/push authorization.
+**Status:** Passed 2026-11-26; gate evidence recorded and committed (`95c7242`).
+**Authorization:** M3 implementation authorized 2026-11-25; Stage 1 changes committed under operation-scoped authorization.
 
 ---
 

@@ -4,7 +4,7 @@
 **Stage:** 3  
 **SDD:** `003-analytics-read-models-and-refresh`  
 **Implementation date:** 2026-11-29 to 2026-11-30  
-**Status:** Implementation complete; 100k qualification gate passed against PostgreSQL 16. Stage 3 remains uncommitted pending operation-scoped commit/push authorization.  
+**Status:** Passed 2026-11-30; 100k qualification gate passed against PostgreSQL 16. Evidence committed (`54f6ba0`–`0dc08cd`).  
 **Gate decision:** M3-D04.1 **confirmed as full rebuild** — refresh within the 240 s budget and BI reads within 2 s. The recorded 60 s target was missed; see §5.
 
 ---

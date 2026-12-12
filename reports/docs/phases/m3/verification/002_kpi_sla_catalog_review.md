@@ -5,7 +5,7 @@
 **SDD:** `002-sourcing-kpi-and-sla-engine`
 **Implementation date:** 2026-11-28
 **Status:** Implementation complete; OD-03 owner sign-off recorded — Stage 2 gate closed
-**Authorization:** M3 implementation authorized 2026-11-25. Stage 2 changes remain uncommitted pending operation-scoped commit/push authorization.
+**Authorization:** M3 implementation authorized 2026-11-25; Stage 2 changes committed under operation-scoped authorization (`1a1cf12`, `fbfaded`, `6882e49`).
 
 ---
 

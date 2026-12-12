@@ -2,7 +2,7 @@
 
 **SDD:** `005-bi-and-reporting-api`  
 **Date:** 2026-12-03  
-**Status:** Implementation and PostgreSQL verification passed; independent review passed with limitations. Changes remain uncommitted.  
+**Status:** Passed 2026-12-03; implementation and PostgreSQL verification passed; independent review passed with limitations; committed (`4a80ddb`–`3e3ca33`).  
 **Database:** PostgreSQL 16.15, local `bopf_test` on `127.0.0.1:5433`; Alembic head `0008_report_validation_correlation`.
 
 ## Delivered
