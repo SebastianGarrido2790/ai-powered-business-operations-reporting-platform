@@ -8,34 +8,34 @@
 | Product | Business Operations Platform Foundation |
 | Initial module | Sourcing Operations Intelligence |
 | Version | 1.2 |
-| Status | Accepted architecture baseline — M1 platform foundation realized and signed off; later capabilities remain design targets |
+| Status | Accepted architecture baseline — M0–M3 platform foundation, Sourcing data integration, and Business Intelligence realized and signed off |
 | Upstream documents | User Story & Problem Framing; Product Requirements Document |
 | Architecture style | Domain-oriented modular monolith with independent workers |
 | Initial deployment model | Single-enterprise deployment |
-| Last reconciled with implementation | 2026-11-13 (M1 phase sign-off — `reports/docs/phases/m1/verification/stage_8_verification.md`) |
+| Last reconciled with implementation | 2026-12-12 (M3 phase sign-off — `reports/docs/phases/m3/verification/stage_8_verification.md`) |
 
 ---
 
 ## Implementation Status
 
-**M1 platform foundation reconciled and signed off:** 2026-11-13 (`reports/docs/phases/m1/verification/stage_8_verification.md`). The M0 baseline was reconciled on 2026-11-10.
+**M0–M3 platform foundation reconciled and signed off:** 2026-11-13 (M1 phase) and 2026-12-12 (M3 phase sign-off — ADR Consolidation & Phase Sign-Off). The M0 baseline was reconciled on 2026-11-10. M1–M3 milestone gates are closed with all exit criteria satisfied (see `reports/docs/phases/m1/verification/stage_8_verification.md` and `reports/docs/phases/m3/verification/stage_8_verification.md`).
 
-Part I describes the target architecture. As of M1, the Platform Foundation — shared bootstrap, explicit registry, versioned platform API, provider-neutral security, durable jobs with an independent worker, correlation, structured logging, and distinct health semantics — is realized and signed off. Later milestone capabilities remain design targets. Historical M0 status notes are retained in the relevant sections for traceability.
+Part I describes the target architecture. M0–M3 milestone capabilities are realized and signed off; M4–M7 remain design targets. Historical M0 status notes are retained in the relevant sections for traceability.
 
-| Area | Realized state (M1) |
+| Area | Realized state (M0–M3) |
 |---|---|
-| Application | FastAPI app exposing public `GET /health`; protected `/api/v1/platform` routes for health, readiness, module listing, module health, and job submission/status; Sourcing mounted at `/api/v1/sourcing` with `/health` and `/status` |
-| Platform Core | `bootstrap_platform()` composes configuration, engine, registry, and job store for both API and worker; subpackages for config, registry, persistence, security, correlation, logging, and health |
-| Persistence | Migrations `0001_platform_schema` and `0002_platform_jobs_and_metadata`: the `platform` schema with `module_registrations`, `jobs`, `job_attempts`, and `idempotency_keys`; no `sourcing` or `analytics_sourcing` schema |
-| Execution | Independent worker (`python -m app.workers.runner`) claims jobs with `FOR UPDATE SKIP LOCKED`, records attempts, applies bounded retries, and recovers expired leases |
-| Security | Provider-neutral token validation, authenticated identity, centralized role-to-permission mapping, and route-level permission enforcement; no production identity provider selected |
-| Observability | Structured JSON logging for both processes, request/job/worker correlation, and distinct liveness, readiness, platform-health, and module-health semantics |
-| Local environment | Docker Compose with `api`, `worker`, and `db` (PostgreSQL 16) |
-| CI | GitHub Actions: Ruff format check, Ruff lint, mypy, and pytest against a PostgreSQL service container |
-| Quality tooling | Ruff, mypy, and pytest configured in `pyproject.toml`; locked dependencies in `uv.lock` |
-| Not implemented | Sourcing business workflows and schema, analytical read models, transactional outbox dispatcher, n8n, LLM/ML integration, Power BI, production deployment, external metrics/tracing, and a job-cancellation endpoint. Durable registration runtime wiring remains the accepted limitation S8-F1 |
+| Application | FastAPI app exposing public `GET /health`; protected `/api/v1/platform` routes for health, readiness, module listing, module health, and job submission/status; Sourcing mounted at `/api/v1/sourcing` with `/health` and `/status`; M3 adds nine BI/reporting routes |
+| Platform Core | `bootstrap_platform()` composes configuration, engine, registry, and job store for both API and worker; subpackages `core/`, `core/config/`, `core/connection/`, `core/correlation/`, `core/health/`, `core/logging/`, `core/persistence/`, `core/registry/`, `core/reporting/`, `core/security/` composed at startup; M3 adds `core/reporting/` contract with zero Sourcing imports, four report types, immutable snapshots, revisions, and DRAFT→VALIDATED/PUBLISHED lifecycle |
+| Persistence | Migrations `0001_platform_schema`–`0008_report_validation_correlation`: `platform` schema with `module_registrations`, `jobs`, `job_attempts`, `idempotency_keys`; `sourcing` schema realized by `0003_sourcing_ingestion`/`0004_sourcing_curated_entities` (eight tables across ingestion, raw capture, issues, five curated entities); `analytics_sourcing` realized by `0006_analytics_sourcing_schema` (ten tables, ten `v_*` views) with `0007_sourcing_reports` adding `report_runs`, `v_report_runs`, and validation columns, `0008` adding validation-action correlation and audit-immutability trigger; M3 adds 42 supplier-period-metric rows per metric and NOLIGIN `bopf_bi_reader` role with view-only denial on base tables |
+| Execution | Independent worker (`python -m app.workers.runner`) claims jobs with `FOR UPDATE SKIP LOCKED`, records attempts, applies bounded retries (30s → 120s → 480s), and recovers expired `RUNNING` leases via `sweeper.py`; M3 adds two worker handlers: `sourcing.analytics_refresh` and `sourcing.report_generation` |
+| Security | Provider-neutral token validation, authenticated identity, centralized role-to-permission mapping, and route-level permission enforcement; M3 adds `bopf_bi_reader` role denied base tables, `sourcing`, `platform`, and all writes; D06.1 Power BI Desktop refresh confirmed 2026-12-12 |
+| Observability | Structured JSON logging for both processes, request/job/worker correlation, and distinct liveness, readiness, platform-health, and module-health semantics; M3 adds correlation across API→worker→refresh→report generation spans |
+| Local environment | Docker Compose with `api`, `worker`, and `db` (PostgreSQL 16); M2 added `worker` service |
+| CI | GitHub Actions: Ruff format/check, Mypy, Pytest against PostgreSQL 16 service container; M3 adds full suite 1137 passed, coverage 93.75% |
+| Quality tooling | Ruff, Mypy, Pytest configured in `pyproject.toml`; locked dependencies in `uv.lock` |
+| Not implemented | Sourcing ML/DVC/MLflow, LLM narrative execution, n8n orchestration, PDF engine, object storage, broker, warehouse, and exception-workflow tables; production identity provider selection; Power BI service refresh schedule; DVC and MLflow for predictive modeling. |
 
-ADRs 001, 002, 003, 005, 007, 011, and 012 carry M1 implementation notes. ADRs 004, 006, 008, 009, 010, 013, and 014 remain accepted decisions with no M1 implementation.
+ADRs 001–014 carry M0–M3 implementation notes. ADRs marked "Proposed for Phase 5" remain deferred.
 
 Sections 6 through 9 (events, connectors, AI/ML, reporting), §11.1 (production authentication provider), §§11.3–11.5 (secrets, data protection, audit), and §§12.2–12.3 (staging and production deployment) describe capabilities that remain design targets or are only partially implemented. Where a partially implemented section could otherwise be misread, it carries a status note. Those notes describe the repository; they do not revise the design.
 
