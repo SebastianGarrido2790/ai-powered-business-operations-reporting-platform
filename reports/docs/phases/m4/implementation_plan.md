@@ -6,8 +6,8 @@
 |---|---|
 | Document type | Phase Implementation Plan & Decisions |
 | Phase | M4 — Predictive Analytics & Anomaly Detection |
-| Version | 0.3 — Draft, Batch 1 and Batch 2 decisions approved 2026-12-14; Batch 3 pending |
-| Status | Open — Batch 1 (D-01, D-02, D-03) and Batch 2 (D-04) approved 2026-12-14; D-05 → D-06 pending |
+| Version | 0.4 — Draft, Batch 1–3 decisions approved 2026-12-14 |
+| Status | Open — Batch 1 (D-01, D-02, D-03), Batch 2 (D-04), and Batch 3 (D-05, D-06) approved 2026-12-14; ML activation remains gated on the D-04 assessment outcome |
 | Preceding phase | M3 — Business Intelligence (signed off 2026-12-12) |
 | Governing requirements | PRD §8 · Roadmap §3 M4 · Product Charter §10 · `invariants.md` |
 | Authoritative ADRs | ADR-009 · ADR-012 · ADR-014 |
@@ -179,8 +179,8 @@ The PRD defines an exception catalog (FR-EXC-01–08) with status, severity, inv
 | D-02 | Deterministic baseline algorithm and classification threshold governance | Yes | Approved — Batch 1 |
 | D-03 | Anomaly result schema design and M5 stability contract | Yes | Approved — Batch 1 |
 | D-04 | ML introduction gate: data sufficiency confirmation | Yes — conditional gate | Approved — Batch 2 |
-| D-05 | ML model selection and baseline improvement threshold | Yes — conditional on D-04 | Proposed |
-| D-06 | DVC and MLflow introduction scope and boundaries | Yes — conditional on D-05 | Proposed |
+| D-05 | ML model selection and baseline improvement threshold | Yes — conditional on D-04 | Approved — Batch 3 |
+| D-06 | DVC and MLflow introduction scope and boundaries | Yes — conditional on D-05 | Approved — Batch 3 |
 
 ### Recommended approval order
 
@@ -188,7 +188,7 @@ The PRD defines an exception catalog (FR-EXC-01–08) with status, severity, inv
 |---|---|---|
 | **Batch 1** | D-01, D-02, D-03 | Approved — these are independent of whether ML proceeds; they determine the guaranteed phase output and must be approved before any implementation begins |
 | **Batch 2** | D-04 | Approved — gate criteria and per-use-case assessment procedure approved; gates whether ML work begins and depends on D-01 producing an assessment. The per-use-case proceed decision remains pending that assessment |
-| Batch 3 | D-05, D-06 | Depend on D-04 confirmation; approved together since D-06 is contingent on D-05 |
+| **Batch 3** | D-05, D-06 | Approved — depend on D-04 confirmation; approved together since D-06 is contingent on D-05. Activation of either remains conditional on the D-04 gate outcome per use case |
 
 ---
 
@@ -449,6 +449,9 @@ Yes — this is an explicit gate. Human approval of the suitability assessment i
 
 ### D-05 — ML Model Selection and Baseline Improvement Threshold
 
+> **✅ APPROVED — Batch 3**
+> Option A (Isolation Forest) and the baseline improvement threshold are approved. Rejected alternatives and trade-offs are retained below for traceability and must not be treated as the approved implementation constraint. Activation remains conditional on the D-04 gate outcome per use case.
+
 #### Question
 
 Which ML algorithm is appropriate for each approved use case, and what constitutes measurable improvement over the deterministic baseline?
@@ -498,11 +501,14 @@ Yes. The improvement threshold (5 pp F1 uplift) is a business quality decision, 
 
 #### Decision status
 
-Proposed — pending D-04 gate.
+**Approved — Batch 3.** Option A (Isolation Forest, Scikit-learn) and the improvement threshold (precision ≥ baseline precision, recall ≥ baseline recall, F1 improvement ≥ 5 percentage points on the labeled evaluation set) are approved, including nested sub-decision D-05.1 (hyperparameter governance in `params.yaml`; no separate approval required). This approval does not by itself activate ML work: `004-ml-evaluation` proceeds for a use case only if that use case passes the D-04 gate on its suitability assessment evidence, and the model must still clear the approved threshold against the deterministic baseline to be considered for operational use.
 
 ---
 
 ### D-06 — DVC and MLflow Introduction Scope and Boundaries
+
+> **✅ APPROVED — Batch 3**
+> Option B (MLflow only, DVC deferred) is approved. Rejected alternatives and trade-offs are retained below for traceability and must not be treated as the approved implementation constraint. Activation remains conditional on D-04 → D-05.
 
 #### Question
 
@@ -550,7 +556,7 @@ Yes. This determines whether the DVC toolchain (ADR-014 trigger) is activated in
 
 #### Decision status
 
-Proposed — pending D-05 gate.
+**Approved — Batch 3.** Option B (introduce MLflow for experiment tracking; defer DVC until real production data requires remote dataset versioning; populate `params.yaml` with model hyperparameters) is approved. Scope remains conditional: MLflow is introduced only if `004-ml-evaluation` is activated for at least one use case following a passed D-04 gate and an approved D-05 model; if no use case proceeds, `005-ml-reproducibility` does not activate.
 
 ---
 
