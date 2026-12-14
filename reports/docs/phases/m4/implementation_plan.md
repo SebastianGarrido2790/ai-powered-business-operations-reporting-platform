@@ -6,8 +6,8 @@
 |---|---|
 | Document type | Phase Implementation Plan & Decisions |
 | Phase | M4 — Predictive Analytics & Anomaly Detection |
-| Version | 0.1 — Draft, awaiting decision approvals |
-| Status | Open — decisions under review |
+| Version | 0.2 — Draft, Batch 1 decisions approved 2026-12-14; Batch 2–3 pending |
+| Status | Open — Batch 1 (D-01, D-02, D-03) approved 2026-12-14; D-04 → D-06 pending |
 | Preceding phase | M3 — Business Intelligence (signed off 2026-12-12) |
 | Governing requirements | PRD §8 · Roadmap §3 M4 · Product Charter §10 · `invariants.md` |
 | Authoritative ADRs | ADR-009 · ADR-012 · ADR-014 |
@@ -175,18 +175,18 @@ The PRD defines an exception catalog (FR-EXC-01–08) with status, severity, inv
 
 | ID | Title | Approval required | Status |
 |---|---|---|---|
-| D-01 | Synthetic dataset strategy and data suitability assessment method | Yes | Proposed |
-| D-02 | Deterministic baseline algorithm and classification threshold governance | Yes | Proposed |
-| D-03 | Anomaly result schema design and M5 stability contract | Yes | Proposed |
+| D-01 | Synthetic dataset strategy and data suitability assessment method | Yes | Approved — Batch 1 |
+| D-02 | Deterministic baseline algorithm and classification threshold governance | Yes | Approved — Batch 1 |
+| D-03 | Anomaly result schema design and M5 stability contract | Yes | Approved — Batch 1 |
 | D-04 | ML introduction gate: data sufficiency confirmation | Yes — conditional gate | Proposed |
 | D-05 | ML model selection and baseline improvement threshold | Yes — conditional on D-04 | Proposed |
 | D-06 | DVC and MLflow introduction scope and boundaries | Yes — conditional on D-05 | Proposed |
 
 ### Recommended approval order
 
-| Batch | Decisions | Reason |
+| Batch | Decisions | Status / Reason |
 |---|---|---|
-| Batch 1 | D-01, D-02, D-03 | These are independent of whether ML proceeds; they determine the guaranteed phase output and must be approved before any implementation begins |
+| **Batch 1** | D-01, D-02, D-03 | Approved — these are independent of whether ML proceeds; they determine the guaranteed phase output and must be approved before any implementation begins |
 | Batch 2 | D-04 | Gates whether ML work begins; depends on D-01 producing an assessment |
 | Batch 3 | D-05, D-06 | Depend on D-04 confirmation; approved together since D-06 is contingent on D-05 |
 
@@ -197,6 +197,9 @@ The PRD defines an exception catalog (FR-EXC-01–08) with status, severity, inv
 ---
 
 ### D-01 — Synthetic Dataset Strategy and Data Suitability Assessment
+
+> **✅ APPROVED — Batch 1**
+> Option A is approved. Rejected alternatives and trade-offs are retained below for traceability and must not be treated as the approved implementation constraint.
 
 #### Question
 
@@ -244,7 +247,7 @@ Yes. The dataset design — volume, supplier count, injection rate, anomaly cate
 
 #### Decision status
 
-Proposed.
+**Approved — Batch 1.** Option A (programmatic synthetic data generation with explicit limitations documentation) is approved and becomes the implementation constraint for `001-data-foundation`.
 
 #### Consequences
 
@@ -257,6 +260,9 @@ Proposed.
 ---
 
 ### D-02 — Deterministic Baseline Algorithm and Threshold Governance
+
+> **✅ APPROVED — Batch 1**
+> Option A (including nested sub-decision D-02.1) is approved. Rejected alternatives and trade-offs are retained below for traceability and must not be treated as the approved implementation constraint.
 
 #### Question
 
@@ -310,7 +316,7 @@ Yes. Threshold governance — specifically whether thresholds are configurable e
 
 #### Decision status
 
-Proposed.
+**Approved — Batch 1.** Option A with nested sub-decision D-02.1 (statistics-based rolling baseline with configurable multiplier, YAML catalog at `config/anomaly_thresholds.yaml`, per-supplier with category fallback) is approved and becomes the implementation constraint for `002-deterministic-baselines`.
 
 #### Nested decision D-02.1 — Baseline scope: per-supplier vs. per-category fallback
 
@@ -327,6 +333,9 @@ Proposed.
 ---
 
 ### D-03 — Anomaly Result Schema Design and M5 Stability Contract
+
+> **✅ APPROVED — Batch 1**
+> Option A is approved. Rejected alternatives and trade-offs are retained below for traceability and must not be treated as the approved implementation constraint.
 
 #### Question
 
@@ -382,7 +391,7 @@ Yes. The schema is a new persistence contract that M5 will depend on. Schema sta
 
 #### Decision status
 
-Proposed.
+**Approved — Batch 1.** Option A (business-level signal schema in `sourcing.anomaly_signals`, migration `0009_sourcing_anomaly_signals`, `analytics_sourcing.v_anomaly_signals` read-only view, `GET /api/v1/sourcing/anomaly-signals` API) is approved and becomes the implementation constraint for `003-anomaly-persistence`.
 
 ---
 
