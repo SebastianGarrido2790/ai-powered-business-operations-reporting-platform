@@ -15,7 +15,7 @@
 | Area | Artifact | Change |
 |---|---|---|
 | D-04 gate record | `reports/docs/phases/m4/004-ml-evaluation/d04_approval.json` (human-owned, created when decision exists) | Machine-readable record of human-approved use cases + approval reference/date |
-| Evaluation configuration | `config/anomaly_evaluation.yaml` (new) | Versioned offline run configuration: seed, evaluation version, feature-contract version, Isolation Forest hyperparameters; independent of `params.yaml` (005 boundary) |
+| Evaluation configuration | `config/anomaly_evaluation.yaml` (new) | Versioned offline run configuration: seed, evaluation version, feature-contract version; Isolation Forest hyperparameters read read-only from canonical `params.yaml` (D-05.1/D-06, `005` boundary) |
 | Domain types | `src/app/modules/sourcing/anomaly_evaluation/types.py` (new) | Immutable enums/records for outcomes, metrics, confusion counts, per-use-case results |
 | Config + gate loader | `src/app/modules/sourcing/anomaly_evaluation/config.py` (new) | Atomic validation of config and D-04 gate record; fail-closed sanitized errors |
 | Dataset/labels adapter | `src/app/modules/sourcing/anomaly_evaluation/dataset.py` (new) | Read generated CSVs + committed manifest; map eligible rows to `002` observations, stable manifest keys, and exclusion counts; read-only, no DB |
@@ -30,13 +30,13 @@
 | Evaluation report | `reports/docs/phases/m4/004-ml-evaluation/evaluation_report.md` (new) | Committed per-use-case report or deterministic-only closure report |
 | Evidence | `reports/docs/phases/m4/verification/004_ml_evaluation_verification.md` (new) | Commands, results, skips, residual risks |
 
-**No changes to** `src` runtime API/worker wiring, module registration, migrations/tables, `001` generator/manifest, `002` engine/catalog, `003` persistence/API/view, KPI/SLA/analytics/report/ingestion behavior, MLflow/DVC setup, or `params.yaml`.
+**No changes to** `src` runtime API/worker wiring, module registration, migrations/tables, `001` generator/manifest, `002` engine/catalog, `003` persistence/API/view, KPI/SLA/analytics/report/ingestion behavior, MLflow/DVC setup, or `params.yaml` (consumed read-only, never modified).
 
 ### 1.2 Component responsibilities
 
 | Component | Responsibility | Must not do |
 |---|---|---|
-| Gate/config loader | Validate approved use-case set, config values, seed, feature/version identifiers | Infer approval from assessment; use defaults for malformed config; expose raw values in diagnostics |
+| Gate/config loader | Validate approved use-case set, config values, canonical `params.yaml` hyperparameters, seed, feature/version identifiers | Infer approval from assessment; use defaults for malformed config or parameters; expose raw values in diagnostics |
 | Dataset adapter | Load committed synthetic CSV/manifest, build eligible `002` observations with source keys and exclusion counts | Write curated/operational tables; use labels as model features; fabricate missing values |
 | Baseline adapter | Obtain deterministic classifications from `002` per detection month | Re-implement metrics, thresholds, baselines, or fallback rules |
 | Model adapter | Fit one Isolation Forest per approved use case/window on label-free eligible features and predict anomalies | Read ground-truth labels; train on detection-month records; alter runtime dependencies; write model artifacts |
@@ -48,8 +48,9 @@
 - `d04_approval.json` is human-owned and records at least `approval_reference`, `approval_date`, and `approved_use_cases` (subset of `price_deviation`, `lead_time`, `response_time`).
 - If the gate record is absent or its approved list is empty, the evaluator performs no training/scoring and emits the deterministic-only closure report (FR-ML-01/02).
 - If the gate record exists but is malformed, has no approval reference/date, or names an unknown use case, the run fails closed with a sanitized error.
-- `config/anomaly_evaluation.yaml` follows the Sourcing catalog pattern: `version`, `evaluation_version`, `feature_contract_version`, `seed`, and a `model` block with Isolation Forest hyperparameters (for example `n_estimators`, `contamination`); decimal/string/integer validation rejects booleans, floats where strings are expected, unknown keys, missing values, and unsupported versions atomically. No silent defaults.
-- `005-ml-reproducibility` owns MLflow/DVC/`params.yaml`; this config is standalone and does not add MLflow or DVC usage.
+- `config/anomaly_evaluation.yaml` follows the Sourcing catalog pattern: `version`, `evaluation_version`, `feature_contract_version`, and `seed`; decimal/string/integer validation rejects booleans, floats where strings are expected, unknown keys, missing values, and unsupported versions atomically. No silent defaults.
+- Isolation Forest hyperparameters are read read-only from canonical `params.yaml` under the `005` contract (D-05.1/D-06) and validated before fitting; `004` does not write `params.yaml` or maintain duplicate hyperparameter values.
+- `005-ml-reproducibility` owns the `params.yaml` contract/population and MLflow tracking; `004` consumes `params.yaml` read-only and does not add MLflow or DVC usage.
 
 ### 1.4 Dataset, labels, and eligibility contract
 
@@ -71,7 +72,7 @@
   3. Build the matched candidate set: eligible detection-month records with manifest label status and deterministic classification `ANOMALY` or `NORMAL`.
   4. Build label-free feature rows for the matched and window observations from a fixed, versioned feature contract derived only from eligible observation inputs and trailing-window history; no labels and no detection-month collective statistics enter training features.
   5. Fit the candidate model only on eligible trailing-window rows for that use case; predict anomaly/normal on the same matched candidate records as the baseline.
-- Candidate predictions are converted to Boolean anomaly/normal using the model's fit/predict isolation outcome; model hyperparameters come only from validated configuration and are recorded in provenance.
+- Candidate predictions are converted to Boolean anomaly/normal using the model's fit/predict isolation outcome; model hyperparameters come only from validated `params.yaml` and are recorded in provenance.
 - Using the real `scikit-learn` Isolation Forest requires the existing optional `ml` dependency group; the adapter imports it lazily so default runtime/tests do not require it.
 
 ### 1.6 Metrics and verdict contract
@@ -89,7 +90,7 @@
 
 ### 1.7 Report, provenance, and determinism
 
-- The report renderer produces deterministic Markdown containing for each envelope: gate status, outcome, period range/month count, matched set count, exclusion counts, baseline/candidate confusion counts and precision/recall/F1, threshold checks, reason, provenance (dataset/manifest identity, configuration/hyperparameters, seed, baseline contract/version), and the synthetic-data/no-integration limitation statement.
+- The report renderer produces deterministic Markdown containing for each envelope: gate status, outcome, period range/month count, matched set count, exclusion counts, baseline/candidate confusion counts and precision/recall/F1, threshold checks, reason, provenance (dataset/manifest identity, configuration and `params.yaml` hyperparameters, seed, baseline contract/version), and the synthetic-data/no-integration limitation statement.
 - Identical declared inputs/config/seed produce byte-identical report metrics and outcomes on rerun; tests use backward-compatible fake candidate models to avoid requiring `sklearn` in the default suite, plus an optional `ml`-extra adapter test when installed.
 - The CLI only reads inputs and renders results; writing the committed report is an explicit human/verification step. No model artifacts are persisted; `artifacts/` and model ignore rules remain unchanged.
 
@@ -99,7 +100,7 @@
 |---|---|
 | Gate record malformed/unknown use case | Fail closed with sanitized error; no training/scoring |
 | Gate record absent or approved list empty | Closure report; no training/scoring |
-| Config missing/invalid/unknown keys | Fail closed before loading dataset/model |
+| Config, `params.yaml`, or manifest/dataset mismatch, unmatched label key, duplicate labels | Fail closed before loading dataset/model |
 | Manifest/dataset mismatch, unmatched label key, duplicate labels | Fail closed with sanitized diagnostic; no partial report |
 | Approved use case has no matched records/evaluable months | `NOT_EVALUATED` with explicit reason |
 | Undefined precision/recall/F1 | Report undefined; outcome `DOES_NOT_CLEAR_THRESHOLD` |
@@ -111,7 +112,7 @@
 
 | Test file | Coverage |
 |---|---|
-| `tests/test_sourcing_anomaly_evaluation_config.py` | Config schema/default-free validation, hyperparameter types, gate missing/empty/malformed/unknown/approved set, sanitized diagnostics |
+| `tests/test_sourcing_anomaly_evaluation_config.py` | Config schema/default-free validation, canonical `params.yaml` hyperparameter validation/types, gate missing/empty/malformed/unknown/approved set, sanitized diagnostics |
 | `tests/test_sourcing_anomaly_evaluation_dataset.py` | CSV+manifest loading, stable key mapping, per-use-case eligibility parity with `002`/`003` semantics, exclusion counts, duplicate/unmatched label failures, no label leakage into features |
 | `tests/test_sourcing_anomaly_evaluation_metrics.py` | TP/FP/FN/TN, precision/recall/F1, undefined denominators, exact 5 pp boundary, precision/recall equality conditions, rounding-before/after comparison |
 | `tests/test_sourcing_anomaly_evaluation_protocol.py` | Rolling months with full 12-month history only, trailing-window fitting without detection-month/label leakage, matched-set exclusion, outcomes, deterministic rerun, deterministic report fields, no-DB/network/clock boundary, optional sklearn adapter skip/run |
@@ -132,7 +133,7 @@
 |---|---|
 | Where does evaluation logic live? | Sourcing-owned offline package under `src/app/modules/sourcing/anomaly_evaluation/`, with thin CLI wrapper under `evaluation/ml/`; tests import package without requiring sklearn |
 | How is the D-04 gate enforced? | Human-owned `d04_approval.json` in the feature folder; absent/empty → closure report; malformed/unknown → fail closed |
-| How are hyperparameters governed? | Standalone `config/anomaly_evaluation.yaml`; no `params.yaml`/MLflow/DVC in this feature (005 boundary) |
+| How are hyperparameters governed? | `params.yaml` is canonical (D-05.1/D-06) and read read-only by `004`; evaluation config holds non-hyperparameter settings only; no MLflow or DVC usage in this feature (`005` boundary) |
 | How does evaluation get data? | Generated synthetic CSVs + committed manifest read-only, no database; eligibility mapped to existing `002` observations |
 | How does the real model dependency stay scoped? | `CandidateModel` protocol with lazy optional `ml` extra import for Isolation Forest; default tests use fake models |
 | How is baseline produced? | Invoke existing `002` engine per month; never re-implement baseline/threshold rules |
@@ -171,4 +172,5 @@
 **Feature spec:** Approved — 2026-12-15 by the project owner.  
 **Feature plan:** Approved — 2026-12-15 by the project owner.  
 **Feature tasks:** Approved — see [`tasks.md`](tasks.md); approved 2026-12-15.  
+**Plan amendment (2026-12-15, approved 2026-12-15):** Hyperparameter source aligned to D-05.1/D-06 and the `005` clarification — canonical `params.yaml` is consumed read-only by `004`, and evaluation configuration holds non-hyperparameter settings only. Alignment recorded before implementation authorization.  
 **Implementation authorization:** Not granted — awaiting explicit execution authorization.

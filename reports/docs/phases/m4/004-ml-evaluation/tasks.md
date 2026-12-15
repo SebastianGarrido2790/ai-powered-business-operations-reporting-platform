@@ -28,9 +28,9 @@
 - **Validation:** Type check; used by later tasks.
 
 ### Task 1.2 — Add evaluation configuration and atomic loader
-- **Objective:** Provide validated standalone offline evaluation configuration without `params.yaml`/MLflow/DVC.
+- **Objective:** Provide validated offline evaluation configuration plus canonical `params.yaml` hyperparameter loading without MLflow or DVC.
 - **Covers:** FR-ML-04, FR-ML-16, FR-ML-18; AC-03, AC-08, AC-09.
-- **Scope:** Add `config/anomaly_evaluation.yaml` with version, evaluation/feature-contract versions, seed, and Isolation Forest hyperparameters; implement strict all-or-nothing parsing (reject missing/unknown/duplicate keys, invalid types/ranges), immutable result, sanitized error.
+- **Scope:** Add `config/anomaly_evaluation.yaml` with version, evaluation/feature-contract versions, and seed; read Isolation Forest hyperparameters read-only from canonical `params.yaml` (D-05.1/D-06, `005` contract); implement strict all-or-nothing parsing (reject missing/unknown/duplicate keys, invalid types/ranges), immutable result, sanitized error.
 - **Files:** `config/anomaly_evaluation.yaml`, `src/app/modules/sourcing/anomaly_evaluation/config.py`.
 - **Depends on:** 1.1.
 - **Done when:** Valid config loads; malformed/unknown values fail closed with no defaults or raw dumps.
@@ -48,7 +48,7 @@
 ### Task 1.4 — Test configuration and D-04 gate loader
 - **Objective:** Lock validation, approval enforcement, and sanitized diagnostics.
 - **Covers:** FR-ML-01, FR-ML-02, FR-ML-16, FR-ML-18; AC-01, AC-08.
-- **Scope:** Test valid config, each invalid type/unknown/missing field, absent/empty gate, approved subsets, malformed gate/unknown use case/duplicate entries, no raw config values/paths in errors.
+- **Scope:** Test valid config and canonical `params.yaml` hyperparameters, each invalid type/unknown/missing field, absent/empty gate, approved subsets, malformed gate/unknown use case/duplicate entries, no raw config values/paths in errors.
 - **Files:** `tests/test_sourcing_anomaly_evaluation_config.py`.
 - **Depends on:** 1.3.
 - **Done when:** All config/gate tests pass offline.
@@ -88,7 +88,7 @@
 ### Task 2.4 — Implement candidate model adapter
 - **Objective:** Provide label-free Isolation Forest fit/predict behind an injectable protocol with scoped optional dependency.
 - **Covers:** FR-ML-04, FR-ML-06, FR-ML-17; AC-03, AC-08, AC-09.
-- **Scope:** Define `CandidateModel` protocol and Isolation Forest adapter: lazy import of scikit-learn from existing `ml` extra; fit on trailing-window feature rows only; deterministic seed; predict Boolean anomaly on candidate feature rows; no labels, no detection-month fitting, no artifact writes, no runtime import.
+- **Scope:** Define `CandidateModel` protocol and Isolation Forest adapter: lazy import of scikit-learn from existing `ml` extra; fit with validated hyperparameters from canonical `params.yaml` on trailing-window feature rows only; deterministic seed; predict Boolean anomaly on candidate feature rows; no labels, no detection-month fitting, no artifact writes, no runtime import.
 - **Files:** `src/app/modules/sourcing/anomaly_evaluation/model.py`.
 - **Depends on:** 1.1.
 - **Done when:** Fake model works without sklearn; real adapter fails sanitized when optional dep absent; adapter uses only supplied feature rows/config.
@@ -128,7 +128,7 @@
 ### Task 3.4 — Test metrics, rolling protocol, reproducibility, and boundaries
 - **Objective:** Prove gate/protocol correctness, leakage prevention, threshold behavior, determinism, and no-side-effect boundaries.
 - **Covers:** FR-ML-01–18; AC-01–AC-10.
-- **Scope:** Use fake candidate model to test rolling months (only full 12-month history), fitting rows exclude detection month and labels, matched-set exclusions/counts, outcome transitions including undefined metrics and 5 pp/precision/recall boundaries, deterministic identical reruns, report fields/caveat, gate closure/no training, config/dataset failure; static check evaluation modules/runtime don't import APIs/DB/network/clock or expose secrets; optional `ml`-extra Isolation Forest adapter test skipped when unavailable.
+- **Scope:** Use fake candidate model to test rolling months (only full 12-month history), fitting rows exclude detection month and labels, matched-set exclusions/counts, outcome transitions including undefined metrics and 5 pp/precision/recall boundaries, deterministic identical reruns, report fields/caveat, gate closure/no training, config/params/dataset failure; static check evaluation modules/runtime don't import APIs/DB/network/clock or expose secrets; optional `ml`-extra Isolation Forest adapter test skipped when unavailable.
 - **Files:** `tests/test_sourcing_anomaly_evaluation_metrics.py`, `tests/test_sourcing_anomaly_evaluation_protocol.py`.
 - **Depends on:** 2.4, 3.3.
 - **Done when:** All offline tests pass without scikit-learn; optional adapter test passes when `ml` extra installed or is explicitly skipped.
@@ -201,4 +201,5 @@
 ## Plan Approval
 
 **Feature tasks:** Approved — 2026-12-15 by the project owner.  
+**Tasks amendment (2026-12-15, approved 2026-12-15):** Aligned Task 1.2/1.4/2.4/3.4 with canonical `params.yaml` hyperparameter loading per D-05.1/D-06 and the `005` clarification.  
 **Implementation authorization:** Not granted.
