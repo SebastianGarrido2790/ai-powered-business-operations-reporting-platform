@@ -1,6 +1,6 @@
 # 003 — Anomaly Persistence, Detection Job, and Signal API: Plan
 
-**Status:** DRAFT — plan under review; not yet approved  
+**Status:** Approved — feature plan approved by the project owner 2026-12-15; implementation not yet authorized  
 **Parent:** [`spec.md`](spec.md) (approved 2026-12-15) · [`tasks.md`](tasks.md)  
 **Phase stage:** Stage 1 per [`../implementation_plan.md`](../implementation_plan.md) §7  
 **Governing decisions:** M4-D03 (approved — Batch 1); M4-D02/D-02.1 and SDD `002` (engine contract)  
@@ -158,6 +158,6 @@ Extraction reads one curated snapshot with `read_curated_inputs(engine)` and emi
 ## 5. Approval
 
 **Feature spec:** Approved — 2026-12-15 by the project owner.  
-**Feature plan:** DRAFT — awaiting project-owner approval (drafted 2026-12-15).  
-**Feature tasks:** Drafted — see [`tasks.md`](tasks.md); awaiting approval.  
+**Feature plan:** Approved — 2026-12-15 by the project owner.  
+**Feature tasks:** Approved — 2026-12-15 by the project owner; see [`tasks.md`](tasks.md).  
 **Implementation authorization:** Not granted — awaiting explicit execution authorization.

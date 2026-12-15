@@ -1,6 +1,6 @@
 # 003 — Anomaly Persistence, Detection Job, and Signal API: Tasks
 
-**Status:** DRAFT — tasks under review; not yet approved  
+**Status:** Approved — feature tasks approved by the project owner 2026-12-15; implementation not yet authorized  
 **Parent:** [`spec.md`](spec.md) (approved 2026-12-15) · [`plan.md`](plan.md)  
 **Phase stage:** Stage 1 per [`../implementation_plan.md`](../implementation_plan.md) §7  
 **Governing decisions:** M4-D03 (approved — Batch 1); M4-D02/D-02.1 and SDD `002` consumed by the detection handler
@@ -225,5 +225,5 @@
 
 ## Plan Approval
 
-**Feature tasks:** DRAFT — awaiting project-owner approval (drafted 2026-12-15).  
+**Feature tasks:** Approved — 2026-12-15 by the project owner.  
 **Implementation authorization:** Not granted.

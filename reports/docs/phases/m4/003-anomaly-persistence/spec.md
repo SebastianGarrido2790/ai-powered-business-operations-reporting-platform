@@ -189,5 +189,5 @@ Nullable baseline fields follow the engine: absent when no baseline resolved; ze
 ### Approval
 
 **Feature spec:** Approved — 2026-12-15 by the project owner.  
-**Feature plan and tasks:** Drafted 2026-12-15; awaiting project-owner approval.  
+**Feature plan and tasks:** Approved — 2026-12-15 by the project owner.  
 **Implementation authorization:** Not granted.
