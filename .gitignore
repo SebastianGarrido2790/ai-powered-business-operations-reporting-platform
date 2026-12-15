@@ -97,7 +97,14 @@ venv.bak/
 # DVC - We commit .dvc files, but ignore the actual data/model files
 # Note: DVC usually manages its own .gitignore files in subfolders, 
 # but these global ignores provide a safety net.
-data/
+data/*
+# Track the M4 synthetic dataset generator and its committed metadata; the
+# generated CSV output stays ignored.
+!data/synthetic/
+data/synthetic/*
+!data/synthetic/generator.py
+!data/synthetic/README.md
+!data/synthetic/manifest.json
 artifacts/
 models/*.pkl
 models/*.h5

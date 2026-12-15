@@ -1,7 +1,7 @@
 # 001 — Historical Synthetic Dataset & Data Suitability Assessment
 
 **Phase:** M4 — Predictive Analytics & Anomaly Detection  
-**Status:** DRAFT — feature specification under review; not yet approved  
+**Status:** Approved — feature specification approved by the project owner 2026-12-14; implementation not yet authorized  
 **Parent decision record:** [`../implementation_plan.md`](../implementation_plan.md)  
 **Governing decisions:** D-01 (approved — Batch 1), with D-02 (threshold/fallback semantics) as the downstream consumer  
 **Governing requirements:** PRD §8.4 (ML introduction gate), PRD NFR-DAT-05 (synthetic distinguishability), Roadmap §3 M4 (historical data suitability)  
@@ -252,6 +252,7 @@ Generated CSV/data files are not committed. Only the generator, README, manifest
 - **INV-010** — labels and metrics are deterministic, testable, and traceable; the dataset enables evaluation, not authority.
 - **INV-014** — provenance and correlation identifiers are preserved for synthetic records.
 - **INV-017** — no DVC, MLflow, or new infrastructure in this feature; D-06 governs that separately.
+- **Source isolation (FLAG-3)** — the dedicated synthetic CSV source is loaded in isolation from `erp_master_data`; loading both against the same database would create separate curated rows per source and pollute counts.
 
 ---
 
@@ -276,7 +277,7 @@ Generated CSV/data files are not committed. Only the generator, README, manifest
 
 ## 11. Definition of Done
 
-1. This specification is approved by the project owner, with the flagged conflicts in §13 resolved.
+1. This specification is approved by the project owner, with the flags in §13 resolved (done 2026-12-14).
 2. The feature plan and tasks are approved.
 3. Explicit implementation authorization is issued.
 4. Every acceptance criterion has observable verification evidence (generator run, manifest diff, ingestion run, determinism check, assessment).
@@ -294,17 +295,16 @@ Generated CSV/data files are not committed. Only the generator, README, manifest
 
 ---
 
-## 13. Flagged conflicts — human decision required
+## 13. Resolved flags (formerly open conflicts)
 
-These are inconsistencies between approved decision text and the current repository or between approved artifacts. They are not resolved here.
+All four flags were reviewed and decided by the project owner on 2026-12-14. They are retained here for traceability.
 
-1. **FLAG-1 — Assessment ownership is stated inconsistently.** D-01 "Consequences" says the suitability assessment is produced "as part of `004-ml-evaluation` SDD", while implementation plan §7 step 3 and the Candidate Feature Register say it is produced in `001`. This spec assumes `001` (consistent with §7, the register, and the approved Batch 1 intent). **Decision needed:** confirm `001` ownership and correct the D-01 consequence text, or reassign it.
-
-2. **FLAG-2 — `data/` is gitignored, but D-01 requires committing the generator/README under `data/synthetic/`.** The current `.gitignore` ignores `data/` entirely, so a generator placed under `data/synthetic/` would be untracked. **Decision needed:** either add narrow negation rules so the generator, README, and manifest are tracked while generated files stay ignored, or relocate the generator outside `data/` (for example alongside test support) and record the deviation.
-
-3. **FLAG-3 — The "existing CSV ingest" path does not cover all five entities.** The configured CSV source currently serves suppliers only; the only existing source authoritative for requisitions, quotes, purchase orders, and deliveries is the REST ERP-stub source. Loading quotes/POs/deliveries via CSV would require new source and validation declarations (a configuration change), whereas the ERP-stub path already exists. **Decision needed:** either (a) use the existing ERP-stub path for the multi-entity dataset, or (b) authorise new CSV source/validation configuration as part of this feature. D-01's "CSV ingest" wording suggests (b), but the repository currently supports (a) without configuration change.
-
-4. **FLAG-4 — Spec location convention.** This spec follows the repository's phase layout (`reports/docs/phases/m4/001-data-foundation/`) rather than the SDD skill's default `reports/docs/specs/`. **Advisory:** confirm the phase layout is the intended canonical location; no action otherwise.
+| Flag | Original conflict | Decision |
+|---|---|---|
+| FLAG-1 | D-01 "Consequences" placed the assessment in `004`, while plan §7 step 3 and the Candidate Register place it in `001`; the gate order makes `004` circular. | **Resolved:** the assessment belongs to `001`, and the D-01 consequence text is corrected in the implementation plan. |
+| FLAG-2 | `.gitignore` ignored all of `data/`, blocking D-01's committed generator and README. | **Resolved:** narrow negations track `data/synthetic/generator.py`, `README.md`, and `manifest.json` while generated data stays ignored. |
+| FLAG-3 | "Existing CSV ingest" covered suppliers only; the all-entity path was the ERP stub. | **Resolved:** add a dedicated CSV source (`synthetic_sourcing`) and validation mappings for all five entities — configuration only, no new connector type or migration. The source is loaded in isolation from `erp_master_data`. |
+| FLAG-4 | SDD skill default path (`reports/docs/specs/`) vs repository phase layout. | **Resolved:** keep the phase layout `reports/docs/phases/m4/001-data-foundation/`. |
 
 No conflict was found with INV-003, INV-006, INV-009, INV-010, INV-014, INV-017, or NFR-DAT-05.
 
@@ -313,6 +313,6 @@ No conflict was found with INV-003, INV-006, INV-009, INV-010, INV-014, INV-017,
 ## 14. Approval
 
 **Feature scope:** Accepted in the M4 decision record (D-01, approved 2026-12-14).  
-**Feature SDD:** DRAFT — awaiting project-owner review, including resolution of §13.  
-**Feature plan and tasks:** Not yet produced.  
-**Implementation authorization:** Not granted.
+**Feature SDD:** Approved — 2026-12-14 by the project owner, with FLAG-1–4 resolved per §13.  
+**Feature plan and tasks:** Approved — 2026-12-14 by the project owner; see [`plan.md`](plan.md) and [`tasks.md`](tasks.md).  
+**Implementation authorization:** Not granted — awaiting explicit execution authorization.

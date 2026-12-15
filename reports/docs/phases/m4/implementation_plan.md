@@ -253,7 +253,7 @@ Yes. The dataset design — volume, supplier count, injection rate, anomaly cate
 
 - A synthetic dataset generator is added to `data/synthetic/`.
 - The dataset is ingested through the existing M2 CSV connector and worker pipeline.
-- A data suitability assessment document is produced as part of `004-ml-evaluation` SDD, covering each of the three candidate use cases.
+- A data suitability assessment document is produced as part of `001-data-foundation` SDD, covering each of the three candidate use cases. (Corrected 2026-12-14: the assessment must precede the D-04 gate, so it cannot be produced inside the gated `004` package.)
 - All synthetic data is labeled with a distinguishing source identifier (e.g., `SOURCE_ID = "synthetic-m4-reference"`).
 - The dataset is not committed to Git if it is large; a DVC pointer is used only if D-06 is approved. Otherwise, generation parameters and instructions are committed; the generated files are gitignored.
 
