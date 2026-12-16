@@ -73,10 +73,11 @@ def test_load_committed_sources_yaml() -> None:
     assert sources_path.is_file()
 
     registry = load_sources_config(sources_path)
-    assert len(registry) == 3
+    assert len(registry) == 4
     assert "supplier_file" in registry
     assert "legacy_requisitions" in registry
     assert "erp_master_data" in registry
+    assert "synthetic_sourcing" in registry
 
     csv_def = registry.get("supplier_file")
     assert csv_def.connector_type == ConnectorType.CSV
@@ -92,6 +93,18 @@ def test_load_committed_sources_yaml() -> None:
     assert rest_def.connector_type == ConnectorType.REST
     assert len(rest_def.authoritative_entities) == 5
     assert rest_def.secret_refs["token"] == "SOURCING_ERP_API_TOKEN"
+
+    synthetic_def = registry.get("synthetic_sourcing")
+    assert synthetic_def.connector_type == ConnectorType.CSV
+    assert synthetic_def.authoritative_entities == [
+        "supplier",
+        "requisition",
+        "quote",
+        "purchase_order",
+        "delivery",
+    ]
+    assert synthetic_def.external_id_field == "record_id"
+    assert synthetic_def.source_timestamp_field == "source_timestamp"
 
 
 def test_load_sources_missing_file(tmp_path: Path) -> None:

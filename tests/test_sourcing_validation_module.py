@@ -85,7 +85,7 @@ def test_health_reports_validation_facets_without_diagnostics(
     assert health["status"] == "ok"
     assert health["source_configuration"] == "ok"
     assert health["validation"] == "ok"
-    assert health["sources"] == 3
+    assert health["sources"] == 4
     assert health["ruleset_version"] == RULESET_VERSION
     assert "validation_diagnostic" not in health
     assert "diagnostic" not in health
