@@ -6,7 +6,7 @@
 **Previous phase:** M3 — Business Intelligence (signed off 2026-12-12)  
 **Decision baseline:** M4-D01 through M4-D06 approved (Batch 1–3, 2026-12-14); the per-use-case D-04 outcome remains pending the `001` suitability assessment  
 **SDD baseline:** Packages `001`–`005` approved (spec, plan, tasks) as of 2026-12-15; `006` is closed and folded into `003`  
-**Execution authorization:** Not granted — explicit project-owner authorization is required before Stage 0 begins
+**Execution authorization:** Stage 0 authorized 2026-12-15; Stages 1-7 not authorized
 
 ---
 
@@ -193,7 +193,7 @@ None. Baseline inspection is sufficient.
 
 **Gate Status**
 
-**Not started** — evidence pending in [`verification/stage_0_verification.md`](verification/stage_0_verification.md).
+**Passed ✅ (2026-12-15)** — evidence in [`verification/stage_0_verification.md`](verification/stage_0_verification.md). Stage 1 unblocked, subject to explicit authorization.
 
 ---
 
@@ -556,7 +556,7 @@ None. Reconciliation and sign-off stage.
 
 | Stage | Name | Primary deliverable | ADRs | Gate | Status |
 |---|---|---|---|---|---|
-| 0 | Pre-Implementation Verification & Dependency Check | Verified baseline, tooling, database, SDDs, decisions, and authorization | — | Baseline and approvals verified with no blockers | **Not started** |
+| 0 | Pre-Implementation Verification & Dependency Check | Verified baseline, tooling, database, SDDs, decisions, and authorization | — | Baseline and approvals verified with no blockers | **Passed (2026-12-15)** |
 | 1 | Synthetic Data Foundation & Suitability Assessment (`001`) | Generator, manifest, synthetic source, ingestion evidence, suitability assessment | 002 | Deterministic dataset, manifest parity, edge cases, assessment filed | **Not started** |
 | 2 | Deterministic Baseline Engine (`002`) | Threshold catalog, pure anomaly package, three-use-case classifier | 002, 009 | Catalog, window, fallback, threshold, severity, and zero-SD evidence | **Not started** |
 | 3 | Anomaly Persistence, Detection Job & Signal API (`003`, includes `006`) | Migration `0009`, store, handler, submission, read API, view, grants | 002, 003, 005, 010 | Reversible migration, snapshot/idempotency, worker, view/API, permissions | **Not started** |
@@ -569,7 +569,7 @@ None. Reconciliation and sign-off stage.
 
 | Stage | Status | Verification record | Notes |
 |---|---|---|---|
-| 0 | Not started | `verification/stage_0_verification.md` (pending) | Requires approved Execution Plan and explicit M4 authorization |
+| 0 | Passed (2026-12-15) | `verification/stage_0_verification.md` | Baseline, 1137 tests, PostgreSQL `0008`, approvals verified; no findings blocking Stage 1 |
 | 1 | Not started | `verification/001_data_foundation_verification.md` (pending) | Assessment is the D-04 input; it does not authorize ML |
 | 2 | Not started | `verification/002_deterministic_baselines_verification.md` (pending) | Pure capability; no persistence or runtime wiring |
 | 3 | Not started | `verification/003_anomaly_persistence_verification.md` (pending) | Includes the folded `006` API/view surface |
@@ -579,4 +579,4 @@ None. Reconciliation and sign-off stage.
 | 7 | Not started | `verification/stage_7_verification.md` (pending) | Final gate; no subsequent phase begins before sign-off |
 
 **Execution Plan status:** Approved — project-owner approval 2026-12-15.  
-**Execution authorization:** Not granted — explicit project-owner authorization is required before Stage 0 begins.
+**Execution authorization:** Stage 0 authorized 2026-12-15 and completed; Stages 1-7 not authorized.
