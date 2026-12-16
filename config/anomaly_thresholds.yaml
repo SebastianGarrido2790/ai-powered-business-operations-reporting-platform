@@ -1,0 +1,25 @@
+version: 1
+catalog_version: "1.0.0"
+
+# Sourcing-owned deterministic anomaly thresholds (M4-D02/D-02.1).
+# The loader validates the whole file atomically: every use case must appear
+# exactly once with a positive decimal-string multiplier, a positive integer
+# minimum sample count, and a supported fallback.
+#
+#   use_case:         price_deviation | lead_time | response_time
+#   multiplier:       positive decimal string (no floats or booleans)
+#   minimum_samples:  positive integer
+#   fallback:         category_then_insufficient
+thresholds:
+  - use_case: price_deviation
+    multiplier: "2.5"
+    minimum_samples: 20
+    fallback: category_then_insufficient
+  - use_case: lead_time
+    multiplier: "2.5"
+    minimum_samples: 20
+    fallback: category_then_insufficient
+  - use_case: response_time
+    multiplier: "2.5"
+    minimum_samples: 20
+    fallback: category_then_insufficient
