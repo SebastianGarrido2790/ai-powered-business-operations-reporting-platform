@@ -6,7 +6,7 @@
 **Previous phase:** M3 — Business Intelligence (signed off 2026-12-12)  
 **Decision baseline:** M4-D01 through M4-D06 approved (Batch 1–3, 2026-12-14); the per-use-case D-04 outcome remains pending the `001` suitability assessment  
 **SDD baseline:** Packages `001`–`005` approved (spec, plan, tasks) as of 2026-12-15; `006` is closed and folded into `003`  
-**Execution authorization:** Stage 0 authorized 2026-12-15; Stages 1-7 not authorized
+**Execution authorization:** Stages 0-1 authorized (Stage 0 2026-12-15; Stage 1 2026-12-15); Stages 2-7 not authorized
 
 ---
 
@@ -235,7 +235,7 @@ None beyond SDD `001`'s determinism, parameter-hash, partial-write, malformed-co
 
 **Gate Status**
 
-**Not started** — evidence pending in [`verification/001_data_foundation_verification.md`](verification/001_data_foundation_verification.md).
+**Passed ✅ (2026-12-16)** — evidence in [`verification/001_data_foundation_verification.md`](verification/001_data_foundation_verification.md). Stage 2 unblocked, subject to explicit authorization.
 
 ---
 
