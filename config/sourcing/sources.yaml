@@ -41,3 +41,15 @@ sources:
       timeout_seconds: 10
     secret_refs:
       token: SOURCING_ERP_API_TOKEN
+
+  # M4 synthetic history (SDD 001, FLAG-3). Loaded in isolation from
+  # erp_master_data; one CSV per entity, submitted with matching entity_types.
+  - source_id: synthetic_sourcing
+    connector_type: csv
+    authoritative_entities: [supplier, requisition, quote, purchase_order, delivery]
+    external_id_field: record_id
+    source_timestamp_field: source_timestamp
+    options:
+      encoding: utf-8
+      delimiter: ","
+      has_header: true

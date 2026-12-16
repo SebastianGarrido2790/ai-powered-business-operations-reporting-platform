@@ -1,0 +1,1832 @@
+{
+  "anomalies": [
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0013",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0016",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-08",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0029",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-02",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0031",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0033",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0042",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-08",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0062",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0079",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0084",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0131",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0134",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0157",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0192",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-08",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0194",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-08",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0216",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-07",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0221",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0226",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0236",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0237",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0249",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-12",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0292",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-07",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0295",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-08",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0296",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0302",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0326",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0336",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0344",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-08",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0348",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-11",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0352",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0354",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-02",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0360",
+      "magnitude": "subtle",
+      "metric": "delay_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0381",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0415",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-07",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "delivery",
+      "key": "SYN-DLV-0436",
+      "magnitude": "strong",
+      "metric": "delay_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "lead_time"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0010",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0012",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0069",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0074",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0096",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-12",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0103",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0110",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0116",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0150",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0166",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-11",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0169",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0203",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0222",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0223",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0261",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0269",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-02",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0294",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0304",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-07",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0339",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0359",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-11",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0360",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-11",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0365",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0369",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0373",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0386",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0397",
+      "magnitude": "subtle",
+      "metric": "price_ratio",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0419",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "purchase_order",
+      "key": "SYN-PO-0423",
+      "magnitude": "strong",
+      "metric": "price_ratio",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-07",
+      "use_case": "price_deviation"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0006",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-02",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0016",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0028",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-11",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0043",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0047",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0057",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0068",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0098",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0112",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0123",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0148",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0167",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-02",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0177",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0188",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0210",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0213",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0222",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0225",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-11",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0233",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-02",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0234",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-02",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0249",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-07",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0254",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0260",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0274",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0312",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0319",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0336",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0358",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0368",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0374",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-05",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0382",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0415",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0420",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-11",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0431",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0433",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0459",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-02",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0465",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0467",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0480",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0490",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-01",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0496",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0497",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-03",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0514",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-10",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0531",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0532",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "LOW",
+      "supplier_code": "SYN-SUP-04",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0540",
+      "magnitude": "strong",
+      "metric": "response_days",
+      "severity": "MEDIUM",
+      "supplier_code": "SYN-SUP-06",
+      "use_case": "response_time"
+    },
+    {
+      "entity": "quote",
+      "key": "SYN-QTN-0571",
+      "magnitude": "subtle",
+      "metric": "response_days",
+      "severity": "HIGH",
+      "supplier_code": "SYN-SUP-07",
+      "use_case": "response_time"
+    }
+  ],
+  "counts": {
+    "delivery": 448,
+    "purchase_order": 430,
+    "quote": 582,
+    "requisition": 430,
+    "supplier": 12
+  },
+  "dataset_id": "synthetic-m4-reference",
+  "edge_cases": {
+    "cancelled_pos": [
+      "SYN-PO-0007"
+    ],
+    "inactive_suppliers": [
+      "SYN-SUP-05"
+    ],
+    "insufficient_data": [
+      {
+        "reason": "no eligible records in the dataset",
+        "supplier_code": "SYN-SUP-08",
+        "use_case": "price_deviation"
+      },
+      {
+        "reason": "no eligible records in the dataset",
+        "supplier_code": "SYN-SUP-08",
+        "use_case": "response_time"
+      }
+    ],
+    "missing_dates": [
+      {
+        "entity": "delivery",
+        "field": "delivered_on",
+        "key": "SYN-DLV-0041"
+      },
+      {
+        "entity": "delivery",
+        "field": "delivered_on",
+        "key": "SYN-DLV-0123"
+      },
+      {
+        "entity": "delivery",
+        "field": "delivered_on",
+        "key": "SYN-DLV-0164"
+      },
+      {
+        "entity": "delivery",
+        "field": "delivered_on",
+        "key": "SYN-DLV-0205"
+      },
+      {
+        "entity": "delivery",
+        "field": "delivered_on",
+        "key": "SYN-DLV-0246"
+      },
+      {
+        "entity": "delivery",
+        "field": "delivered_on",
+        "key": "SYN-DLV-0287"
+      },
+      {
+        "entity": "delivery",
+        "field": "delivered_on",
+        "key": "SYN-DLV-0328"
+      },
+      {
+        "entity": "delivery",
+        "field": "delivered_on",
+        "key": "SYN-DLV-0369"
+      },
+      {
+        "entity": "delivery",
+        "field": "delivered_on",
+        "key": "SYN-DLV-0410"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0032"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0064"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0096"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0128"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0160"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0192"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0224"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0256"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0288"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0320"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0352"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0384"
+      },
+      {
+        "entity": "purchase_order",
+        "field": "committed_delivery_date",
+        "key": "SYN-PO-0416"
+      }
+    ],
+    "partial_deliveries": [
+      {
+        "deliveries": [
+          "SYN-DLV-0019",
+          "SYN-DLV-0020"
+        ],
+        "purchase_order": "SYN-PO-0020"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0040",
+          "SYN-DLV-0041"
+        ],
+        "purchase_order": "SYN-PO-0040"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0061",
+          "SYN-DLV-0062"
+        ],
+        "purchase_order": "SYN-PO-0060"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0082",
+          "SYN-DLV-0083"
+        ],
+        "purchase_order": "SYN-PO-0080"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0103",
+          "SYN-DLV-0104"
+        ],
+        "purchase_order": "SYN-PO-0100"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0124",
+          "SYN-DLV-0125"
+        ],
+        "purchase_order": "SYN-PO-0120"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0145",
+          "SYN-DLV-0146"
+        ],
+        "purchase_order": "SYN-PO-0140"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0186",
+          "SYN-DLV-0187"
+        ],
+        "purchase_order": "SYN-PO-0180"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0207",
+          "SYN-DLV-0208"
+        ],
+        "purchase_order": "SYN-PO-0200"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0228",
+          "SYN-DLV-0229"
+        ],
+        "purchase_order": "SYN-PO-0220"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0249",
+          "SYN-DLV-0250"
+        ],
+        "purchase_order": "SYN-PO-0240"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0270",
+          "SYN-DLV-0271"
+        ],
+        "purchase_order": "SYN-PO-0260"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0291",
+          "SYN-DLV-0292"
+        ],
+        "purchase_order": "SYN-PO-0280"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0312",
+          "SYN-DLV-0313"
+        ],
+        "purchase_order": "SYN-PO-0300"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0353",
+          "SYN-DLV-0354"
+        ],
+        "purchase_order": "SYN-PO-0340"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0374",
+          "SYN-DLV-0375"
+        ],
+        "purchase_order": "SYN-PO-0360"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0395",
+          "SYN-DLV-0396"
+        ],
+        "purchase_order": "SYN-PO-0380"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0416",
+          "SYN-DLV-0417"
+        ],
+        "purchase_order": "SYN-PO-0400"
+      },
+      {
+        "deliveries": [
+          "SYN-DLV-0437",
+          "SYN-DLV-0438"
+        ],
+        "purchase_order": "SYN-PO-0420"
+      }
+    ],
+    "thin_suppliers": [
+      "SYN-SUP-09",
+      "SYN-SUP-12"
+    ],
+    "unlinked": [
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0013",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0017",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0018",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0041",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0042",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0043",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0066",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0067",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0089",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0090",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0113",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0114",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0115",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0137",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0138",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0139",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0161",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0162",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0185",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0186",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0187",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0210",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0211",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0233",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0234",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0257",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0258",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0259",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0271",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0282",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0283",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0305",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0306",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0329",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0330",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0331",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0354",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0355",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0377",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0378",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0401",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0402",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0403",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0424",
+        "reason": "no linked quote"
+      },
+      {
+        "entity": "requisition",
+        "key": "SYN-REQ-0425",
+        "reason": "no linked quote"
+      }
+    ]
+  },
+  "parameters": {
+    "anomaly_rate": 0.08,
+    "category_distribution": {
+      "COMPONENTS": 5,
+      "LOGISTICS": 3,
+      "SERVICES": 4
+    },
+    "currencies": {
+      "EUR": 0.15,
+      "USD": 0.85
+    },
+    "cutoff": "2026-11-30T23:59:00Z",
+    "horizon_months": 18,
+    "inactive_supplier": "SYN-SUP-05",
+    "no_quote_supplier": "SYN-SUP-08",
+    "period_end": "2026-11",
+    "period_start": "2025-06",
+    "seed": 20261214,
+    "severity_mix": {
+      "HIGH": 0.2,
+      "LOW": 0.3,
+      "MEDIUM": 0.5
+    },
+    "supplier_count": 12,
+    "thin_suppliers": [
+      "SYN-SUP-09",
+      "SYN-SUP-12"
+    ],
+    "volume_bands": {
+      "delivery": [
+        400,
+        500
+      ],
+      "purchase_order": [
+        390,
+        480
+      ],
+      "quote": [
+        520,
+        660
+      ],
+      "requisition": [
+        400,
+        500
+      ],
+      "supplier": [
+        12,
+        12
+      ]
+    }
+  },
+  "parameters_hash": "sha256:8fe19f9483bc101b45066011756619c0ab8c2cca1c44e05ccbb980b45174ef50",
+  "schema_version": "1.0.0",
+  "source_id": "synthetic_sourcing",
+  "synthetic_prefix": "SYN-",
+  "use_cases": {
+    "lead_time": {
+      "anomalies": 34,
+      "anomaly_mean": 16.852941,
+      "candidates": 448,
+      "eligible": 426,
+      "magnitude": {
+        "strong": 17,
+        "subtle": 17
+      },
+      "missing": 22,
+      "missing_rate": 0.049107,
+      "normal_mean": 1.890306,
+      "normal_sd": 1.74183,
+      "per_category": {
+        "COMPONENTS": {
+          "eligible": 205,
+          "eligible_last_12_months": 145
+        },
+        "LOGISTICS": {
+          "eligible": 91,
+          "eligible_last_12_months": 63
+        },
+        "SERVICES": {
+          "eligible": 130,
+          "eligible_last_12_months": 92
+        }
+      },
+      "per_supplier": {
+        "SYN-SUP-01": {
+          "anomalies": 4,
+          "eligible": 42,
+          "eligible_last_12_months": 31
+        },
+        "SYN-SUP-02": {
+          "anomalies": 2,
+          "eligible": 44,
+          "eligible_last_12_months": 31
+        },
+        "SYN-SUP-03": {
+          "anomalies": 5,
+          "eligible": 40,
+          "eligible_last_12_months": 29
+        },
+        "SYN-SUP-04": {
+          "anomalies": 4,
+          "eligible": 39,
+          "eligible_last_12_months": 27
+        },
+        "SYN-SUP-05": {
+          "anomalies": 3,
+          "eligible": 40,
+          "eligible_last_12_months": 27
+        },
+        "SYN-SUP-06": {
+          "anomalies": 3,
+          "eligible": 43,
+          "eligible_last_12_months": 30
+        },
+        "SYN-SUP-07": {
+          "anomalies": 3,
+          "eligible": 40,
+          "eligible_last_12_months": 29
+        },
+        "SYN-SUP-08": {
+          "anomalies": 6,
+          "eligible": 41,
+          "eligible_last_12_months": 29
+        },
+        "SYN-SUP-09": {
+          "anomalies": 0,
+          "eligible": 6,
+          "eligible_last_12_months": 4
+        },
+        "SYN-SUP-10": {
+          "anomalies": 2,
+          "eligible": 45,
+          "eligible_last_12_months": 30
+        },
+        "SYN-SUP-11": {
+          "anomalies": 1,
+          "eligible": 41,
+          "eligible_last_12_months": 29
+        },
+        "SYN-SUP-12": {
+          "anomalies": 1,
+          "eligible": 5,
+          "eligible_last_12_months": 4
+        }
+      },
+      "rate": 0.079812,
+      "separability_ratio": 8.59018,
+      "severity": {
+        "HIGH": 7,
+        "LOW": 10,
+        "MEDIUM": 17
+      },
+      "variability": 0.921454
+    },
+    "price_deviation": {
+      "anomalies": 28,
+      "anomaly_mean": 1.122157,
+      "candidates": 429,
+      "eligible": 384,
+      "magnitude": {
+        "strong": 14,
+        "subtle": 14
+      },
+      "missing": 45,
+      "missing_rate": 0.104895,
+      "normal_mean": 1.00049,
+      "normal_sd": 0.00835,
+      "per_category": {
+        "COMPONENTS": {
+          "eligible": 206,
+          "eligible_last_12_months": 137
+        },
+        "LOGISTICS": {
+          "eligible": 90,
+          "eligible_last_12_months": 60
+        },
+        "SERVICES": {
+          "eligible": 88,
+          "eligible_last_12_months": 60
+        }
+      },
+      "per_supplier": {
+        "SYN-SUP-01": {
+          "anomalies": 4,
+          "eligible": 42,
+          "eligible_last_12_months": 28
+        },
+        "SYN-SUP-02": {
+          "anomalies": 1,
+          "eligible": 42,
+          "eligible_last_12_months": 28
+        },
+        "SYN-SUP-03": {
+          "anomalies": 6,
+          "eligible": 40,
+          "eligible_last_12_months": 27
+        },
+        "SYN-SUP-04": {
+          "anomalies": 1,
+          "eligible": 42,
+          "eligible_last_12_months": 28
+        },
+        "SYN-SUP-05": {
+          "anomalies": 2,
+          "eligible": 40,
+          "eligible_last_12_months": 26
+        },
+        "SYN-SUP-06": {
+          "anomalies": 5,
+          "eligible": 41,
+          "eligible_last_12_months": 28
+        },
+        "SYN-SUP-07": {
+          "anomalies": 2,
+          "eligible": 41,
+          "eligible_last_12_months": 28
+        },
+        "SYN-SUP-09": {
+          "anomalies": 0,
+          "eligible": 6,
+          "eligible_last_12_months": 4
+        },
+        "SYN-SUP-10": {
+          "anomalies": 3,
+          "eligible": 42,
+          "eligible_last_12_months": 28
+        },
+        "SYN-SUP-11": {
+          "anomalies": 3,
+          "eligible": 42,
+          "eligible_last_12_months": 28
+        },
+        "SYN-SUP-12": {
+          "anomalies": 1,
+          "eligible": 6,
+          "eligible_last_12_months": 4
+        }
+      },
+      "rate": 0.072917,
+      "separability_ratio": 14.570201,
+      "severity": {
+        "HIGH": 6,
+        "LOW": 8,
+        "MEDIUM": 14
+      },
+      "variability": 0.008346
+    },
+    "response_time": {
+      "anomalies": 47,
+      "anomaly_mean": 16.87234,
+      "candidates": 582,
+      "eligible": 582,
+      "magnitude": {
+        "strong": 24,
+        "subtle": 23
+      },
+      "missing": 0,
+      "missing_rate": 0.0,
+      "normal_mean": 4.166355,
+      "normal_sd": 2.274346,
+      "per_category": {
+        "COMPONENTS": {
+          "eligible": 308,
+          "eligible_last_12_months": 204
+        },
+        "LOGISTICS": {
+          "eligible": 144,
+          "eligible_last_12_months": 96
+        },
+        "SERVICES": {
+          "eligible": 130,
+          "eligible_last_12_months": 88
+        }
+      },
+      "per_supplier": {
+        "SYN-SUP-01": {
+          "anomalies": 5,
+          "eligible": 60,
+          "eligible_last_12_months": 40
+        },
+        "SYN-SUP-02": {
+          "anomalies": 5,
+          "eligible": 60,
+          "eligible_last_12_months": 40
+        },
+        "SYN-SUP-03": {
+          "anomalies": 3,
+          "eligible": 59,
+          "eligible_last_12_months": 39
+        },
+        "SYN-SUP-04": {
+          "anomalies": 10,
+          "eligible": 66,
+          "eligible_last_12_months": 44
+        },
+        "SYN-SUP-05": {
+          "anomalies": 6,
+          "eligible": 63,
+          "eligible_last_12_months": 41
+        },
+        "SYN-SUP-06": {
+          "anomalies": 3,
+          "eligible": 65,
+          "eligible_last_12_months": 44
+        },
+        "SYN-SUP-07": {
+          "anomalies": 2,
+          "eligible": 59,
+          "eligible_last_12_months": 40
+        },
+        "SYN-SUP-09": {
+          "anomalies": 0,
+          "eligible": 6,
+          "eligible_last_12_months": 4
+        },
+        "SYN-SUP-10": {
+          "anomalies": 10,
+          "eligible": 66,
+          "eligible_last_12_months": 44
+        },
+        "SYN-SUP-11": {
+          "anomalies": 3,
+          "eligible": 66,
+          "eligible_last_12_months": 44
+        },
+        "SYN-SUP-12": {
+          "anomalies": 0,
+          "eligible": 12,
+          "eligible_last_12_months": 8
+        }
+      },
+      "rate": 0.080756,
+      "separability_ratio": 5.586655,
+      "severity": {
+        "HIGH": 9,
+        "LOW": 14,
+        "MEDIUM": 24
+      },
+      "variability": 0.545884
+    }
+  }
+}
