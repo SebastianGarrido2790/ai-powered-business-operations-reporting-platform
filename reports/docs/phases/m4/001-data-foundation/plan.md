@@ -1,6 +1,6 @@
 # 001 — Historical Synthetic Dataset & Data Suitability Assessment: Plan
 
-**Status:** Approved — feature plan approved by the project owner 2026-12-14; implementation not yet authorized  
+**Status:** Approved - feature plan approved by the project owner 2026-12-14; implemented for M4 Stage 1 on 2026-12-16  
 **Parent:** [`spec.md`](spec.md) (approved 2026-12-14)  
 **Phase stage:** Stage 1 per [`../implementation_plan.md`](../implementation_plan.md) §7  
 **Governing decisions:** M4-D01 (approved — Batch 1); D-02/D-02.1 define the downstream consumer  
@@ -79,13 +79,20 @@ Add one source to `sources.yaml`:
 |---|---|
 | `suppliers.csv` | `record_id, source_timestamp, data_origin, name, country, category` |
 | `requisitions.csv` | `record_id, source_timestamp, data_origin, requisition_no, supplier_code, requested_on, needed_by, status` |
-| `quotes.csv` | `record_id, source_timestamp, data_origin, quote_no, requisition_no, supplier_code, quoted_on, amount, currency, valid_until, lead_time_days` |
+| `quotes.csv` | `record_id, source_timestamp, data_origin, quote_no, requisition_no, supplier_code, quoted_on, amount, currency, valid_until` |
 | `purchase_orders.csv` | `record_id, source_timestamp, data_origin, po_number, requisition_no, supplier_code, ordered_on, committed_delivery_date, amount, currency, status` |
 | `deliveries.csv` | `record_id, source_timestamp, data_origin, delivery_no, po_number, delivered_on, quantity, unit` |
 
 - All supplier codes are `SYN-`-prefixed and all rows carry `data_origin=synthetic`; the durable synthetic marker is the `synthetic_sourcing` origin plus the prefix (NFR-DAT-05).
 - Absent optional values are emitted as empty cells and normalize to `NULL`, never to a fabricated default.
 - Money is emitted as exact decimal strings (`18,4` scale) with an ISO currency; no conversion.
+- The quote `lead_time_days` attribute is deliberately **not** emitted (decision
+  2026-12-16). The structural validator accepts only true integers for that
+  target (SDD 004 §5 / M2-D05, `tests/test_sourcing_normalization.py`), and CSV
+  cells are strings, so mapping it would quarantine every quote row. The three
+  M4 use cases derive lead time from delivery committed-vs-delivered dates, so
+  the quoted lead time is left `NULL` in curated synthetic rows. No production
+  code, connector, or required-field change is introduced.
 
 ### 1.6 Manifest contract
 

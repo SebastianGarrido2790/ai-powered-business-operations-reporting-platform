@@ -1,7 +1,7 @@
 # 001 — Historical Synthetic Dataset & Data Suitability Assessment
 
 **Phase:** M4 — Predictive Analytics & Anomaly Detection  
-**Status:** Approved — feature specification approved by the project owner 2026-12-14; implementation not yet authorized  
+**Status:** Approved — feature specification approved by the project owner 2026-12-14; implemented for M4 Stage 1 on 2026-12-16  
 **Parent decision record:** [`../implementation_plan.md`](../implementation_plan.md)  
 **Governing decisions:** D-01 (approved — Batch 1), with D-02 (threshold/fallback semantics) as the downstream consumer  
 **Governing requirements:** PRD §8.4 (ML introduction gate), PRD NFR-DAT-05 (synthetic distinguishability), Roadmap §3 M4 (historical data suitability)  
@@ -126,6 +126,14 @@ The dataset must populate the attributes already held by the curated entities; n
 | Delivery | delivery number, PO reference, delivered date, quantity, unit | Lead-time deviation input |
 
 Relationships are supplier → requisition/quote/PO → delivery. Entities that cannot be linked for a documented edge case remain unlinked and are recorded in the manifest.
+
+> **Decision (2026-12-16):** the synthetic CSV source does not populate quote
+> `lead_time_days`. The validator intentionally accepts only true integers for
+> that canonical target and CSV cells are strings; mapping it would quarantine
+> every quote row. The M4 use cases derive lead time from delivery
+> committed-vs-delivered dates, so the curated quoted lead time is `NULL`. No
+> production code, connector, or required-field change is made. See
+> `plan.md` §1.5.
 
 ### 4.2 Volume and composition
 
@@ -315,4 +323,4 @@ No conflict was found with INV-003, INV-006, INV-009, INV-010, INV-014, INV-017,
 **Feature scope:** Accepted in the M4 decision record (D-01, approved 2026-12-14).  
 **Feature SDD:** Approved — 2026-12-14 by the project owner, with FLAG-1–4 resolved per §13.  
 **Feature plan and tasks:** Approved — 2026-12-14 by the project owner; see [`plan.md`](plan.md) and [`tasks.md`](tasks.md).  
-**Implementation authorization:** Not granted — awaiting explicit execution authorization.
+**Implementation authorization:** Granted 2026-12-15; implemented in M4 Stage 1 on 2026-12-16 (see `execution_plan.md` Stage 1 gate).
