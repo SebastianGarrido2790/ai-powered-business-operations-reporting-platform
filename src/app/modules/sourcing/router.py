@@ -19,6 +19,7 @@ from app.core.registry import BusinessModuleContract
 from app.core.security import require_permission
 from app.core.security.dependencies import get_current_identity
 from app.modules.sourcing.api.analytics_routes import build_analytics_router
+from app.modules.sourcing.api.anomaly_routes import build_anomaly_router
 from app.modules.sourcing.api.dependencies import services_dependency
 from app.modules.sourcing.api.entity_routes import build_entity_router
 from app.modules.sourcing.api.errors import submission_http_error
@@ -96,6 +97,7 @@ def create_router(module: BusinessModuleContract) -> APIRouter:
     router.include_router(build_issue_router(get_services))
     router.include_router(build_entity_router(get_services))
     router.include_router(build_analytics_router(get_services))
+    router.include_router(build_anomaly_router(get_services))
     router.include_router(build_reporting_router(get_services))
 
     @router.get(

@@ -20,6 +20,11 @@ from app.modules.sourcing.analytics.submission import (
     AnalyticsRefreshJobStore,
     AnalyticsRefreshSubmissionService,
 )
+from app.modules.sourcing.anomaly_runtime.read_store import AnomalyReadStore
+from app.modules.sourcing.anomaly_runtime.submission import (
+    AnomalyDetectionJobStore,
+    AnomalyDetectionSubmissionService,
+)
 from app.modules.sourcing.config.sources import SecretResolver, SourceDefinition, SourceRegistry
 from app.modules.sourcing.ingestion.submission import (
     JobSubmissionStore,
@@ -77,6 +82,8 @@ class SourcingServices:
         report_submission_service: ReportSubmissionService | None = None,
         publication_service: PublicationService | None = None,
         report_projection_service: ReportProjectionService | None = None,
+        anomaly_read_store: AnomalyReadStore | None = None,
+        anomaly_detection_submission_service: AnomalyDetectionSubmissionService | None = None,
     ) -> None:
         self.engine = engine
         self.job_store: JobSubmissionStore = job_store or JobStore(engine)
@@ -114,3 +121,8 @@ class SourcingServices:
             run_store=self.report_run_store,
         )
         self.report_projection_service = report_projection_service or ReportProjectionService()
+        self.anomaly_read_store = anomaly_read_store or AnomalyReadStore(engine)
+        self.anomaly_detection_submission_service = (
+            anomaly_detection_submission_service
+            or AnomalyDetectionSubmissionService(cast(AnomalyDetectionJobStore, self.job_store))
+        )

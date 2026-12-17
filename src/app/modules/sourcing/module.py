@@ -397,6 +397,21 @@ class SourcingModuleContract(BusinessModuleContract):
             owner=self.manifest.id,
         )
 
+        from app.modules.sourcing.anomaly_runtime import (
+            AnomalyDetectionHandler,
+            PostgresAnomalyStore,
+        )
+
+        anomaly_handler = AnomalyDetectionHandler(
+            store=PostgresAnomalyStore(runtime.engine),
+            read_inputs=lambda: read_curated_inputs(runtime.engine),
+        )
+        dispatcher.register(
+            "sourcing.anomaly_detection",
+            anomaly_handler,
+            owner=self.manifest.id,
+        )
+
         from app.modules.sourcing.reporting import (
             ReportGenerationHandler,
             ReportRunStore,
