@@ -98,7 +98,7 @@ Only the approved feature set is executable work. `006-anomaly-api-surface` is n
 |---|---|---|---|---|---|
 | `001-data-foundation` | Historical synthetic dataset and data suitability assessment | `m4/001-data-foundation/` | 1 | M2 curated entities and M3 ingestion | Approved; not implemented |
 | `002-deterministic-baselines` | Deterministic anomaly baselines for price, lead-time, and response-time deviation | `m4/002-deterministic-baselines/` | 2 | `001`; M3 KPI engine semantics | Approved; not implemented |
-| `003-anomaly-persistence` | Anomaly result schema, detection job, read API, and analytical view | `m4/003-anomaly-persistence/` | 3 | `002` | Approved; not implemented |
+| `003-anomaly-persistence` | Anomaly result schema, detection job, read API, and analytical view | `m4/003-anomaly-persistence/` | 3 | `002` | Implemented (Stage 3) |
 | `004-ml-evaluation` | Offline Isolation Forest evaluation against deterministic baselines | `m4/004-ml-evaluation/` | 4 | `001`, `002`, recorded D-04 decision; `005` canonical `params.yaml` contract | Approved; conditional |
 | `005-ml-reproducibility` | Canonical hyperparameters and opt-in local MLflow tracking | `m4/005-ml-reproducibility/` | 4 (Task 1.1) and 5 (Task 1.2+) | Stage 4 activation (at least one approved result envelope); Stage 4 executes Task 1.1 `params.yaml` as a prerequisite | Approved; conditional |
 | `006-anomaly-api-surface` | Anomaly signals through the existing API pattern and analytical views | Folded into `003` | 3 | `003` | **Closed — folded into `003`; no separate SDD** |
@@ -321,7 +321,7 @@ None beyond SDD `003`'s migration round-trip, BI-role isolation, concurrent-writ
 
 **Gate Status**
 
-**Not started** — evidence pending in [`verification/003_anomaly_persistence_verification.md`](verification/003_anomaly_persistence_verification.md).
+**Passed ✅ (2026-12-17)** — evidence in [`verification/003_anomaly_persistence_verification.md`](verification/003_anomaly_persistence_verification.md). Stage 4 remains conditional on the recorded D-04 decision and evaluability preflight.
 
 ---
 
@@ -559,7 +559,7 @@ None. Reconciliation and sign-off stage.
 | 0 | Pre-Implementation Verification & Dependency Check | Verified baseline, tooling, database, SDDs, decisions, and authorization | — | Baseline and approvals verified with no blockers | **Passed (2026-12-15)** |
 | 1 | Synthetic Data Foundation & Suitability Assessment (`001`) | Generator, manifest, synthetic source, ingestion evidence, suitability assessment | 002 | Deterministic dataset, manifest parity, edge cases, assessment filed | **Not started** |
 | 2 | Deterministic Baseline Engine (`002`) | Threshold catalog, pure anomaly package, three-use-case classifier | 002, 009 | Catalog, window, fallback, threshold, severity, and zero-SD evidence | **Not started** |
-| 3 | Anomaly Persistence, Detection Job & Signal API (`003`, includes `006`) | Migration `0009`, store, handler, submission, read API, view, grants | 002, 003, 005, 010 | Reversible migration, snapshot/idempotency, worker, view/API, permissions | **Not started** |
+| 3 | Anomaly Persistence, Detection Job & Signal API (`003`, includes `006`) | Migration `0009`, store, handler, submission, read API, view, grants | 002, 003, 005, 010 | Reversible migration, snapshot/idempotency, worker, view/API, permissions | **Passed (2026-12-17)** |
 | 4 | D-04 Gate & ML Candidate Evaluation (`004`) — conditional | D-04 decision record; evaluation report with per-use-case verdicts and provenance, or closure | 002, 009, 012, 013 | Recorded gate; per-use-case verdicts and provenance plus canonical `params.yaml`, or documented closure | **Not started** |
 | 5 | ML Reproducibility & Tracking (`005`) — conditional | Local MLflow run record and complete metadata, or no-change closure | 002, 012, 014 | Complete local run and fail-closed tracking, or closure | **Not started** |
 | 6 | Integrated Acceptance & One-Time Falsification | End-to-end acceptance matrix and falsification evidence | — | Chain reconciles; mutation detected; restored run passes | **Not started** |
@@ -572,7 +572,7 @@ None. Reconciliation and sign-off stage.
 | 0 | Passed (2026-12-15) | `verification/stage_0_verification.md` | Baseline, 1137 tests, PostgreSQL `0008`, approvals verified; no findings blocking Stage 1 |
 | 1 | Not started | `verification/001_data_foundation_verification.md` (pending) | Assessment is the D-04 input; it does not authorize ML |
 | 2 | Not started | `verification/002_deterministic_baselines_verification.md` (pending) | Pure capability; no persistence or runtime wiring |
-| 3 | Not started | `verification/003_anomaly_persistence_verification.md` (pending) | Includes the folded `006` API/view surface |
+| 3 | Passed (2026-12-17) | `verification/003_anomaly_persistence_verification.md` | Includes the folded `006` API/view surface; no ML or exception-workflow scope |
 | 4 | Not started | `verification/004_ml_evaluation_verification.md` (pending) | Conditional on D-04 and evaluability; `005` Task 1.1 `params.yaml` precedes fitting |
 | 5 | Not started | `verification/005_ml_reproducibility_verification.md` (pending) | Conditional on a Stage 4 approved result envelope; DVC remains deferred |
 | 6 | Not started | `verification/stage_6_integrated_acceptance_verification.md` (pending) | Contains the single phase-level falsification |

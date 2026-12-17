@@ -1,7 +1,7 @@
 # 003 — Anomaly Persistence, Detection Job, and Signal API
 
 **Phase:** M4 — Predictive Analytics & Anomaly Detection  
-**Status:** Approved — feature specification approved by the project owner 2026-12-15; implementation not yet authorized  
+**Status:** Approved — feature specification approved by the project owner 2026-12-15; implemented for M4 Stage 3 on 2026-12-17  
 **Parent decision record:** [`../implementation_plan.md`](../implementation_plan.md)  
 **Governing decisions:** D-03 (approved — Batch 1); D-02/D-02.1 and SDD `002` (classification engine); D-01/SDD `001` (synthetic provenance where used)  
 **Governing requirements:** PRD FR-EXC-02, Roadmap §3 M4 ("signals integrated into operational monitoring"); INV-003, INV-006, INV-008, INV-009, INV-012, INV-014, INV-016, INV-017; ADR-002, ADR-010  
@@ -190,4 +190,4 @@ Nullable baseline fields follow the engine: absent when no baseline resolved; ze
 
 **Feature spec:** Approved — 2026-12-15 by the project owner.  
 **Feature plan and tasks:** Approved — 2026-12-15 by the project owner.  
-**Implementation authorization:** Not granted.
+**Implementation authorization:** Granted 2026-12-17; implemented in M4 Stage 3 on 2026-12-17 (see `execution_plan.md` Stage 3 gate).
