@@ -139,6 +139,8 @@ def test_module_manifest_and_routes_match_approved_surface(
         "/reports/{report_id}",
         "/reports/{report_id}/export",
         "/reports/{report_id}/validate",
+        "/anomaly-detections",
+        "/anomaly-signals",
     }
 
     health = configured_module.get_health_status()

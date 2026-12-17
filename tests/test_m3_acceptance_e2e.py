@@ -478,7 +478,7 @@ def test_bi_reader_isolation(m3: dict[str, Any]) -> None:
                 "SELECT viewname FROM pg_views WHERE schemaname='analytics_sourcing'",
             )
         ]
-        assert len(views) == 11, views
+        assert len(views) == 12, views
         with engine.connect() as conn:
             conn.execute(text("SET ROLE m3_bi_login"))
             for view in views:

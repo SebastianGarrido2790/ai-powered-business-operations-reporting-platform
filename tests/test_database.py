@@ -215,7 +215,7 @@ def test_alembic_upgrade_produces_expected_schema_state() -> None:
             "jobs",
             "module_registrations",
         ]
-        assert revision == "0008_report_validation_correlation"
+        assert revision == "0009_sourcing_anomaly_signals"
 
         # Repeatability: a clean re-upgrade must succeed without manual repair.
         command.downgrade(alembic_config, "base")
@@ -228,6 +228,6 @@ def test_alembic_upgrade_produces_expected_schema_state() -> None:
             "jobs",
             "module_registrations",
         ]
-        assert revision == "0008_report_validation_correlation"
+        assert revision == "0009_sourcing_anomaly_signals"
     finally:
         engine.dispose()

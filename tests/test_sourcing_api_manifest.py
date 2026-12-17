@@ -92,4 +92,6 @@ def test_router_declares_only_the_approved_routes() -> None:
         "/reports/{report_id}",
         "/reports/{report_id}/export",
         "/reports/{report_id}/validate",
+        "/anomaly-detections",
+        "/anomaly-signals",
     }
