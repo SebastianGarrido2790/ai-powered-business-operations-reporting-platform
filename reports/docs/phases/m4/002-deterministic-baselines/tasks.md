@@ -1,6 +1,6 @@
 # 002 — Deterministic Anomaly Baselines: Tasks
 
-**Status:** Approved — feature tasks approved by the project owner 2026-12-14; implementation not yet authorized  
+**Status:** Approved — feature tasks approved by the project owner 2026-12-14; implemented for M4 Stage 2 on 2026-12-16  
 **Parent:** [`spec.md`](spec.md) (approved 2026-12-14) · [`plan.md`](plan.md)  
 **Phase stage:** Stage 1 per [`../implementation_plan.md`](../implementation_plan.md) §7  
 **Governing decisions:** M4-D02, D-02.1; D-03 as downstream contract
@@ -206,4 +206,4 @@
 **Tasks:** Approved — 2026-12-14 by the project owner.  
 **Plan:** Approved — 2026-12-14 by the project owner.  
 **Spec:** Approved — 2026-12-14.  
-**Implementation authorization:** Not granted — awaiting explicit execution authorization.
+**Implementation authorization:** Granted 2026-12-16; implemented in M4 Stage 2 on 2026-12-16 (see `execution_plan.md` Stage 2 gate).

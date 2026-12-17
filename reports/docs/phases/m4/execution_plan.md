@@ -276,7 +276,7 @@ None beyond SDD `002`'s boundary, fallback, malformed-catalog, zero-SD, and stri
 
 **Gate Status**
 
-**Not started** — evidence pending in [`verification/002_deterministic_baselines_verification.md`](verification/002_deterministic_baselines_verification.md).
+**Passed (2026-12-16)** — evidence in [`verification/002_deterministic_baselines_verification.md`](verification/002_deterministic_baselines_verification.md). Stage 3 unblocked, subject to explicit authorization.
 
 ---
 

@@ -1,7 +1,7 @@
 # 002 — Deterministic Anomaly Baselines
 
 **Phase:** M4 — Predictive Analytics & Anomaly Detection  
-**Status:** Approved — feature specification approved by the project owner 2026-12-14; implementation not yet authorized  
+**Status:** Approved — feature specification approved by the project owner 2026-12-14; implemented for M4 Stage 2 on 2026-12-16  
 **Parent decision record:** [`../implementation_plan.md`](../implementation_plan.md)  
 **Governing decisions:** D-02 and D-02.1 (approved — Batch 1); D-03 (approved — Batch 1) defines the downstream signal contract  
 **Governing requirements:** PRD MVP-12, PRD FR-EXC-04, PRD §7.5; ADR-009; INV-003, INV-010, INV-014  
@@ -174,4 +174,4 @@ The detection period is a calendar month supplied with the candidate records. Th
 
 **Feature spec:** Approved — 2026-12-14 by the project owner.  
 **Feature plan and tasks:** Approved — 2026-12-14 by the project owner; see [`plan.md`](plan.md) and [`tasks.md`](tasks.md).  
-**Implementation authorization:** Not granted — awaiting explicit execution authorization.
+**Implementation authorization:** Granted 2026-12-16; implemented in M4 Stage 2 on 2026-12-16 (see `execution_plan.md` Stage 2 gate).

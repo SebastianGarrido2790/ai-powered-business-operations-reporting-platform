@@ -1,6 +1,6 @@
 # 002 — Deterministic Anomaly Baselines: Plan
 
-**Status:** Approved — feature plan approved by the project owner 2026-12-14; implementation not yet authorized  
+**Status:** Approved — feature plan approved by the project owner 2026-12-14; implemented for M4 Stage 2 on 2026-12-16  
 **Parent:** [`spec.md`](spec.md) (approved 2026-12-14)  
 **Phase stage:** Stage 1 per [`../implementation_plan.md`](../implementation_plan.md) §7  
 **Governing decisions:** M4-D02, D-02.1 (approved — Batch 1); M4-D03 (downstream contract)  
@@ -202,4 +202,4 @@ All tests are unit-level, standard-library plus existing pytest/pydantic tooling
 **Feature spec:** Approved — 2026-12-14 by the project owner.  
 **Feature plan:** Approved — 2026-12-14 by the project owner.  
 **Feature tasks:** Approved — 2026-12-14 by the project owner; see [`tasks.md`](tasks.md).  
-**Implementation authorization:** Not granted — awaiting explicit execution authorization.
+**Implementation authorization:** Granted 2026-12-16; implemented in M4 Stage 2 on 2026-12-16 (see `execution_plan.md` Stage 2 gate).
