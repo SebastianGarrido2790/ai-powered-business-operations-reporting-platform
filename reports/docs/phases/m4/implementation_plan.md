@@ -6,8 +6,8 @@
 |---|---|
 | Document type | Phase Implementation Plan & Decisions |
 | Phase | M4 — Predictive Analytics & Anomaly Detection |
-| Version | 0.4 — Draft, Batch 1–3 decisions approved 2026-12-14 |
-| Status | Open — Batch 1 (D-01, D-02, D-03), Batch 2 (D-04), and Batch 3 (D-05, D-06) approved 2026-12-14; ML activation remains gated on the D-04 assessment outcome |
+| Version | 1.0 — M4 signed off 2026-12-18 |
+| Status | Complete — Stages 0–7 passed; all six phase exit criteria evidenced; project-owner sign-off recorded |
 | Preceding phase | M3 — Business Intelligence (signed off 2026-12-12) |
 | Governing requirements | PRD §8 · Roadmap §3 M4 · Product Charter §10 · `invariants.md` |
 | Authoritative ADRs | ADR-009 · ADR-012 · ADR-014 |
@@ -581,18 +581,18 @@ The PIR is completed at phase close, before sign-off.
 
 | Item | Expectation | Actual | Finding | Severity | Remediation | Status |
 |---|---|---|---|---|---|---|
-| 1. Anomaly signals owned by Sourcing module | `sourcing.anomaly_signals` table; no anomaly logic in Platform Core (INV-003) | | | | | Open |
-| 2. Deterministic baselines exist for all accepted use cases | Configurable YAML thresholds; testable as pure functions (INV-010) | | | | | Open |
-| 3. ML gate documented | Data suitability assessment covers each use case with explicit outcome (INV-017) | | | | | Open |
-| 4. ML models evaluated against baselines (if approved) | Precision, recall, F1 documented; improvement threshold applied (INV-011) | | | | | Open |
-| 5. Schema stability contract | `sourcing.anomaly_signals` has no ML-internal columns in the primary identity (INV-006) | | | | | Open |
-| 6. No exception-workflow columns introduced | No status, assignee, or resolution fields in `anomaly_signals` (INV-012) | | | | | Open |
-| 7. `analytics_sourcing` view added | `v_anomaly_signals` readable by `bopf_bi_reader`; not a source of truth (INV-006) | | | | | Open |
-| 8. DVC/MLflow scope respected | MLflow only (if D-06 Option B approved); DVC not initialized unless otherwise approved (INV-017 · INV-003) | | | | | Open |
-| 9. Worker pattern preserved | Anomaly detection runs as a registered worker handler; no in-API execution (INV-008) | | | | | Open |
-| 10. Quality gates pass | Ruff, Mypy, Pytest (all 1137 existing tests plus new tests for baselines and signals) | | | | | Open |
-| 11. No new platform-wide dependencies | Any new dependencies (scikit-learn, mlflow) are scoped to ML engineering only (INV-003 · INV-017) | | | | | Open |
-| 12. M5 readiness | Anomaly signals carry sufficient business context for narrative generation; schema stable (INV-014) | | | | | Open |
+| 1. Anomaly signals owned by Sourcing module | `sourcing.anomaly_signals` table and Sourcing-owned runtime; no anomaly logic in Platform Core (INV-003) | Stage 3 implementation and Stage 6 integrated acceptance confirm module ownership; platform core remains domain-neutral | None | None | None | **Satisfied** |
+| 2. Deterministic baselines exist for all accepted use cases | Configurable YAML thresholds; testable as pure functions (INV-010) | Stage 2 implements and tests `price_deviation`, `lead_time`, and `response_time`; Stage 6 independently recomputes all three | None | None | None | **Satisfied** |
+| 3. ML gate documented | Data suitability assessment covers each use case with explicit outcome (INV-017) | Stage 1 assessment filed; D-04 approved all three use cases for offline evaluation | Synthetic-only evidence is not production representativeness | Retain synthetic limitation in all M4 evaluation records; require real data before production claims | Informational limitation retained | **Satisfied with limitation** |
+| 4. ML models evaluated against baselines (if approved) | Precision, recall, F1 documented; improvement threshold applied (INV-011) | Stage 4 evaluated Isolation Forest against deterministic baselines; all three outcomes are `DOES_NOT_CLEAR_THRESHOLD` | No candidate qualifies for operational integration | Keep deterministic baselines as operational output; revisit only with approved evidence | No remediation required | **Satisfied; no ML integration** |
+| 5. Schema stability contract | `sourcing.anomaly_signals` has no ML-internal columns in the primary identity (INV-006) | Migration `0009` and `v_anomaly_signals` expose stable business identity and evidence; no ML-specific identity fields | None | None | None | **Satisfied** |
+| 6. No exception-workflow columns introduced | No status, assignee, or resolution fields in `anomaly_signals` (INV-012) | Migration `0009` contains no exception-workflow state; Stage 3 schema evidence verifies the contract | None | None | None | **Satisfied** |
+| 7. `analytics_sourcing` view added | `v_anomaly_signals` readable by `bopf_bi_reader`; not a source of truth (INV-006) | Stage 3 migration grants view-only access; Stage 6 reads the view and verifies base-table denial | None | None | None | **Satisfied** |
+| 8. DVC/MLflow scope respected | MLflow only per approved M4-D06 Option B; DVC remains deferred (INV-017 · INV-003) | Stage 5 records the local file-backed run; `mlflow` is in the optional `ml` extra; no DVC initialization or remote store | Local MLflow run is Git-ignored development evidence, not durable production tracking | Keep the local-store and no-DVC limits explicit; require new approval for production tooling | Accepted M4 limitation | **Satisfied with limitation** |
+| 9. Worker pattern preserved | Anomaly detection runs as a registered worker handler; no in-API execution (INV-008) | Stage 3 handler registration and Stage 6 API submission plus worker execution verify the boundary | None | None | None | **Satisfied** |
+| 10. Quality gates pass | Ruff, Mypy, and Pytest | Stage 6: Ruff format and lint passed; Mypy passed; full PostgreSQL-backed suite reported 1720 passed, 1 deselected, 59 warnings; coverage 94.24% against the 70% floor | One qualification-marked test remains deselected by project configuration | Preserve the qualification suite as a separately selected check when relevant | Existing configured exclusion disclosed; no blocking failure | **Satisfied** |
+| 11. No new platform-wide dependencies | ML libraries remain scoped to offline ML engineering (INV-003 · INV-017) | `scikit-learn` and `mlflow` are in the optional `ml` extra; runtime dependency list unchanged | None | None | None | **Satisfied** |
+| 12. M5 readiness | Anomaly signals carry sufficient business context for narrative generation; schema stable (INV-014) | Stage 6 reconciles the signal API/view; evidence carries observed metric, baseline context, source, job, correlation, and period lineage | M5 narrative generation is not part of M4 and is not authorized by this readiness finding | M5 may consume the stable signal contract under its own approved scope and human-review rules | Scope boundary retained | **Ready as an input contract; no M5 authorization** |
 
 ---
 

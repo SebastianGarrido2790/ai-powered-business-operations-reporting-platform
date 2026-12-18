@@ -215,6 +215,14 @@ Evaluate and introduce predictive capabilities where historical data and measura
 
 *The working historical-data threshold is at least 12 months of relevant data per supplier or category, subject to validation of actual data sufficiency. Meeting this threshold alone does not authorize model deployment.*
 
+**M4 signed off 2026-12-18.** Deterministic
+baselines and stable anomaly signals are implemented and verified. Offline evaluation
+did not establish measurable ML improvement for any approved use case, so deterministic
+signals remain operational and DVC and ML inference remain deferred. The signal API and
+read-only analytical view provide a stable context contract for M5, subject to M5's own
+approved scope and human-review controls. Evidence:
+`reports/docs/phases/m4/verification/stage_7_verification.md`.
+
 ---
 
 ### M5 — AI Intelligence

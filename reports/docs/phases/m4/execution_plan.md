@@ -2,11 +2,11 @@
 
 **Project:** Business Operations Platform Foundation (BOPF)  
 **Phase:** M4 — Predictive Analytics & Anomaly Detection  
-**Status:** Approved — M4 Execution Plan approved by the project owner 2026-12-15; Stages 0–5 implemented and verified; Stages 6–7 awaiting authorization  
+**Status:** Approved — M4 Execution Plan approved by the project owner 2026-12-15; Stages 0–7 passed; M4 signed off 2026-12-18
 **Previous phase:** M3 — Business Intelligence (signed off 2026-12-12)  
 **Decision baseline:** M4-D01 through M4-D06 approved (Batch 1–3, 2026-12-14); D-04 outcome recorded 2026-12-17 approving `price_deviation`, `lead_time`, and `response_time`  
 **SDD baseline:** Packages `001`–`005` approved (spec, plan, tasks) as of 2026-12-15; `006` is closed and folded into `003`  
-**Execution authorization:** Stages 0–5 executed and completed (Stage 0 2026-12-15; Stages 1–2 2026-12-16; Stages 3–5 2026-12-17); Stages 6–7 not authorized
+**Execution authorization:** Stages 0–7 executed and completed (Stage 0 2026-12-15; Stages 1–2 2026-12-16; Stages 3–5 2026-12-17; Stages 6–7 2026-12-18); project-owner M4 phase sign-off recorded 2026-12-18
 
 ---
 
@@ -503,7 +503,7 @@ None. Reconciliation and sign-off stage.
 
 **Gate Status**
 
-**Not started** — awaits Stage 6 completion and explicit owner sign-off. Evidence pending in [`verification/stage_7_verification.md`](verification/stage_7_verification.md).
+**Passed ✅ (2026-12-18).** ADR-002/003/005/009/010/012/013/014 are reconciled to the M4 implementation; all 12 PIR items are dispositioned; exit criteria 1–6 have filed evidence; M5 readiness and limitations are recorded; project-owner sign-off is filed in [`verification/stage_7_verification.md`](verification/stage_7_verification.md). This does not authorize M5 work.
 
 ---
 
@@ -563,7 +563,7 @@ None. Reconciliation and sign-off stage.
 | 4 | D-04 Gate & ML Candidate Evaluation (`004`) — conditional | D-04 decision record; evaluation report with per-use-case verdicts and provenance, or closure | 002, 009, 012, 013 | Recorded gate; per-use-case verdicts and provenance plus canonical `params.yaml`, or documented closure | **Passed (2026-12-17)** |
 | 5 | ML Reproducibility & Tracking (`005`) — conditional | Local MLflow run record and complete metadata, or no-change closure | 002, 012, 014 | Complete local run and fail-closed tracking, or closure | **Passed (2026-12-17)** |
 | 6 | Integrated Acceptance & One-Time Falsification | End-to-end acceptance matrix and falsification evidence | — | Chain reconciles; mutation detected; restored run passes | **Passed (2026-12-18)** |
-| 7 | ADR Consolidation & Phase Sign-Off | PIR completion, ADR reconciliation, phase sign-off | — | All gates, findings, and exit criteria closed | **Not started (awaits Stage 6)** |
+| 7 | ADR Consolidation & Phase Sign-Off | PIR completion, ADR reconciliation, phase sign-off | — | All gates, findings, and exit criteria closed | **Passed (2026-12-18)** |
 
 ### 9.2 Stage record
 
@@ -576,7 +576,7 @@ None. Reconciliation and sign-off stage.
 | 4 | Passed (2026-12-17) | `verification/004_ml_evaluation_verification.md` | D-04 approved all three use cases; all evaluable; all outcomes `DOES_NOT_CLEAR_THRESHOLD`; canonical `params.yaml` present |
 | 5 | Passed (2026-12-17) | `verification/005_ml_reproducibility_verification.md` | Activated by three approved result envelopes; local run `384f6c70160044c6af6cc68be2a6fbf1` recorded; DVC remains deferred |
 | 6 | Passed (2026-12-18) | `verification/stage_6_integrated_acceptance_verification.md` | Disposable PostgreSQL 16 chain reconciled; replay, filters, pagination, view isolation, and the single persisted-signal falsification/restored pass verified |
-| 7 | Not started | `verification/stage_7_verification.md` (pending) | Final gate; awaits Stage 6 and explicit owner sign-off |
+| 7 | Passed (2026-12-18) | `verification/stage_7_verification.md` | PIR and ADR reconciliation complete; explicit project-owner sign-off filed |
 
-**Execution Plan status:** Approved — project-owner approval 2026-12-15; Stages 0–5 executed and verified.  
-**Execution authorization:** Stages 0–5 executed and completed; Stages 6–7 not authorized.
+**Execution Plan status:** Approved — project-owner approval 2026-12-15; Stages 0–7 passed; M4 signed off 2026-12-18.
+**Execution authorization:** Stage 7 closeout authorized 2026-12-18; project-owner M4 phase sign-off recorded 2026-12-18.

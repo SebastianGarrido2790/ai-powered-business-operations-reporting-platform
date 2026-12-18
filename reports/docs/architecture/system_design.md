@@ -7,31 +7,31 @@
 | Document type | System Design & Architecture Decision Records |
 | Product | Business Operations Platform Foundation |
 | Initial module | Sourcing Operations Intelligence |
-| Version | 2.0 |
-| Status | Accepted — M0–M3 realized and signed off; M4–M7 design targets |
+| Version | 2.1 |
+| Status | Accepted — M0–M4 signed off; M5–M7 design targets |
 | Architecture style | Domain-oriented modular monolith with independent workers |
 | Deployment model | Single-enterprise |
-| Last reconciled | 2026-12-12 (M3 sign-off — `reports/docs/phases/m3/verification/stage_8_verification.md`) |
+| Last reconciled | 2026-12-18 (M4 Stage 7 sign-off — `reports/docs/phases/m4/verification/stage_7_verification.md`) |
 | Companion document | `reports/docs/architecture/blueprint.md` — pre-implementation baseline |
 
 ---
 
 ## 1. Current Implementation Status
 
-M0–M3 milestone gates are closed with all exit criteria satisfied. M4–M7 remain design targets.
+M0–M4 milestone gates are closed with all exit criteria satisfied and project-owner sign-off recorded. M5–M7 remain design targets.
 
-| Area | M0–M3 realized state |
+| Area | M0–M4 realized and verified state |
 |---|---|
-| **API** | FastAPI; public `GET /health`; protected platform routes (`/health`, `/readiness`, `/modules`, `/modules/{id}/health`, `/jobs`); Sourcing mounted at `/api/v1/sourcing` with `/health`, `/status`, and nine BI/reporting routes (M3) |
+| **API** | FastAPI; public `GET /health`; protected platform routes (`/health`, `/readiness`, `/modules`, `/modules/{id}/health`, `/jobs`); Sourcing mounted at `/api/v1/sourcing` with BI/reporting routes plus M4 anomaly-detection submission and paginated signal reads |
 | **Platform Core** | `bootstrap_platform()` composes config, engine, registry, and job store for API and worker; subpackages: `config/`, `connection/`, `correlation/`, `health/`, `logging/`, `persistence/`, `registry/`, `reporting/`, `security/`; `core/reporting/` contract imports no Sourcing code (enforced by test) |
-| **Persistence** | Migrations `0001`–`0008`: `platform` schema (`module_registrations`, `jobs`, `job_attempts`, `idempotency_keys`); `sourcing` schema (`0003`/`0004` — 8 tables: ingestion, raw capture, issues, 5 curated entities); `analytics_sourcing` (`0006` — 10 tables + 10 `v_*` views; `0007` adds `report_runs`, `v_report_runs`; `0008` adds validation-action correlation and audit-immutability trigger); `bopf_bi_reader` NOLOGIN role with view-only access |
-| **Worker** | Independent process (`python -m app.workers.runner`); `FOR UPDATE SKIP LOCKED`; bounded retries (30s → 120s → 480s); stale-lease recovery (`sweeper.py`); M3 adds `sourcing.analytics_refresh` and `sourcing.report_generation` handlers |
-| **Security** | Provider-neutral token validation; authenticated identity; centralized role-to-permission mapping; route-level enforcement; `bopf_bi_reader` denied base tables, `sourcing`, `platform`, and all writes |
-| **Observability** | Structured JSON logging (`structlog`); correlation across API → worker → analytics → report spans; liveness / readiness / platform-health / module-health distinct semantics |
+| **Persistence** | Migrations `0001`–`0009`; M4 adds Sourcing-owned `sourcing.anomaly_signals` and `analytics_sourcing.v_anomaly_signals`; the view exposes a stable derived contract and is the only anomaly object readable by `bopf_bi_reader` |
+| **Worker** | Independent process (`python -m app.workers.runner`); `FOR UPDATE SKIP LOCKED`; bounded retries (30s → 120s → 480s); stale-lease recovery (`sweeper.py`); M3 analytics/report handlers and M4 `sourcing.anomaly_detection` handler execute asynchronously |
+| **Security** | Provider-neutral token validation; authenticated identity; centralized role-to-permission mapping; route-level enforcement; `bopf_bi_reader` denied base tables, `sourcing`, `platform`, and all writes, with read access only to approved analytical views |
+| **Observability** | Structured JSON logging (`structlog`); correlation across API → worker → analytics → report and anomaly detection; liveness / readiness / platform-health / module-health distinct semantics |
 | **Local environment** | Docker Compose: `api`, `worker`, `db` (PostgreSQL 16) |
-| **CI** | GitHub Actions: `uv lock --check`, Ruff format/check, Mypy, Pytest against PostgreSQL 16 service container; M3: 1137 passed, 93.75% coverage |
+| **CI** | GitHub Actions: `uv lock --check`, Ruff format/check, Mypy, Pytest against PostgreSQL 16 service container; M4 local full suite: 1720 passed, 1 deselected, 94.24% coverage |
 | **Quality tooling** | Ruff, Mypy, Pytest in `pyproject.toml`; `uv.lock` |
-| **Not implemented** | ML/DVC/MLflow · LLM narrative · n8n · PDF engine · object storage · broker · exception-workflow tables · production identity provider · Power BI Service refresh schedule |
+| **Not implemented** | Operational ML inference or model signals · DVC · LLM narrative · n8n · PDF engine · object storage · broker · exception-workflow tables · production identity provider · Power BI Service refresh schedule |
 
 ### Repository structure (M3 realized)
 
@@ -113,7 +113,7 @@ Directories are created when their feature is implemented, not in advance.
 
 **Consequences.** Clear ownership. Shared capabilities stay in Platform Core. Cross-module foreign keys are not the default; use explicit contracts.
 
-**M0–M3 status.** Sourcing owns manifest, contract, router, permissions, schema (`sourcing`), KPI catalog (`kpi/`), analytics refresh (`analytics/`), and report generation (`reporting/`). Platform Core owns registration, persistence, security, logging, and the neutral `core/reporting/` contract — zero Sourcing imports, enforced by `tests/test_core_reporting.py`.
+**M0–M4 status.** Sourcing owns manifest, contract, router, permissions, schema (`sourcing`), KPI catalog (`kpi/`), analytics refresh (`analytics/`), report generation (`reporting/`), and anomaly classification/persistence (`anomaly/`, `anomaly_runtime/`). Platform Core remains domain-neutral; the neutral `core/reporting/` contract has zero Sourcing imports, enforced by `tests/test_core_reporting.py`.
 
 ---
 
@@ -129,7 +129,7 @@ Directories are created when their feature is implemented, not in advance.
 
 **Consequences.** Reduced infrastructure complexity. Transactional consistency. Scaling decisions deferred until workload evidence exists.
 
-**M0–M3 status.** All three schemas realized (migrations `0001`–`0008`). `analytics_sourcing` holds derived snapshots replaced per refresh; no view or BI role can write back. Migrations remain operator-invoked Alembic; no startup DDL.
+**M0–M4 status.** All three schemas realized (migrations `0001`–`0009`). PostgreSQL remains authoritative for curated entities and anomaly signals; `analytics_sourcing` is derived and read-only. Migration `0009` adds the anomaly signal table and its explicit-column BI view. Migrations remain operator-invoked Alembic; no startup DDL.
 
 ---
 
@@ -161,7 +161,7 @@ Directories are created when their feature is implemented, not in advance.
 
 **Consequences.** API responsiveness independent of long-running processing. Workers scale separately. Job state and recovery must be explicit.
 
-**M0–M3 status.** Worker realized at M1: `FOR UPDATE SKIP LOCKED`, bounded retries, sweeper. M2 added `sourcing.ingestion` handler (72.6s against 240s budget). M3 added `sourcing.analytics_refresh` and `sourcing.report_generation`. Stage 8 fault-and-retry falsification at each milestone confirmed no duplicate business effect.
+**M0–M4 status.** Worker realized at M1: `FOR UPDATE SKIP LOCKED`, bounded retries, sweeper. M2 added `sourcing.ingestion`; M3 added `sourcing.analytics_refresh` and `sourcing.report_generation`; M4 added `sourcing.anomaly_detection`. Stage 6 submitted detection through the API, ran the registered worker, reconciled persisted output, and verified replay and restoration after the one-time falsification.
 
 ---
 
@@ -225,7 +225,7 @@ Directories are created when their feature is implemented, not in advance.
 
 **Consequences.** Improved auditability. Clear boundary between suggestions and business facts. Human review required for designated operations.
 
-**M0–M3 status.** Fully realized. M2: 28-rule validation catalog (`RULESET_VERSION 1.0.0`), fingerprint-based deduplication, two-step reconciliation cascade with explicit ambiguity. M3: 14 KPI codes plus `DATA_QUALITY_ISSUE_SUMMARY` are pure functions over curated rows (`KPI_CATALOG_VERSION 1.0.0`); report transitions require authorized human; `narrative` slot remains `NULL`. No LLM or ML output affects any calculation, threshold, or publication decision.
+**M0–M4 status.** M2 validation and reconciliation, M3 KPI calculations, and M4 anomaly baselines remain deterministic. Stage 4's Isolation Forest candidate did not clear the approved improvement threshold for any use case. No ML output affects operational signals, thresholds, permissions, or publication decisions; no ML inference path is deployed.
 
 ---
 
@@ -241,7 +241,7 @@ Directories are created when their feature is implemented, not in advance.
 
 **Consequences.** Controlled reporting contracts. Read models must be refreshed consistently. A dedicated warehouse is introduced when data volume or analytical needs justify it.
 
-**M0–M3 status.** Fully realized. `analytics_sourcing` has 10 owned tables, 10 `v_*` views (11 after `0008`), and the `bopf_bi_reader` NOLOGIN role. Power BI `SourcingAnalytics.pbip` connects in Import mode to views only; no KPI definitions in the model. Refresh is full-snapshot replacement with `data_cutoff_at` stamped.
+**M0–M4 status.** M3 analytical read models remain derived; M4 adds `analytics_sourcing.v_anomaly_signals`, a view over the Sourcing-owned signal table. Stage 3 and Stage 6 verify the view and `bopf_bi_reader` view-only isolation. Power BI continues to consume approved views only.
 
 ---
 
@@ -271,7 +271,7 @@ Directories are created when their feature is implemented, not in advance.
 
 **Consequences.** Faster initial delivery. Lower complexity. Infrastructure decisions revisited as evidence accumulates. Simplicity must not compromise security, reliability, or data integrity.
 
-**M0–M3 status.** Stack remained API + worker + PostgreSQL across all three milestones. M2 added only three dependencies (`openpyxl`, `tzdata`, `python-multipart`). M3 added zero dependencies. No broker, Redis, warehouse, Kubernetes, or n8n instance introduced at any milestone.
+**M0–M4 status.** Runtime remains API + worker + PostgreSQL. ML evaluation and MLflow tracking are offline engineering tools; `mlflow` is in the optional `ml` extra only. DVC, remote tracking, a broker, Redis, warehouse, Kubernetes, and n8n were not introduced.
 
 ---
 
@@ -287,13 +287,13 @@ Directories are created when their feature is implemented, not in advance.
 
 **Consequences.** Human workload concentrated on consequential cases. The platform must distinguish generated, validated, and approved information. Review thresholds require business validation.
 
-**M0–M3 status.** Report `DRAFT`→`VALIDATED`→`PUBLISHED` lifecycle enforced. No LLM narrative implemented yet; `narrative` slot is `NULL`.
+**M0–M4 status.** Report `DRAFT`→`VALIDATED`→`PUBLISHED` lifecycle remains enforced. M4 candidate model output is evaluation-only and cannot trigger business actions; no LLM narrative or autonomous exception workflow is implemented.
 
 ---
 
 ### ADR-014 — DVC and MLflow Introduced Conditionally
 
-**Status:** Proposed — Phase 5
+**Status:** Accepted — conditional (M4-D06, Batch 3, 2026-12-14)
 
 **Context.** Predictive analytics requires reproducible datasets, pipeline execution, experiment comparison, and model lifecycle management. These capabilities are not needed for the ingestion and operational foundation.
 
@@ -303,7 +303,7 @@ Directories are created when their feature is implemented, not in advance.
 
 **Consequences.** ML-specific complexity deferred until justified. DVC is not a platform-wide data store; it is introduced only in modules that require modeling. DVC does not manage operational transactions.
 
-**M0–M3 status.** Not implemented. `dvc.yaml` and `params.yaml` are present as scaffolding.
+**M4 status.** The approved M4-D06 Option B was applied conditionally: canonical `params.yaml` supports offline evaluation and one local file-backed MLflow run records the approved results. MLflow is restricted to the optional `ml` extra and Git-ignored development storage. DVC was not initialized; no remote store, model registry, model artifact, runtime import, or operational ML integration was introduced. All three candidate outcomes were `DOES_NOT_CLEAR_THRESHOLD`, so deterministic baselines remain operational. See the M4 Stage 4 and Stage 5 verification records.
 
 ---
 
@@ -313,7 +313,8 @@ Directories are created when their feature is implemented, not in advance.
 |---|---|---|
 | S8-F1 | Durable `platform.module_registrations` wiring into bootstrap not activated; in-memory store used at runtime | Accepted limitation; deferred to M2 with owner approval 2026-11-13 |
 | M3-BI | Power BI Service scheduled refresh not configured | Deferred pending production deployment and licensing confirmation |
-| M4+ | Sourcing ML/DVC/MLflow · LLM narrative · n8n orchestration · PDF engine · object storage · broker · exception-workflow tables | Design targets; ADR-005/008/014 govern introduction |
+| M4 | Sourcing deterministic anomaly baselines, signal persistence/API/view, offline ML evaluation, and local MLflow tracking | Implemented, verified, and signed off 2026-12-18; candidate models did not clear the threshold; DVC and operational ML deferred |
+| M5+ | LLM narrative · n8n orchestration · PDF engine · object storage · broker · exception-workflow tables | Design targets; no M5 capability is authorized by M4 readiness |
 | AUTH | Production OIDC/OAuth2 provider not selected | Provider-neutral boundary in place; selection is M4+ or production-readiness scope |
 
 ---
