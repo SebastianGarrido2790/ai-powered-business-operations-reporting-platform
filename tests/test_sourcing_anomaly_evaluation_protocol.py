@@ -58,6 +58,9 @@ SHIPPED_CONFIG = REPO_ROOT / "config" / "anomaly_evaluation.yaml"
 SHIPPED_PARAMS = REPO_ROOT / "params.yaml"
 CLI_PATH = REPO_ROOT / "evaluation" / "ml" / "evaluate_anomalies.py"
 EVALUATION_PACKAGE = REPO_ROOT / "src" / "app" / "modules" / "sourcing" / "anomaly_evaluation"
+REPRODUCIBILITY_PACKAGE = (
+    REPO_ROOT / "src" / "app" / "modules" / "sourcing" / "anomaly_reproducibility"
+)
 PYPROJECT = REPO_ROOT / "pyproject.toml"
 
 _TS = "2026-01-01T00:00:00+00:00"
@@ -986,7 +989,7 @@ def test_isolation_forest_adapter_is_deterministic_when_ml_extra_available() -> 
 def test_runtime_sources_do_not_import_evaluation_package() -> None:
     offenders: list[Path] = []
     for path in (REPO_ROOT / "src" / "app").rglob("*.py"):
-        if EVALUATION_PACKAGE in path.parents:
+        if EVALUATION_PACKAGE in path.parents or REPRODUCIBILITY_PACKAGE in path.parents:
             continue
         if "anomaly_evaluation" in path.read_text(encoding="utf-8"):
             offenders.append(path)
@@ -1038,7 +1041,8 @@ def test_dependencies_keep_ml_packages_optional() -> None:
     for forbidden in ("scikit-learn", "mlflow", "dvc"):
         assert not any(dep.startswith(forbidden) for dep in runtime)
     assert any(dep.startswith("scikit-learn") for dep in ml_extra)
-    assert not any(dep.startswith(("mlflow", "dvc")) for dep in ml_extra)
+    assert any(dep.startswith("mlflow") for dep in ml_extra)
+    assert not any(dep.startswith("dvc") for dep in ml_extra)
 
 
 def test_evaluation_has_no_file_or_directory_side_effects(tmp_path: Path) -> None:
