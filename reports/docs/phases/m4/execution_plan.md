@@ -461,7 +461,7 @@ The single phase-level exercise described in Action 6. It must be independent of
 
 **Gate Status**
 
-**Not started** — prerequisites satisfied (Stages 1–5 complete); Stage 6 authorization not granted. Evidence pending in [`verification/stage_6_integrated_acceptance_verification.md`](verification/stage_6_integrated_acceptance_verification.md).
+**Passed ✅ (2026-12-18)** — the disposable PostgreSQL 16 acceptance run ingested all five synthetic CSVs, executed the detection worker, reconciled 63 persisted/API/view signals to independent `002` recomputation, verified replay/filter/pagination and `bopf_bi_reader` isolation, and confirmed the conditional ML activation evidence. The one-time persisted classification mutation produced exactly one localized reconciliation discrepancy and passed again after restoration. Evidence in [`verification/stage_6_integrated_acceptance_verification.md`](verification/stage_6_integrated_acceptance_verification.md).
 
 ---
 
@@ -562,7 +562,7 @@ None. Reconciliation and sign-off stage.
 | 3 | Anomaly Persistence, Detection Job & Signal API (`003`, includes `006`) | Migration `0009`, store, handler, submission, read API, view, grants | 002, 003, 005, 010 | Reversible migration, snapshot/idempotency, worker, view/API, permissions | **Passed (2026-12-17)** |
 | 4 | D-04 Gate & ML Candidate Evaluation (`004`) — conditional | D-04 decision record; evaluation report with per-use-case verdicts and provenance, or closure | 002, 009, 012, 013 | Recorded gate; per-use-case verdicts and provenance plus canonical `params.yaml`, or documented closure | **Passed (2026-12-17)** |
 | 5 | ML Reproducibility & Tracking (`005`) — conditional | Local MLflow run record and complete metadata, or no-change closure | 002, 012, 014 | Complete local run and fail-closed tracking, or closure | **Passed (2026-12-17)** |
-| 6 | Integrated Acceptance & One-Time Falsification | End-to-end acceptance matrix and falsification evidence | — | Chain reconciles; mutation detected; restored run passes | **Not started (authorization pending)** |
+| 6 | Integrated Acceptance & One-Time Falsification | End-to-end acceptance matrix and falsification evidence | — | Chain reconciles; mutation detected; restored run passes | **Passed (2026-12-18)** |
 | 7 | ADR Consolidation & Phase Sign-Off | PIR completion, ADR reconciliation, phase sign-off | — | All gates, findings, and exit criteria closed | **Not started (awaits Stage 6)** |
 
 ### 9.2 Stage record
@@ -575,7 +575,7 @@ None. Reconciliation and sign-off stage.
 | 3 | Passed (2026-12-17) | `verification/003_anomaly_persistence_verification.md` | Includes the folded `006` API/view surface; no ML or exception-workflow scope |
 | 4 | Passed (2026-12-17) | `verification/004_ml_evaluation_verification.md` | D-04 approved all three use cases; all evaluable; all outcomes `DOES_NOT_CLEAR_THRESHOLD`; canonical `params.yaml` present |
 | 5 | Passed (2026-12-17) | `verification/005_ml_reproducibility_verification.md` | Activated by three approved result envelopes; local run `384f6c70160044c6af6cc68be2a6fbf1` recorded; DVC remains deferred |
-| 6 | Not started | `verification/stage_6_integrated_acceptance_verification.md` (pending) | Stages 1–5 complete; Stage 6 authorization not granted. Contains the single phase-level falsification |
+| 6 | Passed (2026-12-18) | `verification/stage_6_integrated_acceptance_verification.md` | Disposable PostgreSQL 16 chain reconciled; replay, filters, pagination, view isolation, and the single persisted-signal falsification/restored pass verified |
 | 7 | Not started | `verification/stage_7_verification.md` (pending) | Final gate; awaits Stage 6 and explicit owner sign-off |
 
 **Execution Plan status:** Approved — project-owner approval 2026-12-15; Stages 0–5 executed and verified.  
