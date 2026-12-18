@@ -1,0 +1,7 @@
+# Offline anomaly-evaluation configuration (M4 `004`).
+# Isolation Forest hyperparameters are NOT stored here. They are read
+# read-only from the canonical `params.yaml` contract owned by `005`.
+version: 1
+evaluation_version: "1.0.0"
+feature_contract_version: "1.0.0"
+seed: 20261217
