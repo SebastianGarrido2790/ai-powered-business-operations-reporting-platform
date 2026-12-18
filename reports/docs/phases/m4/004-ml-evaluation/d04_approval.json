@@ -1,0 +1,9 @@
+{
+  "approval_reference": "owner-decision-2026-12-17-d04",
+  "approval_date": "2026-12-17",
+  "approved_use_cases": [
+    "price_deviation",
+    "lead_time",
+    "response_time"
+  ]
+}
