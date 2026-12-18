@@ -2,11 +2,11 @@
 
 **Project:** Business Operations Platform Foundation (BOPF)  
 **Phase:** M4 — Predictive Analytics & Anomaly Detection  
-**Status:** Approved — M4 Execution Plan approved by the project owner 2026-12-15; implementation not authorized  
+**Status:** Approved — M4 Execution Plan approved by the project owner 2026-12-15; Stages 0–5 implemented and verified; Stages 6–7 awaiting authorization  
 **Previous phase:** M3 — Business Intelligence (signed off 2026-12-12)  
-**Decision baseline:** M4-D01 through M4-D06 approved (Batch 1–3, 2026-12-14); the per-use-case D-04 outcome remains pending the `001` suitability assessment  
+**Decision baseline:** M4-D01 through M4-D06 approved (Batch 1–3, 2026-12-14); D-04 outcome recorded 2026-12-17 approving `price_deviation`, `lead_time`, and `response_time`  
 **SDD baseline:** Packages `001`–`005` approved (spec, plan, tasks) as of 2026-12-15; `006` is closed and folded into `003`  
-**Execution authorization:** Stages 0-1 authorized (Stage 0 2026-12-15; Stage 1 2026-12-15); Stages 2-7 not authorized
+**Execution authorization:** Stages 0–5 executed and completed (Stage 0 2026-12-15; Stages 1–2 2026-12-16; Stages 3–5 2026-12-17); Stages 6–7 not authorized
 
 ---
 
@@ -50,17 +50,17 @@ The operating protocol is: **Analyze → Challenge → Recommend → Human decis
 | Precondition | Required evidence | Current status |
 |---|---|---|
 | M3 completion | M3 Stage 8 sign-off and closure evidence (`m3/verification/stage_8_verification.md`) | Satisfied (2026-12-12) |
-| M4 scope and decisions | Approved decision register M4-D01 through M4-D06 | Approved (Batch 1–3, 2026-12-14); D-04 per-use-case outcome pending |
+| M4 scope and decisions | Approved decision register M4-D01 through M4-D06 | Approved (Batch 1–3, 2026-12-14); D-04 outcome recorded 2026-12-17 (all three use cases approved) |
 | Feature SDDs | Approved packages `001`–`005` (spec, plan, tasks); `006` closed and folded into `003` | Approved (2026-12-14/15); `006` closed (2026-12-15) |
 | Execution Plan | This document approved | Approved (2026-12-15) |
 | Repository baseline | `main` tracking `origin/main`; clean working tree; expected HEAD at approval time | Satisfied at draft (`0c1987a`); Stage 0 revalidates |
 | Tooling | Python 3.11+, `uv`, `uv.lock` integrity, Ruff, Mypy, Pytest, Docker, Compose, Git | Stage 0 verifies |
 | Database | PostgreSQL 16 reachable; Alembic head `0008_report_validation_correlation`; no `0009`; no anomaly table or view | Stage 0 verifies |
 | Data and ML scaffold | `data/synthetic/` contains only `.gitkeep`; `params.yaml` is comment-only; `dvc.yaml` is an unused scaffold; no `.dvc/`; `mlruns/` is Git-ignored | Stage 0 verifies |
-| Cross-feature sequencing | `004` requires `005`'s canonical `params.yaml`; Stage 4 executes `005` Task 1.1 after evaluability is confirmed, before fitting; Stage 5 activates only after a Stage 4 approved result envelope | **Open decision** — Stage 4 interpretation requires owner approval before Stage 4 |
-| D-04 human decision | Recorded `d04_approval.json` or an explicit do-not-proceed record after the `001` assessment | Pending — required before Stage 4 |
-| Stage 5 activation | At least one Stage 4 result envelope for a D-04-approved use case | Determined at the Stage 4 gate — required before Stage 5 |
-| Human authorization | Explicit project-owner authorization for M4 execution | **Not granted** |
+| Cross-feature sequencing | `004` requires `005`'s canonical `params.yaml`; Stage 4 executes `005` Task 1.1 after evaluability is confirmed, before fitting; Stage 5 activates only after a Stage 4 approved result envelope | **Satisfied** — sequencing interpretation executed in Stage 4 and Stage 5 |
+| D-04 human decision | Recorded `d04_approval.json` or an explicit do-not-proceed record after the `001` assessment | Satisfied — `owner-decision-2026-12-17-d04` records approval of all three use cases |
+| Stage 5 activation | At least one Stage 4 result envelope for a D-04-approved use case | Satisfied — three approved result envelopes produced in Stage 4 |
+| Human authorization | Explicit project-owner authorization for M4 execution | Stages 0–5 executed/completed; Stages 6–7 not authorized |
 
 Stage 0 requires M3 completion, the approved decisions and SDDs, this plan, the repository baseline, tooling, database, data/ML scaffold, and explicit execution authorization. The cross-feature sequencing and D-04 rows are Stage 4 entry gates; the Stage 5 activation row is evaluated at the Stage 4 gate and does not block Stage 0.
 
@@ -96,14 +96,14 @@ Only the approved feature set is executable work. `006-anomaly-api-surface` is n
 
 | Feature ID | Feature | Approved SDD location | Required stage(s) | Dependencies | Status |
 |---|---|---|---|---|---|
-| `001-data-foundation` | Historical synthetic dataset and data suitability assessment | `m4/001-data-foundation/` | 1 | M2 curated entities and M3 ingestion | Approved; not implemented |
-| `002-deterministic-baselines` | Deterministic anomaly baselines for price, lead-time, and response-time deviation | `m4/002-deterministic-baselines/` | 2 | `001`; M3 KPI engine semantics | Approved; not implemented |
+| `001-data-foundation` | Historical synthetic dataset and data suitability assessment | `m4/001-data-foundation/` | 1 | M2 curated entities and M3 ingestion | Implemented (Stage 1) |
+| `002-deterministic-baselines` | Deterministic anomaly baselines for price, lead-time, and response-time deviation | `m4/002-deterministic-baselines/` | 2 | `001`; M3 KPI engine semantics | Implemented (Stage 2) |
 | `003-anomaly-persistence` | Anomaly result schema, detection job, read API, and analytical view | `m4/003-anomaly-persistence/` | 3 | `002` | Implemented (Stage 3) |
-| `004-ml-evaluation` | Offline Isolation Forest evaluation against deterministic baselines | `m4/004-ml-evaluation/` | 4 | `001`, `002`, recorded D-04 decision; `005` canonical `params.yaml` contract | Approved; conditional |
-| `005-ml-reproducibility` | Canonical hyperparameters and opt-in local MLflow tracking | `m4/005-ml-reproducibility/` | 4 (Task 1.1) and 5 (Task 1.2+) | Stage 4 activation (at least one approved result envelope); Stage 4 executes Task 1.1 `params.yaml` as a prerequisite | Approved; conditional |
+| `004-ml-evaluation` | Offline Isolation Forest evaluation against deterministic baselines | `m4/004-ml-evaluation/` | 4 | `001`, `002`, recorded D-04 decision; `005` canonical `params.yaml` contract | Implemented (Stage 4) |
+| `005-ml-reproducibility` | Canonical hyperparameters and opt-in local MLflow tracking | `m4/005-ml-reproducibility/` | 4 (Task 1.1) and 5 (Task 1.2+) | Stage 4 activation (at least one approved result envelope); Stage 4 executes Task 1.1 `params.yaml` as a prerequisite | Implemented (Stage 5) |
 | `006-anomaly-api-surface` | Anomaly signals through the existing API pattern and analytical views | Folded into `003` | 3 | `003` | **Closed — folded into `003`; no separate SDD** |
 
-**Conditional activation rule.** `004` and `005` are not automatic. A recorded D-04 decision that approves no use case closes the ML evaluation path with deterministic baselines as the operational output. `004` is conditional on the D-04 decision and evaluability; `005` is conditional on Stage 4 producing at least one result envelope for a D-04-approved use case. `005` Task 1.1 (`params.yaml`) is executed in Stage 4 only after at least one approved use case is confirmed evaluable, as a prerequisite to `004` fitting; it is not `005` activation. Stage 5 activates only when the approved result envelope exists. This sequencing does not itself amend either feature contract; the Stage 4 interpretation is submitted for approval, and a `005` amendment is required if the owner rejects it.
+**Conditional activation rule.** `004` and `005` are not automatic. A recorded D-04 decision that approves no use case closes the ML evaluation path with deterministic baselines as the operational output. `004` is conditional on the D-04 decision and evaluability; `005` is conditional on Stage 4 producing at least one result envelope for a D-04-approved use case. `005` Task 1.1 (`params.yaml`) is executed in Stage 4 only after at least one approved use case is confirmed evaluable, as a prerequisite to `004` fitting; it is not `005` activation. Stage 5 activates only when the approved result envelope exists. For M4, D-04 approved all three use cases and Stage 4 produced approved result envelopes, so both conditional features activated and completed.
 
 ---
 
@@ -140,7 +140,7 @@ Every feature follows: **specification → human approval → plan → tasks →
 
 Several feature plans record a provisional stage reference inherited from the implementation plan. This Execution Plan is authoritative for phase-level stage assignment; no feature contract is changed by that sequencing.
 
-**Stage 4 sequencing constraint (open decision).** The approved `004` plan/tasks amendment (2026-12-15) already makes `params.yaml` the canonical hyperparameter source, consumed read-only by `004`. The remaining issue is temporal: `005` FR-RP-01 says `005` activates only when `004` evaluates at least one D-04-approved use case and creates no `params.yaml` changes otherwise, while `004` cannot evaluate without `params.yaml`. Stage 4 resolves this as follows: implement and fixture-test `004`; confirm at least one approved use case is evaluable; only then populate `params.yaml` as `005` Task 1.1; run the `004` evaluation; and proceed to Stage 5, which activates tracking only after at least one approved result envelope exists. Stage 4 does not add `mlflow`, implement the reproducibility package, or add the `--track` mode; those are Stage 5 actions. No `params.yaml` or MLflow change occurs when no use case is approved or no approved use case is evaluable. This treats `005` Task 1.1 as a gated prerequisite to the evaluation that determines activation, not as activation itself. The interpretation is submitted for approval with this plan. If the project owner reads FR-RP-01 as prohibiting any `params.yaml` change before `004` evaluation completes, `005` must be amended before Stage 4; the approved features would otherwise be circular.
+**Stage 4 sequencing constraint (resolved).** The approved `004` plan/tasks amendment (2026-12-15) already makes `params.yaml` the canonical hyperparameter source, consumed read-only by `004`. Stage 4 resolved the temporal ordering as follows: implement and fixture-test `004`; confirm at least one approved use case is evaluable; only then populate `params.yaml` as `005` Task 1.1; run the `004` evaluation; and proceed to Stage 5, which activated tracking only after approved result envelopes existed. Stage 4 did not add `mlflow`, implement the reproducibility package, or add the `--track` mode; those were Stage 5 actions. No `params.yaml` or MLflow change occurred when no use case was approved or evaluable. This treated `005` Task 1.1 as a gated prerequisite to the evaluation that determines activation, not as activation itself.
 
 ### Conditional closure rules (Stages 4–5)
 
@@ -321,7 +321,7 @@ None beyond SDD `003`'s migration round-trip, BI-role isolation, concurrent-writ
 
 **Gate Status**
 
-**Passed ✅ (2026-12-17)** — evidence in [`verification/003_anomaly_persistence_verification.md`](verification/003_anomaly_persistence_verification.md). Stage 4 remains conditional on the recorded D-04 decision and evaluability preflight.
+**Passed ✅ (2026-12-17)** — evidence in [`verification/003_anomaly_persistence_verification.md`](verification/003_anomaly_persistence_verification.md). Stage 4 subsequently passed on 2026-12-17 under the recorded D-04 decision.
 
 ---
 
@@ -367,13 +367,13 @@ None beyond SDD `004`'s malformed/absent gate, unmatched or duplicate label, und
 - If no use case is approved: the closure record states no `004` code, training/scoring, `params.yaml` change, or MLflow run, and deterministic-only output.
 - If use cases are approved but none is evaluable: `004` records `NOT_EVALUATED` with a reason for each, no model training or scoring occurs, and no `params.yaml` or MLflow change exists.
 - If activated: every approved use case has an outcome; evaluable use cases carry `CLEARS_THRESHOLD` or `DOES_NOT_CLEAR_THRESHOLD`, and approved but non-evaluable use cases are recorded `NOT_EVALUATED` with a reason. Required metrics, exclusions, threshold checks, provenance, and limitations are present; identical declared inputs rerun identically.
-- `params.yaml` is populated with the canonical hyperparameters only when the `004` evaluation is activated (at least one approved use case is evaluable); no `mlflow` dependency, tracking package, or `--track` mode exists.
+- `params.yaml` is populated with the canonical hyperparameters only when the `004` evaluation is activated (at least one approved use case is evaluable); at Stage 4 completion, no `mlflow` dependency, tracking package, or `--track` mode existed (added only in Stage 5).
 - No operational ML integration, schema/API/worker change, DVC/MLflow use, label leakage, or detection-month fitting.
 - Ruff, Mypy, and Pytest pass; Stage 4 evidence filed.
 
 **Gate Status**
 
-**Not started** — conditional; activation determined by the recorded D-04 decision and evaluability preflight. Evidence pending in [`verification/004_ml_evaluation_verification.md`](verification/004_ml_evaluation_verification.md).
+**Passed ✅ (2026-12-17)** — activation held. D-04 decision `owner-decision-2026-12-17-d04` (2026-12-17) approved `price_deviation`, `lead_time`, and `response_time`; all three were evaluable and produced result envelopes. [`evaluation_report.md`](004-ml-evaluation/evaluation_report.md) records all three outcomes as `DOES_NOT_CLEAR_THRESHOLD`, so deterministic baselines remain operational and no ML integration is authorized. `params.yaml` holds the canonical hyperparameters (`n_estimators: 100`, `contamination: "auto"`). Evidence in [`verification/004_ml_evaluation_verification.md`](verification/004_ml_evaluation_verification.md).
 
 ---
 
@@ -417,7 +417,7 @@ None beyond SDD `005`'s local-store guard, tracking-failure cleanup, activation/
 
 **Gate Status**
 
-**Not started** — conditional on Stage 4 activation. Evidence pending in [`verification/005_ml_reproducibility_verification.md`](verification/005_ml_reproducibility_verification.md).
+**Passed ✅ (2026-12-17)** — activated by three approved result envelopes from Stage 4. `mlflow` was added only to the optional `ml` extra; local file-backed run `384f6c70160044c6af6cc68be2a6fbf1` recorded complete parameters, provenance, 57 metrics, per-use-case outcomes (`DOES_NOT_CLEAR_THRESHOLD` for all three), and the `evaluation_report.md` artifact in Git-ignored `mlruns/`. No model binaries or registry entries were created; DVC remains deferred. Evidence in [`tracking_record.md`](005-ml-reproducibility/tracking_record.md) and [`verification/005_ml_reproducibility_verification.md`](verification/005_ml_reproducibility_verification.md).
 
 ---
 
@@ -461,7 +461,7 @@ The single phase-level exercise described in Action 6. It must be independent of
 
 **Gate Status**
 
-**Not started** — evidence pending in [`verification/stage_6_integrated_acceptance_verification.md`](verification/stage_6_integrated_acceptance_verification.md).
+**Not started** — prerequisites satisfied (Stages 1–5 complete); Stage 6 authorization not granted. Evidence pending in [`verification/stage_6_integrated_acceptance_verification.md`](verification/stage_6_integrated_acceptance_verification.md).
 
 ---
 
@@ -503,7 +503,7 @@ None. Reconciliation and sign-off stage.
 
 **Gate Status**
 
-**Not started** — evidence pending in [`verification/stage_7_verification.md`](verification/stage_7_verification.md).
+**Not started** — awaits Stage 6 completion and explicit owner sign-off. Evidence pending in [`verification/stage_7_verification.md`](verification/stage_7_verification.md).
 
 ---
 
@@ -532,8 +532,8 @@ None. Reconciliation and sign-off stage.
 | Dataset manifest, generator/README, ingestion evidence, and per-use-case suitability assessment | 1 | Yes | `data/synthetic/manifest.json`; `001-data-foundation/data_suitability_assessment.md`; `verification/001_data_foundation_verification.md` |
 | Deterministic catalog, engine, classification, and boundary evidence | 2 | Yes | `verification/002_deterministic_baselines_verification.md` |
 | Migration `0009`, snapshot/idempotency, worker, view, API, and permission evidence | 3 | Yes | `verification/003_anomaly_persistence_verification.md` |
-| D-04 decision record and `004` evaluation report or closure; `params.yaml` when activated | 4 | Yes | `004-ml-evaluation/d04_approval.json` (human-owned); `004-ml-evaluation/evaluation_report.md` when activated; `verification/004_ml_evaluation_verification.md` |
-| Canonical `params.yaml` (from Stage 4), tracked run identifier, and tracking evidence, or no-change closure | 5 | Yes | `005-ml-reproducibility/tracking_record.md`; `verification/005_ml_reproducibility_verification.md` |
+| D-04 decision record, `004` evaluation report, canonical `params.yaml`, and evaluation evidence | 4 | Yes | `004-ml-evaluation/d04_approval.json` (human-owned); `004-ml-evaluation/evaluation_report.md`; `verification/004_ml_evaluation_verification.md` |
+| Canonical `params.yaml`, tracked run identifier, tracking record, and verification evidence | 5 | Yes | `005-ml-reproducibility/tracking_record.md`; `verification/005_ml_reproducibility_verification.md` |
 | End-to-end acceptance matrix, one-time falsification before/after, and restored pass | 6 | Yes | `verification/stage_6_integrated_acceptance_verification.md` |
 | PIR completion, ADR reconciliation, exit-criteria evidence, M5 readiness, and owner sign-off | 7 | Yes | `verification/stage_7_verification.md` |
 
@@ -543,10 +543,10 @@ None. Reconciliation and sign-off stage.
 |---|---|---|
 | 1. Deterministic anomaly baselines implemented and tested for accepted use cases | `002` verification; Stage 6 acceptance matrix | 2, 6 |
 | 2. Historical data suitability assessed and documented per use case | `001` suitability assessment and manifest | 1 |
-| 3. Candidate ML models evaluated against baselines where justified | `004` evaluation report or closure record (`NOT_EVALUATED`/deterministic-only) | 4 |
-| 4. Model performance and limitations documented with appropriate metrics | `004` report or closure; `005` tracking record when activated | 4, 5 |
-| 5. Only models with demonstrated measurable improvement considered for integration | `004` verdicts or closure; Stage 7 sign-off | 4, 7 |
-| 6. Use cases that do not satisfy data or performance requirements remain deterministic | `001` assessment; `004` report/closure; Stage 7 reconciliation | 1, 4, 7 |
+| 3. Candidate ML models evaluated against baselines where justified | `004` evaluation report (all three approved use cases evaluated; all `DOES_NOT_CLEAR_THRESHOLD`) | 4 |
+| 4. Model performance and limitations documented with appropriate metrics | `004` evaluation report; `005` tracking record with run `384f6c70160044c6af6cc68be2a6fbf1` | 4, 5 |
+| 5. Only models with demonstrated measurable improvement considered for integration | `004` verdicts (no measured improvement; no integration authorized); Stage 7 sign-off | 4, 7 |
+| 6. Use cases that do not satisfy data or performance requirements remain deterministic | `001` assessment; `004` report (all three remain deterministic); Stage 7 reconciliation | 1, 4, 7 |
 
 ---
 
@@ -557,26 +557,26 @@ None. Reconciliation and sign-off stage.
 | Stage | Name | Primary deliverable | ADRs | Gate | Status |
 |---|---|---|---|---|---|
 | 0 | Pre-Implementation Verification & Dependency Check | Verified baseline, tooling, database, SDDs, decisions, and authorization | — | Baseline and approvals verified with no blockers | **Passed (2026-12-15)** |
-| 1 | Synthetic Data Foundation & Suitability Assessment (`001`) | Generator, manifest, synthetic source, ingestion evidence, suitability assessment | 002 | Deterministic dataset, manifest parity, edge cases, assessment filed | **Not started** |
-| 2 | Deterministic Baseline Engine (`002`) | Threshold catalog, pure anomaly package, three-use-case classifier | 002, 009 | Catalog, window, fallback, threshold, severity, and zero-SD evidence | **Not started** |
+| 1 | Synthetic Data Foundation & Suitability Assessment (`001`) | Generator, manifest, synthetic source, ingestion evidence, suitability assessment | 002 | Deterministic dataset, manifest parity, edge cases, assessment filed | **Passed (2026-12-16)** |
+| 2 | Deterministic Baseline Engine (`002`) | Threshold catalog, pure anomaly package, three-use-case classifier | 002, 009 | Catalog, window, fallback, threshold, severity, and zero-SD evidence | **Passed (2026-12-16)** |
 | 3 | Anomaly Persistence, Detection Job & Signal API (`003`, includes `006`) | Migration `0009`, store, handler, submission, read API, view, grants | 002, 003, 005, 010 | Reversible migration, snapshot/idempotency, worker, view/API, permissions | **Passed (2026-12-17)** |
-| 4 | D-04 Gate & ML Candidate Evaluation (`004`) — conditional | D-04 decision record; evaluation report with per-use-case verdicts and provenance, or closure | 002, 009, 012, 013 | Recorded gate; per-use-case verdicts and provenance plus canonical `params.yaml`, or documented closure | **Not started** |
-| 5 | ML Reproducibility & Tracking (`005`) — conditional | Local MLflow run record and complete metadata, or no-change closure | 002, 012, 014 | Complete local run and fail-closed tracking, or closure | **Not started** |
-| 6 | Integrated Acceptance & One-Time Falsification | End-to-end acceptance matrix and falsification evidence | — | Chain reconciles; mutation detected; restored run passes | **Not started** |
-| 7 | ADR Consolidation & Phase Sign-Off | PIR completion, ADR reconciliation, phase sign-off | — | All gates, findings, and exit criteria closed | **Not started** |
+| 4 | D-04 Gate & ML Candidate Evaluation (`004`) — conditional | D-04 decision record; evaluation report with per-use-case verdicts and provenance, or closure | 002, 009, 012, 013 | Recorded gate; per-use-case verdicts and provenance plus canonical `params.yaml`, or documented closure | **Passed (2026-12-17)** |
+| 5 | ML Reproducibility & Tracking (`005`) — conditional | Local MLflow run record and complete metadata, or no-change closure | 002, 012, 014 | Complete local run and fail-closed tracking, or closure | **Passed (2026-12-17)** |
+| 6 | Integrated Acceptance & One-Time Falsification | End-to-end acceptance matrix and falsification evidence | — | Chain reconciles; mutation detected; restored run passes | **Not started (authorization pending)** |
+| 7 | ADR Consolidation & Phase Sign-Off | PIR completion, ADR reconciliation, phase sign-off | — | All gates, findings, and exit criteria closed | **Not started (awaits Stage 6)** |
 
 ### 9.2 Stage record
 
 | Stage | Status | Verification record | Notes |
 |---|---|---|---|
 | 0 | Passed (2026-12-15) | `verification/stage_0_verification.md` | Baseline, 1137 tests, PostgreSQL `0008`, approvals verified; no findings blocking Stage 1 |
-| 1 | Not started | `verification/001_data_foundation_verification.md` (pending) | Assessment is the D-04 input; it does not authorize ML |
-| 2 | Not started | `verification/002_deterministic_baselines_verification.md` (pending) | Pure capability; no persistence or runtime wiring |
+| 1 | Passed (2026-12-16) | `verification/001_data_foundation_verification.md` | Dataset, generator, manifest, ingestion, and suitability assessment complete; assessment is the D-04 input and does not authorize ML |
+| 2 | Passed (2026-12-16) | `verification/002_deterministic_baselines_verification.md` | Catalog, pure anomaly package, and deterministic classification complete; no persistence or runtime wiring |
 | 3 | Passed (2026-12-17) | `verification/003_anomaly_persistence_verification.md` | Includes the folded `006` API/view surface; no ML or exception-workflow scope |
-| 4 | Not started | `verification/004_ml_evaluation_verification.md` (pending) | Conditional on D-04 and evaluability; `005` Task 1.1 `params.yaml` precedes fitting |
-| 5 | Not started | `verification/005_ml_reproducibility_verification.md` (pending) | Conditional on a Stage 4 approved result envelope; DVC remains deferred |
-| 6 | Not started | `verification/stage_6_integrated_acceptance_verification.md` (pending) | Contains the single phase-level falsification |
-| 7 | Not started | `verification/stage_7_verification.md` (pending) | Final gate; no subsequent phase begins before sign-off |
+| 4 | Passed (2026-12-17) | `verification/004_ml_evaluation_verification.md` | D-04 approved all three use cases; all evaluable; all outcomes `DOES_NOT_CLEAR_THRESHOLD`; canonical `params.yaml` present |
+| 5 | Passed (2026-12-17) | `verification/005_ml_reproducibility_verification.md` | Activated by three approved result envelopes; local run `384f6c70160044c6af6cc68be2a6fbf1` recorded; DVC remains deferred |
+| 6 | Not started | `verification/stage_6_integrated_acceptance_verification.md` (pending) | Stages 1–5 complete; Stage 6 authorization not granted. Contains the single phase-level falsification |
+| 7 | Not started | `verification/stage_7_verification.md` (pending) | Final gate; awaits Stage 6 and explicit owner sign-off |
 
-**Execution Plan status:** Approved — project-owner approval 2026-12-15.  
-**Execution authorization:** Stage 0 authorized 2026-12-15 and completed; Stages 1-7 not authorized.
+**Execution Plan status:** Approved — project-owner approval 2026-12-15; Stages 0–5 executed and verified.  
+**Execution authorization:** Stages 0–5 executed and completed; Stages 6–7 not authorized.
