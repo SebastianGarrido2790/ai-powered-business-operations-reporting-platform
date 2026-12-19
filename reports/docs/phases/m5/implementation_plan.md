@@ -6,8 +6,8 @@
 |---|---|
 | Document type | Phase Implementation Plan & Architectural Decisions |
 | Phase | M5 — AI Intelligence |
-| Version | 0.3 — Batch 1–2 decisions approved |
-| Status | **Batch 1–2 approved (2026-12-18) — awaiting Batch 3 decisions (no implementation authorized)** |
+| Version | 0.4 — Batch 1–3 decisions approved |
+| Status | **Batch 1–3 approved (2026-12-18) — all decisions approved; no implementation authorized outside approved SDD/execution-plan stage gates** |
 | Preceding phase | M4 — Predictive Analytics & Anomaly Detection (signed off 2026-12-18) |
 | Governing requirements | `reports/docs/implementation_roadmap.md` §3 M5 · `reports/docs/grounding/prd.md` (§3, §4.3, §6.4–§6.8, §7.2, §7.5, §8.1–§8.3, §9, §10.3) · `reports/docs/grounding/product_charter.md` (§6, §8-E, §9, §10) · `reports/docs/grounding/user_story.md` (US-07–09, US-11–15, §13) · `invariants.md` |
 | Authoritative ADRs | ADR-001 · ADR-002 · ADR-003 · ADR-005 · ADR-008 · ADR-009 · ADR-010 · ADR-011 · ADR-012 · ADR-013 · ADR-014 (`reports/docs/architecture/system_design.md`) |
@@ -229,8 +229,8 @@ A candidate is a planning hypothesis, **not** authorization to implement. Featur
 | D-07.2 | M4 anomaly signal context and executive publication gate | D-07 | Optional M4 input contract; `PublicationService` guard | Yes (independent) | **✅ Approved (Batch 2, 2026-12-18)** |
 | D-08 | Human-review RBAC (`sourcing.approve`), audit trail, and draft visibility | — | `permissions.py`, `manifest.yaml`, approval authority, `executive_viewer` | Yes | **✅ Approved (Batch 2, 2026-12-18)** |
 | D-09 | Untrusted input, prompt-injection, and log-redaction controls | — | `core/logging/filters.py`, prompt/data boundary, zero tool authority | **No** (single viable option) | **✅ Approved (fixed constraint) (Batch 2, 2026-12-18)** |
-| D-10 | Evaluation harness, acceptance thresholds, and CI boundary | — | Quality release gates, CI determinism, synthetic caveat | Yes (thresholds) | Proposed |
-| D-10.1 | Evaluation artifact storage (committed JSON vs. MLflow) | D-10 | Avoids coupling LLM extra to `ml` extra (`mlflow`/`torch`) | Inherits D-10 | Proposed |
+| D-10 | Evaluation harness, acceptance thresholds, and CI boundary | — | Quality release gates, CI determinism, synthetic caveat | Yes (thresholds) | **✅ Approved (Batch 3, 2026-12-18)** |
+| D-10.1 | Evaluation artifact storage (committed JSON vs. MLflow) | D-10 | Avoids coupling LLM extra to `ml` extra (`mlflow`/`torch`) | Inherits D-10 | **✅ Approved (Batch 3, 2026-12-18)** |
 
 Valid lifecycle statuses: `Proposed` · `Under Review` · `Approved` · `Rejected` · `Superseded` · `Implemented` · `Verified`.
 
@@ -240,7 +240,7 @@ Valid lifecycle statuses: `Proposed` · `Under Review` · `Approved` · `Rejecte
 |---|---|---|
 | **Batch 1 — Foundation, Qualification & Data** | ✅ D-01 (.1, .2), D-02 (.1), D-03 (fixed), D-04 (.1) + nested D-01.1, D-01.2, D-02.1, D-04.1 | Approved as a foundation: platform Core contract, fake adapter, provider qualification probe, and deterministic synthetic corpus generation. Unlocks `001` gateway scaffolding, the time-boxed D-02 probe, and `002` corpus generation in parallel. |
 | **Batch 2 — Domain Contracts, Narratives, RBAC & Safety** | ✅ D-05 (.1), D-06 (.1), D-07 (.1, .2), D-08, D-09 (fixed) + nested D-05.1, D-06.1, D-07.1, D-07.2 | Approved migrations `0011` and `0012`, closed taxonomy/schemas, entity-resolution rules, grounding verifier, executive publication gate, and `sourcing.approve` before drafting `003` and `004` specs. |
-| **Batch 3 — Evaluation Gates** | D-10 (.1) | Locks offline eval harness, artifact format, and pass/fail quality gates (either upfront working targets or calibrated after `002` corpus inspection) before `005` spec and Stage acceptance. |
+| **Batch 3 — Evaluation Gates** | ✅ D-10 (.1) + nested D-10.1 | Approved offline eval harness, artifact format, and pass/fail quality gates (either upfront working targets or calibrated after `002` corpus inspection) before `005` spec and Stage acceptance. |
 
 ---
 
@@ -844,7 +844,7 @@ Yes — Human Project Owner / Business Owner (thresholds are business quality ga
 
 #### Decision status
 
-**Proposed** (Batch 3).
+**✅ Approved** (Batch 3, 2026-12-18).
 
 #### Consequences
 
@@ -860,7 +860,7 @@ Yes — Human Project Owner / Business Owner (thresholds are business quality ga
 - **Context:** M4's `mlflow` sits in the `ml` extra alongside `torch`, `transformers`, `xgboost`, and `scikit-learn` (`pyproject.toml:39–48`), and its local file store is Git-ignored development evidence (not portable across reviewers).
 - **Recommendation:** **Committed lightweight JSON + Markdown summary reports** in `evaluation/llm/reports/` (metrics, hashes, versions, aggregate failure counts, limitations — synthetic only, no raw prompts/messages if ever adapted to real data). Do **not** couple M5 LLM evaluation to the `ml` extra or MLflow.
 - **Approval:** Inherits D-10.
-- **Status:** **Proposed** (Batch 3).
+- **Status:** **✅ Approved** (Batch 3, 2026-12-18).
 
 ---
 
