@@ -6,8 +6,8 @@
 |---|---|
 | Document type | Phase Implementation Plan & Architectural Decisions |
 | Phase | M5 — AI Intelligence |
-| Version | 0.1 — Proposed pre-implementation baseline |
-| Status | Proposed — awaiting Batch 1–3 decisions (no implementation authorized) |
+| Version | 0.2 — Batch 1 decisions approved |
+| Status | **Batch 1 approved (2026-12-18) — awaiting Batch 2–3 decisions (no implementation authorized)** |
 | Preceding phase | M4 — Predictive Analytics & Anomaly Detection (signed off 2026-12-18) |
 | Governing requirements | `reports/docs/implementation_roadmap.md` §3 M5 · `reports/docs/grounding/prd.md` (§3, §4.3, §6.4–§6.8, §7.2, §7.5, §8.1–§8.3, §9, §10.3) · `reports/docs/grounding/product_charter.md` (§6, §8-E, §9, §10) · `reports/docs/grounding/user_story.md` (US-07–09, US-11–15, §13) · `invariants.md` |
 | Authoritative ADRs | ADR-001 · ADR-002 · ADR-003 · ADR-005 · ADR-008 · ADR-009 · ADR-010 · ADR-011 · ADR-012 · ADR-013 · ADR-014 (`reports/docs/architecture/system_design.md`) |
@@ -212,14 +212,14 @@ A candidate is a planning hypothesis, **not** authorization to implement. Featur
 
 | ID | Title | Parent | Scope / Impact | Approval Required | Status |
 |---|---|---|---|---|---|
-| D-01 | Platform LLM gateway boundary and dependency strategy | — | Platform Core contract, optional extras, import boundary | Yes | Proposed |
-| D-01.1 | LLM execution metadata and cost-tracking persistence | D-01 | New `platform.llm_executions` migration (`0010`) vs. Sourcing/logs | Yes (independent) | Proposed |
-| D-01.2 | Timeout, retry, token cap, and failure-classification policy | D-01 | Worker lease safety, fail-closed semantics, retry budget | Inherits D-01 | Proposed |
-| D-02 | Initial LLM provider, model selection, and qualification | — | External vendor, pricing/data terms, CI isolation | Yes (**Unresolved test** recommended) | Proposed |
-| D-02.1 | Provider transport: direct `httpx` REST vs. official SDK | D-02 | Runtime dependency footprint and maintenance | Inherits D-02 (revisit post-qualification) | Proposed |
-| D-03 | Asynchronous worker execution boundary | — | No API-inline LLM calls (INV-008 / ADR-005) | **No** (single viable option) | Proposed (fixed) |
-| D-04 | Synthetic supplier communication corpus and real-data boundary | — | Dataset generation, labeling, M4 key linkage, NFR-DAT-04/05 | Yes | Proposed |
-| D-04.1 | Language scope and dev/eval split hygiene | D-04 | Corpus representativeness and leakage prevention | Inherits D-04 | Proposed |
+| D-01 | Platform LLM gateway boundary and dependency strategy | — | Platform Core contract, optional extras, import boundary | Yes | **✅ Approved (Batch 1, 2026-12-18)** |
+| D-01.1 | LLM execution metadata and cost-tracking persistence | D-01 | New `platform.llm_executions` migration (`0010`) vs. Sourcing/logs | Yes (independent) | **✅ Approved (Batch 1, 2026-12-18)** |
+| D-01.2 | Timeout, retry, token cap, and failure-classification policy | D-01 | Worker lease safety, fail-closed semantics, retry budget | Inherits D-01 | **✅ Approved (Batch 1, 2026-12-18)** |
+| D-02 | Initial LLM provider, model selection, and qualification | — | External vendor, pricing/data terms, CI isolation | Yes (**Unresolved test** recommended) | **✅ Approved — Unresolved qualification recommended (Batch 1, 2026-12-18)** |
+| D-02.1 | Provider transport: direct `httpx` REST vs. official SDK | D-02 | Runtime dependency footprint and maintenance | Inherits D-02 (revisit post-qualification) | **✅ Approved (Batch 1, 2026-12-18)** |
+| D-03 | Asynchronous worker execution boundary | — | No API-inline LLM calls (INV-008 / ADR-005) | **No** (single viable option) | **✅ Approved (fixed constraint) (Batch 1, 2026-12-18)** |
+| D-04 | Synthetic supplier communication corpus and real-data boundary | — | Dataset generation, labeling, M4 key linkage, NFR-DAT-04/05 | Yes | **✅ Approved (Batch 1, 2026-12-18)** |
+| D-04.1 | Language scope and dev/eval split hygiene | D-04 | Corpus representativeness and leakage prevention | Inherits D-04 | **✅ Approved (Batch 1, 2026-12-18)** |
 | D-05 | Communication persistence, ingestion path, and separation from ERP entities | — | Migration `0011`, API surface, assessment versioning | Yes | Proposed |
 | D-05.1 | Missing/ambiguous PO reference and M6 exception boundary | D-05 | Prevents M6 scope creep; preserves FR-AI-07 | Inherits D-05 | Proposed |
 | D-06 | Classification taxonomy, extraction schema, and exact entity resolution | — | Closed Pydantic contract, business-domain labels, `identity.py` reuse | Yes | Proposed |
@@ -238,7 +238,7 @@ Valid lifecycle statuses: `Proposed` · `Under Review` · `Approved` · `Rejecte
 
 | Batch | Decisions | Why this order |
 |---|---|---|
-| **Batch 1 — Foundation, Qualification & Data** | D-01 (.1, .2), D-02 (.1), D-03 (fixed), D-04 (.1) | Independent of Sourcing taxonomy and narrative UI. Unlocks `001` gateway scaffolding, the time-boxed D-02 provider qualification probe, and `002` synthetic corpus generation in parallel. |
+| **Batch 1 — Foundation, Qualification & Data** | ✅ D-01 (.1, .2), D-02 (.1), D-03 (fixed), D-04 (.1) + nested D-01.1, D-01.2, D-02.1, D-04.1 | Approved as a foundation: platform Core contract, fake adapter, provider qualification probe, and deterministic synthetic corpus generation. Unlocks `001` gateway scaffolding, the time-boxed D-02 probe, and `002` corpus generation in parallel. |
 | **Batch 2 — Domain Contracts, Narratives, RBAC & Safety** | D-05 (.1), D-06 (.1), D-07 (.1, .2), D-08, D-09 (fixed) | Locks migrations `0011` and `0012`, closed taxonomy/schemas, entity-resolution rules, grounding verifier, executive publication gate, and `sourcing.approve` before drafting `003` and `004` specs. |
 | **Batch 3 — Evaluation Gates** | D-10 (.1) | Locks offline eval harness, artifact format, and pass/fail quality gates (either upfront working targets or calibrated after `002` corpus inspection) before `005` spec and Stage acceptance. |
 
@@ -291,7 +291,7 @@ Yes — Human Project Owner / Technical Owner (establishes a Platform Core contr
 
 #### Decision status
 
-**Proposed** (Batch 1).
+**✅ Approved** (Batch 1, 2026-12-18).
 
 #### Consequences
 
@@ -312,7 +312,7 @@ Yes — Human Project Owner / Technical Owner (establishes a Platform Core contr
   - **Option C — Structured logs only.** No DB table, but cost/token rollups and failed-call auditing cannot be queried transactionally for M7.
 - **Recommendation:** **Option A.** Keeps `platform` strictly metadata-only (same pattern as `platform.jobs` and `platform.job_attempts`), supports M7 cost/failure monitoring across modules, and captures failed calls even when no domain assessment row is created.
 - **Approval:** **Yes — independent approval required** (adds a new `platform` schema table and migration `0010`).
-- **Status:** **Proposed** (Batch 1).
+- **Status:** **✅ Approved** (Batch 1, 2026-12-18).
 
 #### Nested decision D-01.2 — Timeout, Retry, Token Cap, and Failure-Classification Policy
 
@@ -327,7 +327,7 @@ Yes — Human Project Owner / Technical Owner (establishes a Platform Core contr
     - `TransientJobError` (bounded retry via worker backoff `30s → 120s → 480s`): HTTP `429` rate limit (honoring bounded `Retry-After` if within budget), `5xx`, network timeout/reset.
   - **Gateway-level retries:** `0` (let the existing durable worker retry loop handle retries with persistent attempt records, avoiding nested retry amplification `in_call × worker`). Record every failed attempt in `platform.llm_executions`.
 - **Approval:** Inherits D-01 (no separate approval required unless owner wants 1 schema-repair retry before permanent failure).
-- **Status:** **Proposed** (Batch 1).
+- **Status:** **✅ Approved** (Batch 1, 2026-12-18).
 
 ---
 
@@ -369,7 +369,7 @@ Yes — Human Project Owner (selects vendor/cost posture and authorizes any live
 
 #### Decision status
 
-**Proposed — Unresolved qualification recommended** (Batch 1).
+**✅ Approved — Unresolved qualification recommended** (Batch 1, 2026-12-18).
 
 #### Consequences
 
@@ -387,7 +387,7 @@ Yes — Human Project Owner (selects vendor/cost posture and authorizes any live
   - **Option B — Official SDK (`openai` or `google-genai`) in `llm` extra.** Maintained schema helpers and error types, but adds optional-extra install/CI-drift surface and may hide retry loops unless explicitly disabled (`max_retries=0`).
 - **Recommendation:** Revisit concretely once D-02 names the provider; lean toward **Option A (`httpx`)** for one simple stateless structured-output endpoint (zero hidden SDK retries, zero new runtime dependency, consistent with INV-017). If the winning provider's structured-output API requires complex SDK-side helpers, approve Option B explicitly in the qualification record.
 - **Approval:** Inherits D-02 (ratified alongside the D-02 qualification result).
-- **Status:** **Proposed** (Batch 1).
+- **Status:** **✅ Approved** (Batch 1, 2026-12-18).
 
 ---
 
@@ -422,7 +422,7 @@ No approval required — only one viable option exists under the applicable cons
 
 #### Decision status
 
-**Proposed (fixed constraint)** (Batch 1).
+**✅ Approved (fixed constraint) (Batch 1, 2026-12-18).**
 
 #### Consequences
 
@@ -469,7 +469,7 @@ Yes — Human Project Owner (approves synthetic corpus scope, target volume, edg
 
 #### Decision status
 
-**Proposed** (Batch 1).
+**✅ Approved** (Batch 1, 2026-12-18).
 
 #### Consequences
 
@@ -486,7 +486,7 @@ Yes — Human Project Owner (approves synthetic corpus scope, target volume, edg
 - **Context:** Neither PRD nor Charter specifies multilingual communications (the only regional note is an illustrative salary disclaimer in Charter §7). Adding a second language halves per-class evaluation sample counts unless volume doubles.
 - **Recommendation:** **English-only** for M5 MVP evaluation, explicitly recorded as a limitation (multilingual evaluation required before processing non-English real mailboxes). Partition strictly into a **dev split** (~30% — allowed for prompt design and D-02 qualification probe) and a **held-out eval split** (~70% — never embedded as few-shot prompt examples; used only for formal `005` scoring).
 - **Approval:** Inherits D-04 (flag if business stakeholder requires non-English messages in M5).
-- **Status:** **Proposed** (Batch 1).
+- **Status:** **✅ Approved** (Batch 1, 2026-12-18).
 
 ---
 
