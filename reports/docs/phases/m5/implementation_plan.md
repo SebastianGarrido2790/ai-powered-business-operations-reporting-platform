@@ -6,8 +6,8 @@
 |---|---|
 | Document type | Phase Implementation Plan & Architectural Decisions |
 | Phase | M5 — AI Intelligence |
-| Version | 0.2 — Batch 1 decisions approved |
-| Status | **Batch 1 approved (2026-12-18) — awaiting Batch 2–3 decisions (no implementation authorized)** |
+| Version | 0.3 — Batch 1–2 decisions approved |
+| Status | **Batch 1–2 approved (2026-12-18) — awaiting Batch 3 decisions (no implementation authorized)** |
 | Preceding phase | M4 — Predictive Analytics & Anomaly Detection (signed off 2026-12-18) |
 | Governing requirements | `reports/docs/implementation_roadmap.md` §3 M5 · `reports/docs/grounding/prd.md` (§3, §4.3, §6.4–§6.8, §7.2, §7.5, §8.1–§8.3, §9, §10.3) · `reports/docs/grounding/product_charter.md` (§6, §8-E, §9, §10) · `reports/docs/grounding/user_story.md` (US-07–09, US-11–15, §13) · `invariants.md` |
 | Authoritative ADRs | ADR-001 · ADR-002 · ADR-003 · ADR-005 · ADR-008 · ADR-009 · ADR-010 · ADR-011 · ADR-012 · ADR-013 · ADR-014 (`reports/docs/architecture/system_design.md`) |
@@ -220,15 +220,15 @@ A candidate is a planning hypothesis, **not** authorization to implement. Featur
 | D-03 | Asynchronous worker execution boundary | — | No API-inline LLM calls (INV-008 / ADR-005) | **No** (single viable option) | **✅ Approved (fixed constraint) (Batch 1, 2026-12-18)** |
 | D-04 | Synthetic supplier communication corpus and real-data boundary | — | Dataset generation, labeling, M4 key linkage, NFR-DAT-04/05 | Yes | **✅ Approved (Batch 1, 2026-12-18)** |
 | D-04.1 | Language scope and dev/eval split hygiene | D-04 | Corpus representativeness and leakage prevention | Inherits D-04 | **✅ Approved (Batch 1, 2026-12-18)** |
-| D-05 | Communication persistence, ingestion path, and separation from ERP entities | — | Migration `0011`, API surface, assessment versioning | Yes | Proposed |
-| D-05.1 | Missing/ambiguous PO reference and M6 exception boundary | D-05 | Prevents M6 scope creep; preserves FR-AI-07 | Inherits D-05 | Proposed |
-| D-06 | Classification taxonomy, extraction schema, and exact entity resolution | — | Closed Pydantic contract, business-domain labels, `identity.py` reuse | Yes | Proposed |
-| D-06.1 | Composite confidence and human-review routing rule | D-06 | Operationalizes FR-AI-05 without trusting raw LLM confidence | Inherits D-06 (independent if thresholds disputed) | Proposed |
-| D-07 | Report narrative persistence and decoupled execution | — | Resolves `0007` DB lock; migration `0012` vs. altering `report_runs` | Yes | Proposed |
-| D-07.1 | Numeric grounding and deterministic claim verification | D-07 | Enforces FR-REP-07 mechanically | Inherits D-07 | Proposed |
-| D-07.2 | M4 anomaly signal context and executive publication gate | D-07 | Optional M4 input contract; `PublicationService` guard | Yes (independent) | Proposed |
-| D-08 | Human-review RBAC (`sourcing.approve`), audit trail, and draft visibility | — | `permissions.py`, `manifest.yaml`, approval authority, `executive_viewer` | Yes | Proposed |
-| D-09 | Untrusted input, prompt-injection, and log-redaction controls | — | `core/logging/filters.py`, prompt/data boundary, zero tool authority | **No** (single viable option) | Proposed (fixed) |
+| D-05 | Communication persistence, ingestion path, and separation from ERP entities | — | Migration `0011`, API surface, assessment versioning | Yes | **✅ Approved (Batch 2, 2026-12-18)** |
+| D-05.1 | Missing/ambiguous PO reference and M6 exception boundary | D-05 | Prevents M6 scope creep; preserves FR-AI-07 | Inherits D-05 | **✅ Approved (Batch 2, 2026-12-18)** |
+| D-06 | Classification taxonomy, extraction schema, and exact entity resolution | — | Closed Pydantic contract, business-domain labels, `identity.py` reuse | Yes | **✅ Approved (Batch 2, 2026-12-18)** |
+| D-06.1 | Composite confidence and human-review routing rule | D-06 | Operationalizes FR-AI-05 without trusting raw LLM confidence | Inherits D-06 (independent if thresholds disputed) | **✅ Approved (Batch 2, 2026-12-18)** |
+| D-07 | Report narrative persistence and decoupled execution | — | Resolves `0007` DB lock; migration `0012` vs. altering `report_runs` | Yes | **✅ Approved (Batch 2, 2026-12-18)** |
+| D-07.1 | Numeric grounding and deterministic claim verification | D-07 | Enforces FR-REP-07 mechanically | Inherits D-07 | **✅ Approved (Batch 2, 2026-12-18)** |
+| D-07.2 | M4 anomaly signal context and executive publication gate | D-07 | Optional M4 input contract; `PublicationService` guard | Yes (independent) | **✅ Approved (Batch 2, 2026-12-18)** |
+| D-08 | Human-review RBAC (`sourcing.approve`), audit trail, and draft visibility | — | `permissions.py`, `manifest.yaml`, approval authority, `executive_viewer` | Yes | **✅ Approved (Batch 2, 2026-12-18)** |
+| D-09 | Untrusted input, prompt-injection, and log-redaction controls | — | `core/logging/filters.py`, prompt/data boundary, zero tool authority | **No** (single viable option) | **✅ Approved (fixed constraint) (Batch 2, 2026-12-18)** |
 | D-10 | Evaluation harness, acceptance thresholds, and CI boundary | — | Quality release gates, CI determinism, synthetic caveat | Yes (thresholds) | Proposed |
 | D-10.1 | Evaluation artifact storage (committed JSON vs. MLflow) | D-10 | Avoids coupling LLM extra to `ml` extra (`mlflow`/`torch`) | Inherits D-10 | Proposed |
 
@@ -239,7 +239,7 @@ Valid lifecycle statuses: `Proposed` · `Under Review` · `Approved` · `Rejecte
 | Batch | Decisions | Why this order |
 |---|---|---|
 | **Batch 1 — Foundation, Qualification & Data** | ✅ D-01 (.1, .2), D-02 (.1), D-03 (fixed), D-04 (.1) + nested D-01.1, D-01.2, D-02.1, D-04.1 | Approved as a foundation: platform Core contract, fake adapter, provider qualification probe, and deterministic synthetic corpus generation. Unlocks `001` gateway scaffolding, the time-boxed D-02 probe, and `002` corpus generation in parallel. |
-| **Batch 2 — Domain Contracts, Narratives, RBAC & Safety** | D-05 (.1), D-06 (.1), D-07 (.1, .2), D-08, D-09 (fixed) | Locks migrations `0011` and `0012`, closed taxonomy/schemas, entity-resolution rules, grounding verifier, executive publication gate, and `sourcing.approve` before drafting `003` and `004` specs. |
+| **Batch 2 — Domain Contracts, Narratives, RBAC & Safety** | ✅ D-05 (.1), D-06 (.1), D-07 (.1, .2), D-08, D-09 (fixed) + nested D-05.1, D-06.1, D-07.1, D-07.2 | Approved migrations `0011` and `0012`, closed taxonomy/schemas, entity-resolution rules, grounding verifier, executive publication gate, and `sourcing.approve` before drafting `003` and `004` specs. |
 | **Batch 3 — Evaluation Gates** | D-10 (.1) | Locks offline eval harness, artifact format, and pass/fail quality gates (either upfront working targets or calibrated after `002` corpus inspection) before `005` spec and Stage acceptance. |
 
 ---
@@ -532,7 +532,7 @@ Yes — Human Project Owner (introduces migration `0011` and new Sourcing API co
 
 #### Decision status
 
-**Proposed** (Batch 2).
+**✅ Approved** (Batch 2, 2026-12-18).
 
 #### Consequences
 
@@ -548,7 +548,7 @@ Yes — Human Project Owner (introduces migration `0011` and new Sourcing API co
 - **Question:** PRD §6.4 #6 lists "supplier communication with missing or ambiguous purchase order reference" in the exception catalog. Should M5 create exception-workflow rows (`status`, `assignee`, `escalation`) for those messages?
 - **Recommendation:** **No.** Mirror M4 D-03's clean boundary: M5 records deterministic resolution outcomes (`MATCHED`, `MISSING_REFERENCE`, `UNRESOLVED`, `AMBIGUOUS`, `SUPPLIER_MISMATCH`) inside `message_ai_assessments.entity_resolution` and routes them to `PENDING_REVIEW`. M6 owns full exception tables, assignment, escalation, and n8n notification workflows consuming these persisted records.
 - **Approval:** Inherits D-05.
-- **Status:** **Proposed** (Batch 2).
+- **Status:** **✅ Approved** (Batch 2, 2026-12-18).
 
 ---
 
@@ -593,7 +593,7 @@ Yes — Human Project Owner / Business Owner (ratifies domain intent labels, urg
 
 #### Decision status
 
-**Proposed** (Batch 2).
+**✅ Approved** (Batch 2, 2026-12-18).
 
 #### Consequences
 
@@ -617,7 +617,7 @@ Yes — Human Project Owner / Business Owner (ratifies domain intent labels, urg
   - **Option B — Single LLM self-reported confidence threshold.** Fails safety when a model is confidently wrong or miscalibrated.
 - **Recommendation:** **Option A.** Makes routing deterministic, explainable, and independently unit-testable, while allowing the advisory confidence threshold to remain configurable without code changes.
 - **Approval:** Inherits D-06 (independent approval only if the consequential-intent list or default threshold is disputed).
-- **Status:** **Proposed** (Batch 2).
+- **Status:** **✅ Approved** (Batch 2, 2026-12-18).
 
 ---
 
@@ -662,7 +662,7 @@ Yes — Human Project Owner (introduces migration `0012` and keeps `report_runs`
 
 #### Decision status
 
-**Proposed** (Batch 2).
+**✅ Approved** (Batch 2, 2026-12-18).
 
 #### Consequences
 
@@ -685,7 +685,7 @@ Yes — Human Project Owner (introduces migration `0012` and keeps `report_runs`
   - **Option B — Free-form narrative relying on human review or LLM-as-judge alone.** Fails FR-REP-07 mechanical verification; fluent errors slip past review.
 - **Recommendation:** **Option A.** Human review still validates tone, clarity, emphasis, and completeness; the verifier eliminates invented/altered numbers deterministically.
 - **Approval:** Inherits D-07.
-- **Status:** **Proposed** (Batch 2).
+- **Status:** **✅ Approved** (Batch 2, 2026-12-18).
 
 #### Nested decision D-07.2 — M4 Anomaly Signal Context and Executive Publication Gate
 
@@ -696,7 +696,7 @@ Yes — Human Project Owner (introduces migration `0012` and keeps `report_runs`
   2. **Executive publication gate:** In `PublicationService.validate_executive_report()`, if **any** narrative exists for the executive report, block transitioning `report_runs` to `VALIDATED` or `PUBLISHED` unless the chosen/latest narrative has `grounding_status = PASSED` **and** `review_status = VALIDATED`. Executive reports **without** any narrative continue to validate as pure deterministic M3 reports (no hard dependency on LLM availability). Enforce `DRAFT → VALIDATED → PUBLISHED` (disallowing direct `DRAFT → PUBLISHED` skip) whenever a narrative is attached.
   3. **Non-executive reports:** Because M3 auto-publishes `daily_operational_digest`, `weekly_supplier_performance`, and `on_demand` before any narrative exists, their narratives maintain an independent `DRAFT → VALIDATED | REJECTED` badge, always carry `ai_generated = true`, and are hidden from `executive_viewer` until `VALIDATED` (matching `_hidden_draft()`).
 - **Approval:** **Yes — independent approval required** (modifies `PublicationService` executive validation semantics and wires M4→M5 consumption).
-- **Status:** **Proposed** (Batch 2).
+- **Status:** **✅ Approved** (Batch 2, 2026-12-18).
 
 ---
 
@@ -744,7 +744,7 @@ Yes — Human Project Owner / Security authority (modifies RBAC permission catal
 
 #### Decision status
 
-**Proposed** (Batch 2).
+**✅ Approved** (Batch 2, 2026-12-18).
 
 #### Consequences
 
@@ -791,7 +791,7 @@ No approval required — only one viable option exists under the applicable cons
 
 #### Decision status
 
-**Proposed (fixed constraint)** (Batch 2).
+**✅ Approved (fixed constraint)** (Batch 2, 2026-12-18).
 
 #### Consequences
 
