@@ -5,7 +5,7 @@
 **Status:** **Authorized** — Execution Plan approved and M5 execution authorized 2026-12-19 (Batch 1–3 decisions and features `001`–`005` approved 2026-12-18 at `c7fccfa`)  
 **Previous phase:** M4 — Predictive Analytics & Anomaly Detection (signed off 2026-12-18; `m4/verification/stage_7_verification.md`)  
 **Decision baseline:** M5 `D-01`–`D-10` (including nested sub-decisions) **approved** 2026-12-18 (`implementation_plan.md` v0.5, commit `c7fccfa`); `D-02` approved as Unresolved qualification probe (winning provider/transport ratified in Stage 3)  
-**SDD baseline:** Packages `001`–`005` drafted alongside this plan (spec, plan, tasks) — awaiting human approval  
+**SDD baseline:** Packages `001`–`005` **approved** 2026-12-20 (`e0d3762`, `5c3f46d`, `df2d904`, `2dc0dc3`, `9444c65`)  
 **Execution authorization:** **Issued 2026-12-19** — M5 execution authorized via this plan; code changes permitted only through the stage gates below (SDD `001`–`005` approval still required before Stage 1)
 
 ---
@@ -47,7 +47,7 @@ Operating protocol: **Analyze → Challenge → Recommend → Human decision →
 |---|---|---|
 | M4 completion | M4 Stage 7 sign-off (`m4/verification/stage_7_verification.md`) | **Satisfied** (2026-12-18) |
 | M5 decisions ratified | Batch 1 (`D-01`–`D-04`), Batch 2 (`D-05`–`D-09`), Batch 3 (`D-10`) marked `Approved` in `implementation_plan.md` | **Satisfied** (2026-12-18, commit `c7fccfa`; `D-02` provider choice ratified at Stage 3) |
-| Feature SDDs approved | Packages `001`–`005` (`spec.md`, `plan.md`, `tasks.md`) approved | **Pending** — drafted alongside this plan |
+| Feature SDDs approved | Packages `001`–`005` (`spec.md`, `plan.md`, `tasks.md`) approved | **Satisfied** (2026-12-20) |
 | Execution Plan approved | This document approved | **Satisfied** (2026-12-19) |
 | Repository baseline | `main` tracking cleanly; expected commit and working tree | `main` at `c7fccfa` (`execution_plan.md` and `001`–`005` drafted untracked); Stage 0 revalidates |
 | Tooling | Python 3.11+, `uv`, `uv.lock`, Ruff, Mypy strict, Pytest, Docker/Compose, Git | Stage 0 verifies |
@@ -174,7 +174,7 @@ None — baseline inspection is sufficient.
 All baseline checks pass; PG 16 at `0009`; zero unexpected M5 code/schema; Batch 1–3 decisions, SDDs `001`–`005`, and execution authorization recorded; Stage 0 evidence filed.
 
 **Gate Status**  
-**Not started** — Execution Plan approved and execution authorized 2026-12-19; awaiting SDD `001`–`005` approvals. Evidence target: `verification/stage_0_verification.md`.
+**Passed** ✅ 2026-12-22 — 1720 passed / 1 deselected / 94.24% coverage on PG 16 at `0009`; see `verification/stage_0_verification.md`.
 
 ---
 
@@ -494,7 +494,7 @@ Stages 0–7 passed; 12-item PIR complete and dispositioned; ADRs and doc drift 
 
 | Stage | Name | Primary deliverable | ADRs | Gate | Status |
 |---|---|---|---|---|---|
-| 0 | Pre-Implementation Verification & Dependency Check | Verified baseline, tooling, PG `0009`, approvals, authorization | — | Baseline & approvals clean with no blockers | Not started |
+| 0 | Pre-Implementation Verification & Dependency Check | Verified baseline, tooling, PG `0009`, approvals, authorization | — | Baseline & approvals clean with no blockers | **Passed** |
 | 1 | Synthetic Communication Corpus (`002`) | Generator, manifest, README, split & injection fixtures | — | Determinism, hash, M4 parity, zero leakage, zero `src/` change | Not started |
 | 2 | Core LLM Gateway, Store & Redaction (`001` Part A) | `core/llm/`, fake adapter, `filters.py`, migration `0010` | 003, 008, 012 | `0010` round-trip, neutrality, API boundary, redaction | Not started |
 | 3 | D-02 Qualification & Live Adapter (`001` Part B) | Qualification report, ratified provider, 1 live adapter | 008 | Ratified provider, fail-closed auth, mocked-transport CI tests | Not started |
@@ -508,7 +508,7 @@ Stages 0–7 passed; 12-item PIR complete and dispositioned; ADRs and doc drift 
 
 | Stage | Status | Verification record | Notes |
 |---|---|---|---|
-| 0 | Not started | `verification/stage_0_verification.md` | Decisions approved at `c7fccfa`; Execution Plan approved + execution authorized 2026-12-19; pending SDD approvals |
+| 0 | **Passed** (2026-12-22) | `verification/stage_0_verification.md` | Decisions approved at `c7fccfa`; Execution Plan authorized 2026-12-19; SDDs approved 2026-12-20 |
 | 1 | Not started | `verification/002_communication_corpus_verification.md` | Runs ahead of Stage 3 to supply dev split for D-02 probe |
 | 2 | Not started | `verification/001a_llm_gateway_core_verification.md` | Zero live provider dependency |
 | 3 | Not started | `verification/001b_provider_adapter_verification.md` | Gated on D-02 qualification & API key authorization |
