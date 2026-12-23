@@ -92,6 +92,39 @@ def test_sensitive_fields_are_redacted(
     assert "session=abc" not in output
 
 
+def test_llm_payload_fields_are_redacted() -> None:
+    """Verify M5 LLM prompt/body/completion keys never reach log output (FR-LG-07)."""
+    redacted = redact_mapping(
+        {
+            "event": "llm_probe",
+            "prompt": "system instructions",
+            "nested": {
+                "message_body": "supplier email body",
+                "supplier_message": {"body": "x"},
+                "completion": "model output",
+                "raw_response": "raw provider payload",
+                "llm_output": "generated text",
+                "api_key": "key-123",
+                "safe_count": 3,
+            },
+        }
+    )
+    rendered = json.dumps(redacted)
+    for secret in (
+        "system instructions",
+        "supplier email body",
+        "model output",
+        "raw provider payload",
+        "generated text",
+        "key-123",
+    ):
+        assert secret not in rendered
+    assert redacted["prompt"] == REDACTED
+    assert redacted["nested"]["message_body"] == REDACTED
+    assert redacted["nested"]["completion"] == REDACTED
+    assert redacted["nested"]["safe_count"] == 3
+
+
 def test_redaction_handles_lists_and_depth_limit() -> None:
     """Verify list values are redacted and deep nesting is bounded."""
     nested: dict[str, Any] = {"password": "secret"}

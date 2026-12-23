@@ -12,7 +12,7 @@ from sqlalchemy import Engine, create_engine, text
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0009_sourcing_anomaly_signals"
+REVISION_HEAD = "0010_platform_llm_executions"
 REVISION_0005 = "0005_sourcing_analytics_attributes"
 REVISION_0004 = "0004_sourcing_curated_entities"
 REVISION_0002 = "0002_platform_jobs_and_metadata"
@@ -39,6 +39,7 @@ PLATFORM_TABLES = {
     "idempotency_keys",
     "job_attempts",
     "jobs",
+    "llm_executions",
     "module_registrations",
 }
 

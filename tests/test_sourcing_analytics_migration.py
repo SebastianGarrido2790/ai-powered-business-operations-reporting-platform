@@ -12,7 +12,7 @@ from sqlalchemy import Engine, create_engine, text
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0009_sourcing_anomaly_signals"
+REVISION_HEAD = "0010_platform_llm_executions"
 REVISION_0005 = "0005_sourcing_analytics_attributes"
 
 requires_database = pytest.mark.skipif(

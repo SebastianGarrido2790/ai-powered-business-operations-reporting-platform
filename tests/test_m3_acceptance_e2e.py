@@ -158,7 +158,7 @@ def m3(
                 "TRUNCATE TABLE sourcing.validation_issues, sourcing.source_records, "
                 "sourcing.deliveries, sourcing.purchase_orders, sourcing.quotes, "
                 "sourcing.requisitions, sourcing.suppliers, sourcing.ingestion_runs, "
-                "platform.job_attempts, platform.idempotency_keys, platform.jobs"
+                "platform.llm_executions, platform.job_attempts, platform.idempotency_keys, platform.jobs"
             )
         )
     clean_bi_state(sourcing_engine)

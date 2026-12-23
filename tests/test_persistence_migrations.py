@@ -12,11 +12,12 @@ from sqlalchemy import Engine, create_engine, text
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0009_sourcing_anomaly_signals"
+REVISION_HEAD = "0010_platform_llm_executions"
 EXPECTED_TABLES = {
     "idempotency_keys",
     "job_attempts",
     "jobs",
+    "llm_executions",
     "module_registrations",
 }
 EXPECTED_ANALYTICS_TABLES = {
@@ -191,6 +192,7 @@ def test_job_constraints_and_indexes(engine: Engine) -> None:
     assert foreign_keys == {
         "fk_idempotency_keys_job_id_jobs",
         "fk_job_attempts_job_id_jobs",
+        "fk_llm_executions_job",
     }
 
 

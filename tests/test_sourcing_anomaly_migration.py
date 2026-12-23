@@ -26,7 +26,7 @@ from sqlalchemy.exc import IntegrityError
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0009_sourcing_anomaly_signals"
+REVISION_HEAD = "0010_platform_llm_executions"
 REVISION_0008 = "0008_report_validation_correlation"
 BI_ROLE = "bopf_bi_reader"
 

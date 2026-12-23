@@ -213,9 +213,10 @@ def test_alembic_upgrade_produces_expected_schema_state() -> None:
             "idempotency_keys",
             "job_attempts",
             "jobs",
+            "llm_executions",
             "module_registrations",
         ]
-        assert revision == "0009_sourcing_anomaly_signals"
+        assert revision == "0010_platform_llm_executions"
 
         # Repeatability: a clean re-upgrade must succeed without manual repair.
         command.downgrade(alembic_config, "base")
@@ -226,8 +227,9 @@ def test_alembic_upgrade_produces_expected_schema_state() -> None:
             "idempotency_keys",
             "job_attempts",
             "jobs",
+            "llm_executions",
             "module_registrations",
         ]
-        assert revision == "0009_sourcing_anomaly_signals"
+        assert revision == "0010_platform_llm_executions"
     finally:
         engine.dispose()

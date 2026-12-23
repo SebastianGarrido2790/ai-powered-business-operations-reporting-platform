@@ -99,7 +99,7 @@ def clean_platform_tables(engine: Engine) -> None:
                 "sourcing.deliveries, sourcing.purchase_orders, "
                 "sourcing.quotes, sourcing.requisitions, sourcing.suppliers, "
                 "sourcing.ingestion_runs, platform.idempotency_keys, "
-                "platform.job_attempts, platform.jobs, "
+                "platform.llm_executions, platform.job_attempts, platform.jobs, "
                 "platform.module_registrations"
             )
         )
