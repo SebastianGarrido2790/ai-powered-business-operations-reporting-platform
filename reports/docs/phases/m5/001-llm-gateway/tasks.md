@@ -5,13 +5,13 @@
 
 ## Part A — Stage 2 (Core, Store, Redaction, Boundaries)
 
-- [ ] **1.1** Define `src/app/core/llm/types.py` and `errors.py` (strict immutable models, `LLM_*` settings, normalized permanent/transient errors).
-- [ ] **1.2** Implement `gateway.py` (`LlmClient` protocol, `LlmGateway` input cap, strict Pydantic parse, cost calculator, metadata-only logs, `0` retries) and `fake.py`.
-- [ ] **1.3** Extend `src/app/core/logging/filters.py` `SENSITIVE_FIELD_NAMES` (`prompt`, `systemprompt`, `completion`, `rawmessage`, `messagebody`, `suppliermessage`, `responsetext`, `rawresponse`, `llmoutput`) and update `tests/test_logging.py`.
-- [ ] **1.4** Add migration `0010_platform_llm_executions.py` and `src/app/core/llm/store.py` (append-only `LlmExecutionStore`). Update `.env.example` with blank placeholders.
-- [ ] **1.5** If approved in `D-01`, remove `langchain`/`langgraph` from `pyproject.toml` `llm` extra and run `uv lock`.
-- [ ] **1.6** Add unit, migration round-trip, and AST import-boundary tests (`test_core_llm.py`, `test_core_llm_migration.py`, `test_core_llm_boundaries.py`).
-- [ ] **1.7** Run `ruff format --check`, `ruff check`, `mypy src tests`, `pytest`; file `verification/001a_llm_gateway_core_verification.md`.
+- [x] **1.1** Define `src/app/core/llm/types.py` and `errors.py` (strict immutable models, `LLM_*` settings, normalized permanent/transient errors).
+- [x] **1.2** Implement `gateway.py` (`LlmClient` protocol, `LlmGateway` input cap, strict Pydantic parse, cost calculator, metadata-only logs, `0` retries) and `fake.py`.
+- [x] **1.3** Extend `src/app/core/logging/filters.py` `SENSITIVE_FIELD_NAMES` (`prompt`, `systemprompt`, `completion`, `rawmessage`, `messagebody`, `suppliermessage`, `responsetext`, `rawresponse`, `llmoutput`) and update `tests/test_logging.py`.
+- [x] **1.4** Add migration `0010_platform_llm_executions.py` and `src/app/core/llm/store.py` (append-only `LlmExecutionStore`). Update `.env.example` with blank placeholders.
+- [x] **1.5** If approved in `D-01`, remove `langchain`/`langgraph` from `pyproject.toml` `llm` extra and run `uv lock`.
+- [x] **1.6** Add unit, migration round-trip, and AST import-boundary tests (`test_core_llm.py`, `test_core_llm_migration.py`, `test_core_llm_boundaries.py`).
+- [x] **1.7** Run `ruff format --check`, `ruff check`, `mypy src tests`, `pytest`; file `verification/001a_llm_gateway_core_verification.md`.
 
 ## Part B — Stage 3 (D-02 Qualification & Single Live Adapter)
 

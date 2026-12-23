@@ -238,7 +238,7 @@ None beyond SDD `001` Part A contract, boundary, redaction, malformed-output, an
 `0010` upgrades from `0009` and downgrades cleanly; zero raw prompt/body/secret columns; `core/llm/` has zero Sourcing imports; API cannot import adapters; `filters.py` redacts prompt/body/completion keys; Ruff, Mypy strict, and Pytest pass; evidence filed.
 
 **Gate Status**  
-**Not started**. Evidence target: `verification/001a_llm_gateway_core_verification.md`.
+**Passed** ✅ 2026-12-22 — `0010` round-trip, gateway/redaction/boundary tests, 1751 passed full suite; see `verification/001a_llm_gateway_core_verification.md`.
 
 ---
 
@@ -496,7 +496,7 @@ Stages 0–7 passed; 12-item PIR complete and dispositioned; ADRs and doc drift 
 |---|---|---|---|---|---|
 | 0 | Pre-Implementation Verification & Dependency Check | Verified baseline, tooling, PG `0009`, approvals, authorization | — | Baseline & approvals clean with no blockers | **Passed** |
 | 1 | Synthetic Communication Corpus (`002`) | Generator, manifest, README, split & injection fixtures | — | Determinism, hash, M4 parity, zero leakage, zero `src/` change | **Passed** |
-| 2 | Core LLM Gateway, Store & Redaction (`001` Part A) | `core/llm/`, fake adapter, `filters.py`, migration `0010` | 003, 008, 012 | `0010` round-trip, neutrality, API boundary, redaction | Not started |
+| 2 | Core LLM Gateway, Store & Redaction (`001` Part A) | `core/llm/`, fake adapter, `filters.py`, migration `0010` | 003, 008, 012 | `0010` round-trip, neutrality, API boundary, redaction | **Passed** |
 | 3 | D-02 Qualification & Live Adapter (`001` Part B) | Qualification report, ratified provider, 1 live adapter | 008 | Ratified provider, fail-closed auth, mocked-transport CI tests | Not started |
 | 4 | Communication Intelligence & `sourcing.approve` (`003`) | `0011`, taxonomy, resolution, worker, RBAC, APIs | 002, 003, 005, 009, 013 | `0011` round-trip, RBAC, idempotency, zero ERP mutation | Not started |
 | 5 | Report Narratives & Executive Gate (`004`) | `0012`, fact-sheet, verifier, worker, gate, APIs | 003, 005, 009, 010, 013 | `0012` round-trip, `report_runs` intact, verifier & gate | Not started |
@@ -510,7 +510,7 @@ Stages 0–7 passed; 12-item PIR complete and dispositioned; ADRs and doc drift 
 |---|---|---|---|
 | 0 | **Passed** (2026-12-22) | `verification/stage_0_verification.md` | Decisions approved at `c7fccfa`; Execution Plan authorized 2026-12-19; SDDs approved 2026-12-20 |
 | 1 | **Passed** (2026-12-22) | `verification/002_communication_corpus_verification.md` | Runs ahead of Stage 3 to supply dev split for D-02 probe |
-| 2 | Not started | `verification/001a_llm_gateway_core_verification.md` | Zero live provider dependency |
+| 2 | **Passed** (2026-12-22) | `verification/001a_llm_gateway_core_verification.md` | Zero live provider dependency |
 | 3 | Not started | `verification/001b_provider_adapter_verification.md` | Gated on D-02 qualification & API key authorization |
 | 4 | Not started | `verification/003_communication_intelligence_verification.md` | Introduces `sourcing.approve` (`manifest.yaml` `0.5.0`) |
 | 5 | Not started | `verification/004_report_narratives_verification.md` | Preserves `report_runs` immutability and M3 16-column view |
