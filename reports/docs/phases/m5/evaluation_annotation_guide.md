@@ -107,7 +107,7 @@ Exact deterministic lookup only, against `purchase_orders.purchase_order_number`
 |---|---|
 | `MATCHED` | Exactly 1 hit |
 | `UNRESOLVED` | 0 hits for a cited reference |
-| `AMBIGUOUS` | > 1 hit for a cited reference |
+| `AMBIGUOUS` | Message cites two distinct valid PO references for one claimed order (conflicting references; deterministic check in `003` post-processing). Also the defensive >1-hit lookup outcome if a future duplicate key ever appears |
 | `MISSING_REFERENCE` | PO-requiring intent (`delivery_delay`, `delivery_confirmation`, `shipment_update`, `quantity_discrepancy`, `po_clarification_request`) cites no PO number |
 | `SUPPLIER_MISMATCH` | PO resolves and supplier resolves, but they are inconsistent |
 
