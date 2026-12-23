@@ -32,6 +32,17 @@ SENSITIVE_FIELD_NAMES: frozenset[str] = frozenset(
         "idtoken",
         "credentials",
         "privatekey",
+        # M5 LLM payloads (SDD 001 FR-LG-07): defense in depth; callers log
+        # metadata only, these keys must never emit raw content.
+        "prompt",
+        "systemprompt",
+        "completion",
+        "rawmessage",
+        "messagebody",
+        "suppliermessage",
+        "responsetext",
+        "rawresponse",
+        "llmoutput",
     }
 )
 

@@ -46,10 +46,11 @@ ml = [
     "transformers>=4.40",
     "xgboost>=2.1",
 ]
+# M5 D-01: LangChain/LangGraph removed (no multi-agent orchestration; the
+# provider-neutral core/llm gateway needs no framework wrapper). The single
+# Stage 3 adapter adds its transport dependency only if ratified (D-02.1).
 llm = [
     "openai>=1.50",
-    "langchain>=0.3",
-    "langgraph>=0.2",
 ]
 observability = [
     "prometheus-client>=0.20",
