@@ -105,6 +105,11 @@ data/synthetic/*
 !data/synthetic/generator.py
 !data/synthetic/README.md
 !data/synthetic/manifest.json
+!data/synthetic/communications/
+data/synthetic/communications/*
+!data/synthetic/communications/generator.py
+!data/synthetic/communications/README.md
+!data/synthetic/communications/manifest.json
 artifacts/
 models/*.pkl
 models/*.h5
