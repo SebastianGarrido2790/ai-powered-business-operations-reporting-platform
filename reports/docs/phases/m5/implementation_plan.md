@@ -217,8 +217,8 @@ A candidate is a planning hypothesis, **not** authorization to implement. Featur
 | D-01 | Platform LLM gateway boundary and dependency strategy | — | Platform Core contract, optional extras, import boundary | Yes | **✅ Approved (Batch 1, 2026-12-18)** |
 | D-01.1 | LLM execution metadata and cost-tracking persistence | D-01 | New `platform.llm_executions` migration (`0010`) vs. Sourcing/logs | Yes (independent) | **✅ Approved (Batch 1, 2026-12-18)** |
 | D-01.2 | Timeout, retry, token cap, and failure-classification policy | D-01 | Worker lease safety, fail-closed semantics, retry budget | Inherits D-01 | **✅ Approved (Batch 1, 2026-12-18)** |
-| D-02 | Initial LLM provider, model selection, and qualification | — | External vendor, pricing/data terms, CI isolation | Yes (**Unresolved test** recommended) | **✅ Approved — Unresolved qualification recommended (Batch 1, 2026-12-18)** |
-| D-02.1 | Provider transport: direct `httpx` REST vs. official SDK | D-02 | Runtime dependency footprint and maintenance | Inherits D-02 (revisit post-qualification) | **✅ Approved (Batch 1, 2026-12-18)** |
+| D-02 | Initial LLM provider, model selection, and qualification | — | External vendor, pricing/data terms, CI isolation | Yes (**Unresolved test** recommended) | **✅ Approved — Unresolved qualification recommended (Batch 1, 2026-12-18); provider ratified conditionally 2026-12-25: Google Gemini `gemini-3.8-flash` (see `001-llm-gateway/provider_qualification.md`)** |
+| D-02.1 | Provider transport: direct `httpx` REST vs. official SDK | D-02 | Runtime dependency footprint and maintenance | Inherits D-02 (revisit post-qualification) | **✅ Approved (Batch 1, 2026-12-18); ratified 2026-12-25: direct `httpx` REST (Option A)** |
 | D-03 | Asynchronous worker execution boundary | — | No API-inline LLM calls (INV-008 / ADR-005) | **No** (single viable option) | **✅ Approved (fixed constraint) (Batch 1, 2026-12-18)** |
 | D-04 | Synthetic supplier communication corpus and real-data boundary | — | Dataset generation, labeling, M4 key linkage, NFR-DAT-04/05 | Yes | **✅ Approved (Batch 1, 2026-12-18)** |
 | D-04.1 | Language scope and dev/eval split hygiene | D-04 | Corpus representativeness and leakage prevention | Inherits D-04 | **✅ Approved (Batch 1, 2026-12-18)** |
@@ -371,7 +371,7 @@ Yes — Human Project Owner (selects vendor/cost posture and authorizes any live
 
 #### Decision status
 
-**✅ Approved — Unresolved qualification recommended** (Batch 1, 2026-12-18).
+**✅ Approved — Unresolved qualification recommended** (Batch 1, 2026-12-18). **Qualification ratified conditionally 2026-12-25:** Google Gemini `gemini-3.8-flash` (evidence in `001-llm-gateway/provider_qualification.md`; paid-tier quota required before Stage 6).
 
 #### Consequences
 
@@ -389,7 +389,7 @@ Yes — Human Project Owner (selects vendor/cost posture and authorizes any live
   - **Option B — Official SDK (`openai` or `google-genai`) in `llm` extra.** Maintained schema helpers and error types, but adds optional-extra install/CI-drift surface and may hide retry loops unless explicitly disabled (`max_retries=0`).
 - **Recommendation:** Revisit concretely once D-02 names the provider; lean toward **Option A (`httpx`)** for one simple stateless structured-output endpoint (zero hidden SDK retries, zero new runtime dependency, consistent with INV-017). If the winning provider's structured-output API requires complex SDK-side helpers, approve Option B explicitly in the qualification record.
 - **Approval:** Inherits D-02 (ratified alongside the D-02 qualification result).
-- **Status:** **✅ Approved** (Batch 1, 2026-12-18).
+- **Status:** **✅ Approved** (Batch 1, 2026-12-18). **Ratified 2026-12-25: Option A (`httpx`)** for the Gemini adapter.
 
 ---
 

@@ -1,0 +1,24 @@
+{
+  "attempted": 26,
+  "budget_usd": "0.50",
+  "estimated_cost_usd": "0",
+  "failures_by_error_code": {
+    "provider_unavailable": 1,
+    "rate_limited": 20,
+    "timeout": 5
+  },
+  "input_tokens": 0,
+  "intent_accuracy_preliminary": null,
+  "intent_correct": 0,
+  "latency_ms_median": 130906,
+  "latency_ms_p50": 130906,
+  "latency_ms_p95": 160047,
+  "mode": "live",
+  "model_id": "gemini-3.8-flash",
+  "output_tokens": 0,
+  "planned": 26,
+  "pricing_version": "google-ai-studio-gemini-3.8-flash-2026-12-25",
+  "provider": "gemini",
+  "schema_valid_rate": 0.0,
+  "stopped_early_budget": false
+}

@@ -269,7 +269,7 @@ None — qualification stage gathers empirical selection evidence; mocked transp
 `provider_qualification.md` filed and `D-02`/`D-02.1` ratified; exactly one live adapter exists (or explicit Option C closure recorded); zero CI dependency on live keys; missing key fails closed; mocked-transport contract tests, Ruff, Mypy strict, and Pytest pass; evidence filed.
 
 **Gate Status**  
-**Not started**. Evidence target: `verification/001b_provider_adapter_verification.md`.
+**Passed conditionally** 2026-12-25 — Gemini `gemini-3.8-flash` + `httpx` ratified; live completions 2/2 schema-valid/intent-correct, failures exclusively transient free-tier throttling; quota condition tracked for Stage 6. See `verification/001b_provider_adapter_verification.md`.
 
 ---
 
@@ -497,7 +497,7 @@ Stages 0–7 passed; 12-item PIR complete and dispositioned; ADRs and doc drift 
 | 0 | Pre-Implementation Verification & Dependency Check | Verified baseline, tooling, PG `0009`, approvals, authorization | — | Baseline & approvals clean with no blockers | **Passed** |
 | 1 | Synthetic Communication Corpus (`002`) | Generator, manifest, README, split & injection fixtures | — | Determinism, hash, M4 parity, zero leakage, zero `src/` change | **Passed** |
 | 2 | Core LLM Gateway, Store & Redaction (`001` Part A) | `core/llm/`, fake adapter, `filters.py`, migration `0010` | 003, 008, 012 | `0010` round-trip, neutrality, API boundary, redaction | **Passed** |
-| 3 | D-02 Qualification & Live Adapter (`001` Part B) | Qualification report, ratified provider, 1 live adapter | 008 | Ratified provider, fail-closed auth, mocked-transport CI tests | Not started |
+| 3 | D-02 Qualification & Live Adapter (`001` Part B) | Qualification report, ratified provider, 1 live adapter | 008 | Ratified provider, fail-closed auth, mocked-transport CI tests | **Passed (conditional)** |
 | 4 | Communication Intelligence & `sourcing.approve` (`003`) | `0011`, taxonomy, resolution, worker, RBAC, APIs | 002, 003, 005, 009, 013 | `0011` round-trip, RBAC, idempotency, zero ERP mutation | Not started |
 | 5 | Report Narratives & Executive Gate (`004`) | `0012`, fact-sheet, verifier, worker, gate, APIs | 003, 005, 009, 010, 013 | `0012` round-trip, `report_runs` intact, verifier & gate | Not started |
 | 6 | Offline AI Evaluation (`005`) | `evaluate_ai.py`, committed JSON/MD reports | 012 | Hard gates 100%/0%, honest verdicts, no live CI calls | Not started |
@@ -511,7 +511,7 @@ Stages 0–7 passed; 12-item PIR complete and dispositioned; ADRs and doc drift 
 | 0 | **Passed** (2026-12-22) | `verification/stage_0_verification.md` | Decisions approved at `c7fccfa`; Execution Plan authorized 2026-12-19; SDDs approved 2026-12-20 |
 | 1 | **Passed** (2026-12-22) | `verification/002_communication_corpus_verification.md` | Runs ahead of Stage 3 to supply dev split for D-02 probe |
 | 2 | **Passed** (2026-12-22) | `verification/001a_llm_gateway_core_verification.md` | Zero live provider dependency |
-| 3 | Not started | `verification/001b_provider_adapter_verification.md` | Gated on D-02 qualification & API key authorization |
+| 3 | **Passed (conditional)** (2026-12-25) | `verification/001b_provider_adapter_verification.md` | Gemini `gemini-3.8-flash` + `httpx` ratified; paid-tier quota required before Stage 6 |
 | 4 | Not started | `verification/003_communication_intelligence_verification.md` | Introduces `sourcing.approve` (`manifest.yaml` `0.5.0`) |
 | 5 | Not started | `verification/004_report_narratives_verification.md` | Preserves `report_runs` immutability and M3 16-column view |
 | 6 | Not started | `verification/005_llm_evaluation_verification.md` | Offline only; committed summary reports; no MLflow |
