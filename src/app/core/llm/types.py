@@ -109,6 +109,7 @@ class LlmRequest(BaseModel):
     module_id: str
     correlation_id: str | None = None
     job_id: UUID | None = None
+    response_schema: dict[str, object] | None = None
     max_input_chars: int | None = Field(default=None, gt=0)
     max_output_tokens: int | None = Field(default=None, gt=0)
     timeout_seconds: float | None = Field(default=None, gt=0)
