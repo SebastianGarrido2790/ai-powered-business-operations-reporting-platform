@@ -162,7 +162,8 @@ def test_live_configuration_fails_closed_without_key(
 ) -> None:
     monkeypatch.setenv("LLM_PROVIDER", "someone")
     monkeypatch.setenv("LLM_MODEL_ID", "some-model")
-    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    # Empty string overrides any .env-provided key (env vars beat env file).
+    monkeypatch.setenv("LLM_API_KEY", "")
     settings = LlmSettings()
     with pytest.raises(Exception, match="not configured"):
         settings.require_live_configuration()
