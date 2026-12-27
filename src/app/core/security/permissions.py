@@ -29,6 +29,7 @@ class SourcingPermission(StrEnum):
     MANAGE = "sourcing.manage"
     INGEST = "sourcing.ingest"
     REPORT = "sourcing.report"
+    APPROVE = "sourcing.approve"
 
 
 class CanonicalRole(StrEnum):
@@ -70,6 +71,8 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             SourcingPermission.MANAGE.value,
             SourcingPermission.INGEST.value,
             SourcingPermission.REPORT.value,
+            # M5 D-08: sourcing.approve is granted ONLY to operations_manager.
+            SourcingPermission.APPROVE.value,
         }
     ),
     CanonicalRole.EXECUTIVE_VIEWER.value: frozenset(

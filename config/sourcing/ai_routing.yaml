@@ -1,0 +1,14 @@
+# M5 AI routing policy (SDD 003 FR-CI-06 / D-06.1).
+# Deterministic composite review routing; model confidence is advisory only.
+version: "1.0.0"
+consequential_intents:
+  - price_change_or_quotation
+  - delivery_delay
+  - quantity_discrepancy
+po_requiring_intents:
+  - delivery_delay
+  - delivery_confirmation
+  - shipment_update
+  - quantity_discrepancy
+  - po_clarification_request
+advisory_confidence_threshold: 0.80

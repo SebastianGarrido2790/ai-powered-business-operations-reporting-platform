@@ -25,6 +25,7 @@ from app.modules.sourcing.anomaly_runtime.submission import (
     AnomalyDetectionJobStore,
     AnomalyDetectionSubmissionService,
 )
+from app.modules.sourcing.communications.store import CommunicationStore
 from app.modules.sourcing.config.sources import SecretResolver, SourceDefinition, SourceRegistry
 from app.modules.sourcing.ingestion.submission import (
     JobSubmissionStore,
@@ -84,6 +85,7 @@ class SourcingServices:
         report_projection_service: ReportProjectionService | None = None,
         anomaly_read_store: AnomalyReadStore | None = None,
         anomaly_detection_submission_service: AnomalyDetectionSubmissionService | None = None,
+        communication_store: CommunicationStore | None = None,
     ) -> None:
         self.engine = engine
         self.job_store: JobSubmissionStore = job_store or JobStore(engine)
@@ -125,4 +127,7 @@ class SourcingServices:
         self.anomaly_detection_submission_service = (
             anomaly_detection_submission_service
             or AnomalyDetectionSubmissionService(cast(AnomalyDetectionJobStore, self.job_store))
+        )
+        self.communication_store = communication_store or CommunicationStore(
+            engine, job_store=cast(JobStore, self.job_store)
         )

@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 
 MODULE_ID: Final[str] = "sourcing"
 MODULE_NAME: Final[str] = "Sourcing Operations Intelligence"
-MODULE_VERSION: Final[str] = "0.4.0"
+MODULE_VERSION: Final[str] = "0.5.0"
 
 MODULE_DIRECTORY: Final = Path(__file__).resolve().parent
 DEFAULT_MANIFEST_PATH: Final = MODULE_DIRECTORY / "manifest.yaml"
@@ -427,6 +427,36 @@ class SourcingModuleContract(BusinessModuleContract):
         dispatcher.register(
             "sourcing.report_generation",
             report_handler,
+            owner=self.manifest.id,
+        )
+
+        from app.core.llm.adapters.gemini import GeminiLlmClient
+        from app.core.llm.gateway import LlmGateway
+        from app.core.llm.store import LlmExecutionStore
+        from app.core.llm.types import LlmSettings
+        from app.modules.sourcing.communications.handler import MessageProcessingHandler
+        from app.modules.sourcing.communications.lookup import PostgresEntityLookup
+        from app.modules.sourcing.communications.routing import load_routing_policy
+        from app.modules.sourcing.communications.store import CommunicationStore
+
+        _llm_settings = LlmSettings()
+        _gateway = LlmGateway(
+            GeminiLlmClient(_llm_settings),
+            _llm_settings,
+            store=LlmExecutionStore(runtime.engine),
+        )
+        _routing_path = (
+            Path(__file__).resolve().parents[4] / "config" / "sourcing" / "ai_routing.yaml"
+        )
+        message_handler = MessageProcessingHandler(
+            gateway=_gateway,
+            store=CommunicationStore(runtime.engine),
+            lookup=PostgresEntityLookup(runtime.engine),
+            routing=load_routing_policy(_routing_path),
+        )
+        dispatcher.register(
+            "sourcing.message_processing",
+            message_handler,
             owner=self.manifest.id,
         )
 
