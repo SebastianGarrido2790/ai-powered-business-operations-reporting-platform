@@ -21,7 +21,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
 REVISION_0009 = "0009_sourcing_anomaly_signals"
-REVISION_HEAD = "0010_platform_llm_executions"
+REVISION_HEAD = "0011_sourcing_communications"
 EXPECTED_COLUMNS = {
     "execution_id",
     "provider",

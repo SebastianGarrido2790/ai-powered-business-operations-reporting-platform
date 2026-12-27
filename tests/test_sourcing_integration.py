@@ -359,7 +359,7 @@ def test_module_manifest_and_capabilities_match_stage7_surface() -> None:
     manifest = create_sourcing_module().manifest
 
     assert manifest.id == "sourcing"
-    assert manifest.version == "0.4.0"
+    assert manifest.version == "0.5.0"
     assert set(manifest.capabilities) == {
         "health",
         "ingestion",
@@ -367,10 +367,12 @@ def test_module_manifest_and_capabilities_match_stage7_surface() -> None:
         "entities",
         "analytics",
         "reporting",
+        "ai_intelligence",
     }
     assert set(manifest.permissions) == {
         "sourcing.read",
         "sourcing.ingest",
         "sourcing.report",
         "sourcing.manage",
+        "sourcing.approve",
     }

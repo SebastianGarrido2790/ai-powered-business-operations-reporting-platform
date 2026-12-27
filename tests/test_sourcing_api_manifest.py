@@ -21,12 +21,14 @@ EXPECTED_CAPABILITIES = [
     "entities",
     "analytics",
     "reporting",
+    "ai_intelligence",
 ]
 EXPECTED_PERMISSIONS = [
     "sourcing.read",
     "sourcing.ingest",
     "sourcing.report",
     "sourcing.manage",
+    "sourcing.approve",
 ]
 
 
@@ -34,8 +36,8 @@ def test_manifest_reports_stage7_version_and_capabilities() -> None:
     """Verify the module manifest declares `0.4.0` and the API capabilities."""
     module = create_sourcing_module()
 
-    assert module.manifest.version == "0.4.0"
-    assert MODULE_VERSION == "0.4.0"
+    assert module.manifest.version == "0.5.0"
+    assert MODULE_VERSION == "0.5.0"
     assert module.manifest.capabilities == EXPECTED_CAPABILITIES
 
 
@@ -92,6 +94,9 @@ def test_router_declares_only_the_approved_routes() -> None:
         "/reports/{report_id}",
         "/reports/{report_id}/export",
         "/reports/{report_id}/validate",
+        "/messages",
+        "/messages/{message_id}",
+        "/messages/{message_id}/assessments/{assessment_id}/review",
         "/anomaly-detections",
         "/anomaly-signals",
     }

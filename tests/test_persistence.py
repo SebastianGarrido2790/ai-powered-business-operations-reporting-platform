@@ -98,7 +98,8 @@ def clean_platform_tables(engine: Engine) -> None:
                 "sourcing.validation_issues, sourcing.source_records, "
                 "sourcing.deliveries, sourcing.purchase_orders, "
                 "sourcing.quotes, sourcing.requisitions, sourcing.suppliers, "
-                "sourcing.ingestion_runs, platform.idempotency_keys, "
+                "sourcing.ingestion_runs, sourcing.message_ai_assessments, "
+                "sourcing.supplier_messages, platform.idempotency_keys, "
                 "platform.llm_executions, platform.job_attempts, platform.jobs, "
                 "platform.module_registrations"
             )

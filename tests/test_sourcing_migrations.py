@@ -12,7 +12,7 @@ from sqlalchemy import Engine, create_engine, text
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0010_platform_llm_executions"
+REVISION_HEAD = "0011_sourcing_communications"
 REVISION_0005 = "0005_sourcing_analytics_attributes"
 REVISION_0004 = "0004_sourcing_curated_entities"
 REVISION_0002 = "0002_platform_jobs_and_metadata"
@@ -27,10 +27,12 @@ EXPECTED_TABLES = {
     "anomaly_signals",
     "deliveries",
     "ingestion_runs",
+    "message_ai_assessments",
     "purchase_orders",
     "quotes",
     "requisitions",
     "source_records",
+    "supplier_messages",
     "suppliers",
     "validation_issues",
 }
@@ -394,6 +396,8 @@ def test_decimal_amounts_use_fixed_precision(engine: Engine) -> None:
         ("deliveries", "quantity", 18, 4),
         ("anomaly_signals", "deviation_value", 18, 4),
         ("anomaly_signals", "baseline_value", 18, 4),
+        # M5 0011: advisory_confidence is the only numeric column in the new tables.
+        ("message_ai_assessments", "advisory_confidence", 4, 3),
     }
 
 

@@ -117,6 +117,7 @@ def test_sla_registry_adds_no_manifest_route_or_permission(
         "sourcing.ingest",
         "sourcing.report",
         "sourcing.manage",
+        "sourcing.approve",
     ]
     assert all("sla" not in capability for capability in manifest.capabilities)
 

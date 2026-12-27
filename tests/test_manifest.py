@@ -42,7 +42,7 @@ def test_load_valid_sourcing_manifest() -> None:
 
     assert manifest.id == "sourcing"
     assert manifest.name == "Sourcing Operations Intelligence"
-    assert manifest.version == "0.4.0"
+    assert manifest.version == "0.5.0"
     assert manifest.platform.minimum_version == "0.1.0"
     assert manifest.database.schema_name == "sourcing"
     assert manifest.database.migrations == "database/migrations"
@@ -53,12 +53,14 @@ def test_load_valid_sourcing_manifest() -> None:
         "entities",
         "analytics",
         "reporting",
+        "ai_intelligence",
     ]
     assert manifest.permissions == [
         "sourcing.read",
         "sourcing.ingest",
         "sourcing.report",
         "sourcing.manage",
+        "sourcing.approve",
     ]
 
 
