@@ -304,7 +304,7 @@ None beyond SDD `003`'s injection fixtures, duplicate/conflict, RBAC denied, unv
 `0011` upgrades from `0010` and downgrades cleanly; `sourcing.approve` held exclusively by `operations_manager`; `executive_viewer` denied raw messages and unreviewed assessments; duplicate `(source_id, external_message_id)` returns `200` (conflict returns `409`); job completes `SUCCEEDED` while domain row holds `PENDING_REVIEW`; zero curated ERP writes and zero M6 exception columns; checks pass; evidence filed.
 
 **Gate Status**  
-**Not started**. Evidence target: `verification/003_communication_intelligence_verification.md`.
+**Passed** ✅ 2026-12-26 — `0011` round-trip, RBAC (manager-only approve), resolution/routing/handler/API tests, full suite 1777 passed; see `verification/003_communication_intelligence_verification.md`.
 
 ---
 
@@ -498,7 +498,7 @@ Stages 0–7 passed; 12-item PIR complete and dispositioned; ADRs and doc drift 
 | 1 | Synthetic Communication Corpus (`002`) | Generator, manifest, README, split & injection fixtures | — | Determinism, hash, M4 parity, zero leakage, zero `src/` change | **Passed** |
 | 2 | Core LLM Gateway, Store & Redaction (`001` Part A) | `core/llm/`, fake adapter, `filters.py`, migration `0010` | 003, 008, 012 | `0010` round-trip, neutrality, API boundary, redaction | **Passed** |
 | 3 | D-02 Qualification & Live Adapter (`001` Part B) | Qualification report, ratified provider, 1 live adapter | 008 | Ratified provider, fail-closed auth, mocked-transport CI tests | **Passed (conditional)** |
-| 4 | Communication Intelligence & `sourcing.approve` (`003`) | `0011`, taxonomy, resolution, worker, RBAC, APIs | 002, 003, 005, 009, 013 | `0011` round-trip, RBAC, idempotency, zero ERP mutation | Not started |
+| 4 | Communication Intelligence & `sourcing.approve` (`003`) | `0011`, taxonomy, resolution, worker, RBAC, APIs | 002, 003, 005, 009, 013 | `0011` round-trip, RBAC, idempotency, zero ERP mutation | **Passed** |
 | 5 | Report Narratives & Executive Gate (`004`) | `0012`, fact-sheet, verifier, worker, gate, APIs | 003, 005, 009, 010, 013 | `0012` round-trip, `report_runs` intact, verifier & gate | Not started |
 | 6 | Offline AI Evaluation (`005`) | `evaluate_ai.py`, committed JSON/MD reports | 012 | Hard gates 100%/0%, honest verdicts, no live CI calls | Not started |
 | 7 | Integrated Acceptance & Targeted Falsification | End-to-end PG 16 matrix, Falsification A & B | — | Chain reconciles, both falsifications block, restored pass | Not started |
@@ -512,7 +512,7 @@ Stages 0–7 passed; 12-item PIR complete and dispositioned; ADRs and doc drift 
 | 1 | **Passed** (2026-12-22) | `verification/002_communication_corpus_verification.md` | Runs ahead of Stage 3 to supply dev split for D-02 probe |
 | 2 | **Passed** (2026-12-22) | `verification/001a_llm_gateway_core_verification.md` | Zero live provider dependency |
 | 3 | **Passed (conditional)** (2026-12-25) | `verification/001b_provider_adapter_verification.md` | Gemini `gemini-3.8-flash` + `httpx` ratified; paid-tier quota required before Stage 6 |
-| 4 | Not started | `verification/003_communication_intelligence_verification.md` | Introduces `sourcing.approve` (`manifest.yaml` `0.5.0`) |
+| 4 | **Passed** (2026-12-26) | `verification/003_communication_intelligence_verification.md` | Introduces `sourcing.approve` (`manifest.yaml` `0.5.0`) |
 | 5 | Not started | `verification/004_report_narratives_verification.md` | Preserves `report_runs` immutability and M3 16-column view |
 | 6 | Not started | `verification/005_llm_evaluation_verification.md` | Offline only; committed summary reports; no MLflow |
 | 7 | Not started | `verification/stage_7_integrated_acceptance_verification.md` | Includes selective Falsification A & B |
