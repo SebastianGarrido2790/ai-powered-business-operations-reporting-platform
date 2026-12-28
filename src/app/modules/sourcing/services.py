@@ -46,6 +46,7 @@ from app.modules.sourcing.reporting import (
     ReportRunStore,
     ReportSubmissionService,
 )
+from app.modules.sourcing.reporting.narratives.store import NarrativeStore
 from app.modules.sourcing.reporting.service import ReportJobStore
 
 
@@ -86,6 +87,7 @@ class SourcingServices:
         anomaly_read_store: AnomalyReadStore | None = None,
         anomaly_detection_submission_service: AnomalyDetectionSubmissionService | None = None,
         communication_store: CommunicationStore | None = None,
+        narrative_store: NarrativeStore | None = None,
     ) -> None:
         self.engine = engine
         self.job_store: JobSubmissionStore = job_store or JobStore(engine)
@@ -129,5 +131,8 @@ class SourcingServices:
             or AnomalyDetectionSubmissionService(cast(AnomalyDetectionJobStore, self.job_store))
         )
         self.communication_store = communication_store or CommunicationStore(
+            engine, job_store=cast(JobStore, self.job_store)
+        )
+        self.narrative_store = narrative_store or NarrativeStore(
             engine, job_store=cast(JobStore, self.job_store)
         )

@@ -189,6 +189,16 @@ def build_reporting_router(get_services: ServicesDependency) -> APIRouter:
         services: Annotated[SourcingServices, Depends(get_services)],
         identity: Annotated[AuthenticatedIdentity, Depends(_MANAGE_PERMISSION)],
     ) -> ReportDetailResponse:
+        # M5 D-07.2: narrative-attached executive validation also requires
+        # sourcing.approve; narrative-free path stays on sourcing.manage.
+        if services.narrative_store.has_any(report_id) and not has_permission(
+            identity, SourcingPermission.APPROVE.value
+        ):
+            raise _error(
+                403,
+                "sourcing_approve_required",
+                "Narrative-attached executive validation requires sourcing.approve.",
+            )
         try:
             report = services.publication_service.validate_executive_report(
                 report_id,

@@ -460,6 +460,23 @@ class SourcingModuleContract(BusinessModuleContract):
             owner=self.manifest.id,
         )
 
+        from app.modules.sourcing.anomaly_runtime.read_store import AnomalyReadStore
+        from app.modules.sourcing.reporting.narratives.handler import (
+            ReportNarrativeHandler,
+        )
+        from app.modules.sourcing.reporting.narratives.store import NarrativeStore
+
+        narrative_handler = ReportNarrativeHandler(
+            gateway=_gateway,
+            store=NarrativeStore(runtime.engine),
+            anomaly_store=AnomalyReadStore(runtime.engine),
+        )
+        dispatcher.register(
+            "sourcing.report_narrative_generation",
+            narrative_handler,
+            owner=self.manifest.id,
+        )
+
 
 def create_sourcing_module() -> SourcingModuleContract:
     """Create a Sourcing module instance using its committed manifest."""

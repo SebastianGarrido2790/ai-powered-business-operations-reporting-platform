@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.reporting import PublicationStatus
 
+from .narratives.tables import report_narratives
 from .store import ReportRunStore, ReportTransitionRejected
 from .tables import report_runs
 from .types import ReportRun, ReportType
@@ -53,6 +54,35 @@ class PublicationService:
             raise ReportTransitionRejected("Executive reports can only be validated or published.")
 
         with Session(self._engine, expire_on_commit=False) as session, session.begin():
+            # M5 D-07.2 gate: only when a narrative is attached. Narrative-free
+            # reports preserve exact M3 behavior below.
+            latest_narrative = (
+                session.execute(
+                    sa.select(
+                        report_narratives.c.grounding_status,
+                        report_narratives.c.review_status,
+                    )
+                    .where(report_narratives.c.report_run_id == report_id)
+                    .order_by(report_narratives.c.revision_number.desc())
+                    .limit(1)
+                )
+                .mappings()
+                .first()
+            )
+            if latest_narrative is not None:
+                if (
+                    latest_narrative["grounding_status"] != "PASSED"
+                    or latest_narrative["review_status"] != "VALIDATED"
+                ):
+                    raise ReportTransitionRejected(
+                        "Executive publication blocked: attached narrative is not "
+                        "grounding-PASSED and VALIDATED."
+                    )
+                if target is PublicationStatus.PUBLISHED:
+                    raise ReportTransitionRejected(
+                        "Executive reports with narratives must follow "
+                        "DRAFT -> VALIDATED -> PUBLISHED."
+                    )
             result = cast(
                 CursorResult[Any],
                 session.execute(

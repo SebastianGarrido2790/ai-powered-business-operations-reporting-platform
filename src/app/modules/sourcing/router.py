@@ -26,6 +26,7 @@ from app.modules.sourcing.api.entity_routes import build_entity_router
 from app.modules.sourcing.api.errors import submission_http_error
 from app.modules.sourcing.api.ingestion_routes import build_ingestion_router
 from app.modules.sourcing.api.issue_routes import build_issue_router
+from app.modules.sourcing.api.narrative_routes import build_narrative_router
 from app.modules.sourcing.api.projections import project_submission
 from app.modules.sourcing.api.reporting_routes import build_reporting_router
 from app.modules.sourcing.ingestion.submission import SourcingSubmissionError
@@ -101,6 +102,7 @@ def create_router(module: BusinessModuleContract) -> APIRouter:
     router.include_router(build_anomaly_router(get_services))
     router.include_router(build_reporting_router(get_services))
     router.include_router(build_communication_router(get_services))
+    router.include_router(build_narrative_router(get_services))
 
     @router.get(
         "/ingestions/{ingestion_id}",
