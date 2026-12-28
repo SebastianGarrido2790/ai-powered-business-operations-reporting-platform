@@ -26,7 +26,7 @@ from sqlalchemy.exc import IntegrityError
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0011_sourcing_communications"
+REVISION_HEAD = "0012_sourcing_report_narratives"
 REVISION_0008 = "0008_report_validation_correlation"
 BI_ROLE = "bopf_bi_reader"
 
@@ -309,14 +309,16 @@ def test_downgrade_reverses_cleanly_without_altering_prior_objects(engine: Engin
         engine,
         "SELECT table_name FROM information_schema.tables "
         "WHERE table_schema = 'sourcing' "
-        "AND table_name NOT IN ('anomaly_signals', 'supplier_messages', 'message_ai_assessments') "
+        "AND table_name NOT IN ('anomaly_signals', 'supplier_messages', "
+        "'message_ai_assessments', 'report_narratives') "
         "ORDER BY table_name",
     )
     prior_columns = _query(
         engine,
         "SELECT table_name, column_name, data_type FROM information_schema.columns "
         "WHERE table_schema = 'sourcing' "
-        "AND table_name NOT IN ('anomaly_signals', 'supplier_messages', 'message_ai_assessments') "
+        "AND table_name NOT IN ('anomaly_signals', 'supplier_messages', "
+        "'message_ai_assessments', 'report_narratives') "
         "ORDER BY table_name, ordinal_position",
     )
 
@@ -355,7 +357,8 @@ def test_downgrade_reverses_cleanly_without_altering_prior_objects(engine: Engin
                 engine,
                 "SELECT table_name FROM information_schema.tables "
                 "WHERE table_schema = 'sourcing' "
-                "AND table_name NOT IN ('supplier_messages', 'message_ai_assessments') "
+                "AND table_name NOT IN ('supplier_messages', 'message_ai_assessments', "
+                "'report_narratives') "
                 "ORDER BY table_name",
             )
             == prior_tables
@@ -393,7 +396,8 @@ def test_downgrade_reverses_cleanly_without_altering_prior_objects(engine: Engin
             "SELECT table_name, column_name, data_type FROM information_schema.columns "
             "WHERE table_schema = 'sourcing' "
             "AND table_name NOT IN "
-            "('anomaly_signals', 'supplier_messages', 'message_ai_assessments') "
+            "('anomaly_signals', 'supplier_messages', "
+            "'message_ai_assessments', 'report_narratives') "
             "ORDER BY table_name, ordinal_position",
         )
         == prior_columns

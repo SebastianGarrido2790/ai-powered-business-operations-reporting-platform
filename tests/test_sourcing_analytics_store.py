@@ -61,7 +61,8 @@ def clean_analytics_tables(engine: Engine) -> None:
     with engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE TABLE analytics_sourcing.report_runs, "
+                "TRUNCATE TABLE analytics_sourcing.report_narratives, "
+                "analytics_sourcing.report_runs, "
                 + ", ".join(f"analytics_sourcing.{t}" for t in _ANALYTICS_TABLES)
             )
         )

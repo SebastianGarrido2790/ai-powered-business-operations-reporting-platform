@@ -94,6 +94,8 @@ def test_router_declares_only_the_approved_routes() -> None:
         "/reports/{report_id}",
         "/reports/{report_id}/export",
         "/reports/{report_id}/validate",
+        "/reports/{report_id}/narratives",
+        "/reports/{report_id}/narratives/{narrative_id}/review",
         "/messages",
         "/messages/{message_id}",
         "/messages/{message_id}/assessments/{assessment_id}/review",

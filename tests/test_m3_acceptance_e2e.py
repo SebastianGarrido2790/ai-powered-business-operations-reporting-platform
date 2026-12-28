@@ -156,6 +156,7 @@ def m3(
         conn.execute(
             text(
                 "TRUNCATE TABLE sourcing.message_ai_assessments, sourcing.supplier_messages, "
+                "analytics_sourcing.report_narratives, "
                 "sourcing.validation_issues, sourcing.source_records, "
                 "sourcing.deliveries, sourcing.purchase_orders, sourcing.quotes, "
                 "sourcing.requisitions, sourcing.suppliers, sourcing.ingestion_runs, "

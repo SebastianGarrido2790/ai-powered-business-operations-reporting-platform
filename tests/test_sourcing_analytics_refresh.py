@@ -29,7 +29,8 @@ def clean_analytics_tables(sourcing_engine: Engine) -> None:
     with sourcing_engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE TABLE analytics_sourcing.report_runs, "
+                "TRUNCATE TABLE analytics_sourcing.report_narratives, "
+                "analytics_sourcing.report_runs, "
                 + ", ".join(
                     f"analytics_sourcing.{table}" for table in analytics_cases.ANALYTICS_TABLES
                 )

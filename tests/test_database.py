@@ -216,7 +216,7 @@ def test_alembic_upgrade_produces_expected_schema_state() -> None:
             "llm_executions",
             "module_registrations",
         ]
-        assert revision == "0011_sourcing_communications"
+        assert revision == "0012_sourcing_report_narratives"
 
         # Repeatability: a clean re-upgrade must succeed without manual repair.
         command.downgrade(alembic_config, "base")
@@ -230,6 +230,6 @@ def test_alembic_upgrade_produces_expected_schema_state() -> None:
             "llm_executions",
             "module_registrations",
         ]
-        assert revision == "0011_sourcing_communications"
+        assert revision == "0012_sourcing_report_narratives"
     finally:
         engine.dispose()

@@ -15,7 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
 REVISION_0010 = "0010_platform_llm_executions"
-REVISION_HEAD = "0011_sourcing_communications"
+REVISION_HEAD = "0012_sourcing_report_narratives"
 
 requires_database = pytest.mark.skipif(
     not os.environ.get("BOPF_TEST_DATABASE_URL"),

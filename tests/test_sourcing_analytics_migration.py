@@ -12,7 +12,7 @@ from sqlalchemy import Engine, create_engine, text
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI = PROJECT_ROOT / "alembic.ini"
 MIGRATIONS_DIR = PROJECT_ROOT / "database" / "migrations"
-REVISION_HEAD = "0011_sourcing_communications"
+REVISION_HEAD = "0012_sourcing_report_narratives"
 REVISION_0005 = "0005_sourcing_analytics_attributes"
 
 requires_database = pytest.mark.skipif(
@@ -32,6 +32,7 @@ EXPECTED_TABLES = {
     "fact_quotes",
     "fact_requisitions",
     "fact_quarantined_records",
+    "report_narratives",
     "report_runs",
     "refresh_runs",
 }

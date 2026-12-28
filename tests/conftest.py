@@ -101,6 +101,7 @@ SOURCING_TRUNCATE_STATEMENT = text(
     "sourcing.deliveries, sourcing.purchase_orders, sourcing.quotes, "
     "sourcing.requisitions, sourcing.suppliers, sourcing.ingestion_runs, "
     "sourcing.message_ai_assessments, sourcing.supplier_messages, "
+    "analytics_sourcing.report_narratives, "
     "platform.llm_executions, platform.job_attempts, platform.idempotency_keys, platform.jobs"
 )
 

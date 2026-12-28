@@ -70,7 +70,8 @@ def _clean_anomaly_state(engine: Engine) -> None:
         connection.execute(
             text(
                 "TRUNCATE TABLE sourcing.anomaly_signals, "
-                f"analytics_sourcing.report_runs, {analytics_tables}"
+                "analytics_sourcing.report_narratives, analytics_sourcing.report_runs, "
+                f"{analytics_tables}"
             )
         )
 
