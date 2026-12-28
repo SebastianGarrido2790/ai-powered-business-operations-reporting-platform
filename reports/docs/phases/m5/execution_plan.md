@@ -337,7 +337,7 @@ None beyond SDD `004`'s verifier mismatch, LLM-outage, and gate-blocking tests. 
 `0012` upgrades from `0011` and downgrades cleanly; `report_runs` trigger/check/`v_report_runs` unchanged and M3 tests pass untouched; deterministic reports succeed when LLM fails; verifier flags altered/invented numbers `FAILED`; executive publication blocks unvalidated/failed/rejected narratives; `executive_viewer` sees only `VALIDATED` narratives; checks pass; evidence filed.
 
 **Gate Status**  
-**Not started**. Evidence target: `verification/004_report_narratives_verification.md`.
+**Passed** ✅ 2026-12-28 — `0012` round-trip, verifier/outage/gate/hiding tests, full suite 1791 passed; see `verification/004_report_narratives_verification.md`.
 
 ---
 
@@ -499,7 +499,7 @@ Stages 0–7 passed; 12-item PIR complete and dispositioned; ADRs and doc drift 
 | 2 | Core LLM Gateway, Store & Redaction (`001` Part A) | `core/llm/`, fake adapter, `filters.py`, migration `0010` | 003, 008, 012 | `0010` round-trip, neutrality, API boundary, redaction | **Passed** |
 | 3 | D-02 Qualification & Live Adapter (`001` Part B) | Qualification report, ratified provider, 1 live adapter | 008 | Ratified provider, fail-closed auth, mocked-transport CI tests | **Passed (conditional)** |
 | 4 | Communication Intelligence & `sourcing.approve` (`003`) | `0011`, taxonomy, resolution, worker, RBAC, APIs | 002, 003, 005, 009, 013 | `0011` round-trip, RBAC, idempotency, zero ERP mutation | **Passed** |
-| 5 | Report Narratives & Executive Gate (`004`) | `0012`, fact-sheet, verifier, worker, gate, APIs | 003, 005, 009, 010, 013 | `0012` round-trip, `report_runs` intact, verifier & gate | Not started |
+| 5 | Report Narratives & Executive Gate (`004`) | `0012`, fact-sheet, verifier, worker, gate, APIs | 003, 005, 009, 010, 013 | `0012` round-trip, `report_runs` intact, verifier & gate | **Passed** |
 | 6 | Offline AI Evaluation (`005`) | `evaluate_ai.py`, committed JSON/MD reports | 012 | Hard gates 100%/0%, honest verdicts, no live CI calls | Not started |
 | 7 | Integrated Acceptance & Targeted Falsification | End-to-end PG 16 matrix, Falsification A & B | — | Chain reconciles, both falsifications block, restored pass | Not started |
 | 8 | ADR Consolidation & Phase Sign-Off | Reconciled ADRs/docs, PIR, sign-off | 002–013 | All gates, PIR, exit criteria, owner sign-off | Not started |
@@ -513,7 +513,7 @@ Stages 0–7 passed; 12-item PIR complete and dispositioned; ADRs and doc drift 
 | 2 | **Passed** (2026-12-22) | `verification/001a_llm_gateway_core_verification.md` | Zero live provider dependency |
 | 3 | **Passed (conditional)** (2026-12-25) | `verification/001b_provider_adapter_verification.md` | Gemini `gemini-3.8-flash` + `httpx` ratified; paid-tier quota required before Stage 6 |
 | 4 | **Passed** (2026-12-26) | `verification/003_communication_intelligence_verification.md` | Introduces `sourcing.approve` (`manifest.yaml` `0.5.0`) |
-| 5 | Not started | `verification/004_report_narratives_verification.md` | Preserves `report_runs` immutability and M3 16-column view |
+| 5 | **Passed** (2026-12-28) | `verification/004_report_narratives_verification.md` | Preserves `report_runs` immutability and M3 16-column view |
 | 6 | Not started | `verification/005_llm_evaluation_verification.md` | Offline only; committed summary reports; no MLflow |
 | 7 | Not started | `verification/stage_7_integrated_acceptance_verification.md` | Includes selective Falsification A & B |
 | 8 | Not started | `verification/stage_8_verification.md` | Closes loop before M6 may begin |
